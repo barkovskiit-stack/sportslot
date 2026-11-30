@@ -317,12 +317,28 @@ function initState(){
   return S;
 }
 
+const SESSION_KEY='sportslot_v2_session';
+function saveSession(){
+  const data=JSON.stringify({user:S.user,page:S.page,lang:S.lang});
+  try{sessionStorage.setItem(SESSION_KEY,data);}catch(e){}
+  try{localStorage.setItem(SESSION_KEY,data);}catch(e){}
+}
 function loadState(){
+  let st=initState();
   try{
     const raw=localStorage.getItem(LS_KEY);
-    if(raw){const p=JSON.parse(raw);if(p&&p.ver===2)return p;}
+    if(raw){const p=JSON.parse(raw);if(p&&p.ver===2)st=p;}
   }catch(e){}
-  return initState();
+  try{
+    const sraw=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY);
+    if(sraw){
+      const ss=JSON.parse(sraw);
+      if(ss.user!==undefined)st.user=ss.user;
+      if(ss.page)st.page=ss.page;
+      if(ss.lang)st.lang=ss.lang;
+    }
+  }catch(e){}
+  return st;
 }
 const DEFAULT_CLOUD_URL = 'https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app';
 let S=loadState();
@@ -424,12 +440,14 @@ function freeSlotAndNotifyWaitlist(key){
 }
 function go(p){
   S.page=p;S.msg=S.msg&&S.msg.keep?S.msg:null;
+  saveSession();
   if(!can(p)){log('отказ в доступе (ВИ-14): роль «'+t('roles.'+role())+'» → раздел «'+p+'»','security');saveState();}
   if(p==='admin'&&can(p)){log('администратор открыл журнал аудита (СТ-5)','security');saveState();}
   render();window.scrollTo(0,0);
 }
 function setUser(login,acc){
   S.user={login,role:acc.role,name:acc.name};S.failed=0;
+  saveSession();
   log('вход в систему, роль «'+t('roles.'+acc.role)+'»','auth');saveState();
 }
 function releaseHold(){if(S.hold){freeSlotAndNotifyWaitlist(S.hold.key);S.hold=null;S.draft=null;}}
@@ -926,7 +944,7 @@ A.cloudSave=()=>{
 A.bell=()=>{S.modal={type:'notes'};S.unread=0;saveState(false);render();};
 A.close=()=>{S.modal=null;render();};
 A.time=m=>{S.skew+=m*60e3;toast('info','Демо: время сдвинуто на '+m+' мин.',2200);saveState();tick();render();};
-A.reset=()=>{S=initState();saveState();render();toast('info','Демо-данные сброшены.',2200);};
+A.reset=()=>{try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY);}catch(e){}S=initState();saveState();render();toast('info','Демо-данные сброшены.',2200);};
 
 // ======================== RENDER HELPERS ========================
 const btn=(tx,a,c='',x='')=>`<button class="btn ${c}" onclick="${a}" ${x}>${tx}</button>`;
