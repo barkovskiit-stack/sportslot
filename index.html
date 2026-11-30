@@ -1095,7 +1095,7 @@ P.team=()=>{
   <div class="card"><h3>Посещаемость и чат команды</h3>
    <div class="msg info" style="margin-bottom:12px"><b>Ближайший матч / тренировка:</b> Придут: <b>${pYes}</b> · Вопрос: <b>${pMay}</b> · Нет: <b>${pNo}</b>
     <div class="row" style="margin-top:8px">${btn('Приду ✓',"A.pollVote('yes')",'g sm')}${btn('Под вопросом',"A.pollVote('maybe')",'o sm')}${btn('Не смогу',"A.pollVote('no')",'x sm')}</div></div>
-   <div class="chat-box">${(S.team.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small>${esc(c.u)} · ${fmtFull(c.t)}</small>${esc(c.txt)}</div>`).join('')}</div>
+   <div class="chat-box">${(S.team.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small>${esc((S.accounts[c.u]&&S.accounts[c.u].name)||c.u)} · ${fmtFull(c.t)}</small>${esc(c.txt)}</div>`).join('')}</div>
    <div class="row"><input type="text" id="chtxt" placeholder="Сообщение команде..." style="flex:1" onkeydown="if(event.key==='Enter')A.chatSend()">${btn('Отправить','A.chatSend()','sm')}</div></div></div>`;
 };
 
