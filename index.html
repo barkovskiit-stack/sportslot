@@ -325,7 +325,7 @@ function loadState(){
   return initState();
 }
 let S=loadState();
-let cloudUrl=localStorage.getItem(CLOUD_KEY)||'';
+const cloudUrl = 'https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app/'
 let isOnline=navigator.onLine;
 const bc=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('sportslot_rt'):null;
 
