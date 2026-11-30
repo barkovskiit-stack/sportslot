@@ -427,6 +427,42 @@ function toast(kind,text,ms=4600){
   const el=document.createElement('div');el.className='toast '+kind;el.textContent=text;
   const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();box.appendChild(el);setTimeout(()=>el.remove(),ms);
 }
+ const EMAILJS={
+  serviceId:'service_r66i7cu',
+  templateId:'template_1l4z4ag',
+  publicKey:'p_PFQOnXicQcFQFKB'
+};
+async function sendEmailCode(to,title,code){
+  const isRealEmail=/^\S+@\S+\.\S+$/.test(to)&&!to.endsWith('@example.by');
+  const ready=EMAILJS.serviceId&&!EMAILJS.serviceId.startsWith('YOUR_')&&EMAILJS.templateId&&!EMAILJS.templateId.startsWith('YOUR_')&&EMAILJS.publicKey&&!EMAILJS.publicKey.startsWith('YOUR_');
+  if(!isRealEmail||!ready){
+    notify(to,title+': '+code+' (действует 10 минут)');
+    return;
+  }
+  toast('info','✉️ Отправляем код на '+to+'…',2500);
+  try{
+    const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        service_id:EMAILJS.serviceId,
+        template_id:EMAILJS.templateId,
+        user_id:EMAILJS.publicKey,
+        template_params:{to_email:to,title:title,code:code}
+      })
+    });
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    S.notes.unshift({t:now(),to,text:title+' отправлен на почту',ch:'email (SMTP)'});
+    log('отправлено письмо с кодом на '+to,'notify');
+    saveState();
+    toast('ok','✉️ Письмо с кодом отправлено на '+to+' (проверьте «Входящие» и «Спам»).');
+  }catch(e){
+    log('ошибка отправки email на '+to+': '+e.message,'notify');
+    toast('warn','Сбой отправки email — код продублирован в колокольчике.');
+    notify(to,title+': '+code+' (резервная доставка)');
+    saveState();
+  }
+}
 function notify(to,text){
   S.notes.unshift({t:now(),to,text,ch:'email + push'});if(S.notes.length>100)S.notes.length=100;
   S.unread++;log('уведомление → '+to+': '+text,'notify');
@@ -502,7 +538,7 @@ A.regStart=()=>{
   if(p.length<6){S.msg={t:'err',x:'Пароль должен быть не короче 6 символов.'};return render();}
   if(S.accounts[c]){S.msg={t:'warn',x:'Этот контакт уже зарегистрирован: войдите или восстановите доступ (АП-1.2).'};return render();}
   S.reg={c,p:hashPw(p),code:String(Math.floor(100000+Math.random()*900000)),exp:now()+600e3};
-  notify(c,'код подтверждения регистрации: '+S.reg.code+' (действует 10 минут)');S.msg=null;saveState();render();
+  sendEmailCode(c,'Код подтверждения регистрации',S.reg.code);S.msg=null;saveState();render();
 };
 A.regCode=()=>{
   if(!S.reg)return;
@@ -513,7 +549,7 @@ A.regCode=()=>{
   const c=S.reg.c;S.reg=null;setUser(c,S.accounts[c]);toast('ok','Регистрация завершена, вы вошли как «Игрок».');
   if(S.pendingSlot){const k=S.pendingSlot;S.pendingSlot=null;return A.pick(k);}go('catalog');
 };
-A.regResend=()=>{if(!S.reg)return;S.reg.code=String(Math.floor(100000+Math.random()*900000));S.reg.exp=now()+600e3;notify(S.reg.c,'новый код: '+S.reg.code);saveState();render();};
+A.regResend=()=>{if(!S.reg)return;S.reg.code=String(Math.floor(100000+Math.random()*900000));S.reg.exp=now()+600e3;sendEmailCode(S.reg.c,'Повторный код регистрации',S.reg.code);saveState();render();};
 A.unlock=()=>{S.lockUntil=0;S.failed=0;S.msg=null;S.skew+=15*60e3;saveState();render();};
 
 // --- Profile Editing (Lab 2 Req 7) ---
@@ -533,7 +569,7 @@ A.profSave=()=>{
     if(npw&&npw.length<6)return toast('err','Новый пароль должен быть не короче 6 символов.');
     const code=String(Math.floor(100000+Math.random()*900000));
     S.profOtp={code,nm,ph,lv,em:em||S.user.login,npw};
-    notify(S.user.login,'код подтверждения изменения профиля: '+code);saveState();render();return;
+    sendEmailCode(S.user.login,'Подтверждение изменения профиля',code);saveState();render();return;
   }
   acc.name=nm;acc.phone=ph;acc.level=lv;S.user.name=nm;S.profEdit=false;
   log('обновлён профиль пользователя '+S.user.login,'auth');saveState();toast('ok','Данные профиля сохранены.');render();
@@ -1005,7 +1041,7 @@ P.login=()=>{
       <label>Пароль (не короче 6 символов)</label><div class="fi">${ic('lock')}<input type="password" id="rp"></div>
       <div class="row" style="margin-top:16px">${btn('Получить код подтверждения','A.regStart()')}</div>
       <p class="tag" style="margin-top:14px">Контакт <b>player@example.by</b> уже занят (проверка АП-1.2).</p>`
-     :`<div class="msg info">Код отправлен на <b>${esc(S.reg.c)}</b> (смотрите колокольчик). Действует <b id="codeT">${fmtT(S.reg.exp-now())}</b></div>
+     :`<div class="msg info">Код отправлен на <b>${esc(S.reg.c)}</b> (проверьте почту или колокольчик для SMS/демо). Действует <b id="codeT">${fmtT(S.reg.exp-now())}</b></div>
       <label>Код из письма / SMS</label><input type="text" id="rcode" maxlength="6">
       <div class="row" style="margin-top:16px">${btn('Подтвердить и войти','A.regCode()','g')}${btn('Отправить повторно','A.regResend()','l')}</div>`);
   return head('Вход и регистрация','ВИ-01 «Зарегистрироваться и авторизоваться», ВИ-16 «Заблокировать учётную запись на 15 минут»')+msgBox()+`
