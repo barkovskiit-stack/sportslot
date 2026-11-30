@@ -1084,7 +1084,7 @@ P.book=()=>{
 };
 
 P.my=()=>{
-  const mine=S.bookings.filter(b=>S.user&&b.user===S.user.login);
+  const mine=S.bookings.filter(b=>S.user&&b.user===S.user.login&&!/Отменена/.test(b.status));
   return head('Мои брони','ВИ-04 «Отменить бронирование с возвратом средств» · Перенос слота · Экспорт в календарь (.ics)')+msgBox()+
   (mine.length?mine.map(b=>{const h=(b.start-now())/H,ok=/Подтверждена/.test(b.status)&&h>=12,act=/Подтверждена/.test(b.status),ret=/Возврат в обработке/.test(b.status);
    return `<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${b.id} · ${esc(keyLabel(b.key))} ${stChip(b.status)}</h3>
