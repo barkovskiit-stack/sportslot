@@ -324,9 +324,12 @@ function loadState(){
   }catch(e){}
   return initState();
 }
+const DEFAULT_CLOUD_URL = 'https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app';
 let S=loadState();
-const cloudUrl = 'https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app'
+let cloudUrl = localStorage.getItem(CLOUD_KEY) || DEFAULT_CLOUD_URL;
 let isOnline=navigator.onLine;
+let lastCloudRev='';
+let pushInFlight=0;
 const bc=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('sportslot_rt'):null;
 
 function saveState(broadcast=true){
@@ -343,7 +346,6 @@ function pullFromLS(){
     if(!raw)return;
     const incoming=JSON.parse(raw);
     if(incoming&&incoming.updatedAt>(S.updatedAt||0)){
-      // Preserve local session UI state while syncing shared data
       const keep={user:S.user,page:S.page,modal:S.modal,lang:S.lang,demoMin:S.demoMin};
       S=Object.assign(incoming,keep);
       render();
@@ -352,31 +354,45 @@ function pullFromLS(){
 }
 if(bc)bc.onmessage=e=>{if(e.data&&e.data.type==='sync')pullFromLS();};
 window.addEventListener('storage',e=>{if(e.key===LS_KEY)pullFromLS();});
-window.addEventListener('online',()=>{isOnline=true;toast('ok','Подключение восстановлено');render();});
+window.addEventListener('online',()=>{isOnline=true;toast('ok','Подключение восстановлено');pullCloud();render();});
 window.addEventListener('offline',()=>{isOnline=false;toast('warn','Нет сети: включён режим только для просмотра');render();});
 
-// Optional Zero-Backend Firebase Realtime DB REST sync
 async function pushCloud(){
   if(!cloudUrl||!isOnline)return;
+  const rev=Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  lastCloudRev=rev;
+  pushInFlight++;
   try{
-    const payload={venues:S.venues,slots:S.slots,bookings:S.bookings,openMatches:S.openMatches,team:S.team,tournaments:S.tournaments,matches:S.matches,reviews:S.reviews,waitlist:S.waitlist,commission:S.commission,audit:S.audit.slice(0,120),notes:S.notes.slice(0,60),updatedAt:S.updatedAt};
-    await fetch(cloudUrl.replace(/\/$/,'')+'/sportslot_state.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  }catch(e){}
+    const payload={accounts:S.accounts,venues:S.venues,slots:S.slots,bookings:S.bookings,openMatches:S.openMatches,team:S.team,tournaments:S.tournaments,matches:S.matches,reviews:S.reviews,waitlist:S.waitlist,commission:S.commission,audit:S.audit.slice(0,120),notes:S.notes.slice(0,60)};
+    const r=await fetch(cloudUrl.replace(/\/$/,'')+'/sportslot_state.json',{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({rev,updatedAt:S.updatedAt,data:JSON.stringify(payload)})
+    });
+    if(!r.ok)toast('err','Ошибка записи в Firebase: HTTP '+r.status);
+  }catch(e){
+    toast('err','Нет связи с Firebase');
+  }finally{
+    pushInFlight--;
+  }
 }
 async function pullCloud(){
-  if(!cloudUrl||!isOnline)return;
+  if(!cloudUrl||!isOnline||pushInFlight>0)return;
   try{
-    const r=await fetch(cloudUrl.replace(/\/$/,'')+'/sportslot_state.json');
+    const r=await fetch(cloudUrl.replace(/\/$/,'')+'/sportslot_state.json?t='+Date.now());
     if(!r.ok)return;
     const d=await r.json();
-    if(d&&d.updatedAt&&(d.updatedAt>(S.updatedAt||0))){
-      ['venues','slots','bookings','openMatches','team','tournaments','matches','reviews','waitlist','commission','audit','notes'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});
-      S.updatedAt=d.updatedAt;
+    if(d&&d.data&&d.rev&&d.rev!==lastCloudRev){
+      lastCloudRev=d.rev;
+      const p=JSON.parse(d.data);
+      ['accounts','venues','slots','bookings','openMatches','team','tournaments','matches','reviews','waitlist','commission','audit','notes'].forEach(k=>{if(p[k]!==undefined)S[k]=p[k];});
+      S.updatedAt=d.updatedAt||Date.now();
       try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
       render();
     }
   }catch(e){}
 }
+pullCloud();
 setInterval(()=>{if(cloudUrl&&isOnline)pullCloud();},2500);
 
 // ======================== CORE HELPERS ========================
