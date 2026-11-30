@@ -17,14 +17,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* top navigation */
 .topnav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.tn-in{max-width:1280px;margin:0 auto;padding:0 24px;height:72px;display:flex;align-items:center;gap:14px}
+.tn-in{max-width:1380px;margin:0 auto;padding:0 18px;height:72px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--ink);white-space:nowrap;flex:none}
-.logo{width:42px;height:42px;border-radius:12px;background:var(--pri);display:grid;place-items:center;color:#fff}
-.logo svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
-.brand b{font-size:19px;font-weight:600;letter-spacing:-.3px}
-.nav{display:flex;gap:0;flex:1;justify-content:center;min-width:0;overflow-x:auto;scrollbar-width:none}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--pri);display:grid;place-items:center;color:#fff}
+.logo svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.brand b{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.nav{display:flex;gap:0;flex:1;justify-content:flex-start;min-width:0;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
-.nav button{background:none;border:0;padding:8px 9px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--ink);white-space:nowrap;font-size:14px;flex:none;transition:.12s}
+.nav button{background:none;border:0;padding:8px 8px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--ink);white-space:nowrap;font-size:13.5px;flex:none;transition:.12s}
+.nav button:first-child{margin-left:auto}
+.nav button:last-child{margin-right:auto}
 .nav button:hover{background:#F1F5F9}.nav button.on{color:var(--pri);background:var(--pri-soft)}.nav button.lock{color:#A8B3C4}
 .tn-r{display:flex;align-items:center;gap:8px;flex:none}
 .lang-sw{display:inline-flex;background:#F1F5F9;border-radius:10px;padding:3px;gap:2px}
