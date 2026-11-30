@@ -570,6 +570,15 @@ A.addReview=vid=>{
   (S.reviews[vid]=S.reviews[vid]||[]).unshift({u:S.user.login,r,txt,t:now()});
   log('добавлен отзыв о площадке «'+venue(vid).name+'» ('+r+'★)','general');saveState();toast('ok','Спасибо! Отзыв опубликован.');render();
 };
+A.delReview=(vid,i)=>{
+  if(!guardOnline()||!S.user)return;
+  const list=S.reviews[vid];if(!list||!list[i])return;
+  if(list[i].u!==S.user.login&&role()!=='admin')return toast('err','Удалить отзыв может только его автор или администратор (НФТ-6).');
+  const author=list[i].u;
+  list.splice(i,1);
+  log('удалён отзыв пользователя '+author+' о площадке «'+venue(vid).name+'»','general');
+  saveState();toast('info','Отзыв удалён.');render();
+};
 A.waitlist=key=>{
   if(!guardOnline())return;
   if(!S.user)return toast('warn','Войдите, чтобы подписаться на уведомление.');
@@ -1273,12 +1282,12 @@ function modal(){
     <div class="row">${btn(m.m==='card'?'Оплатить':'Имитировать оплату','A.payOk()','g')}${btn('Отклонить','A.payFail()','r')}${btn('Нет ответа','A.payNo()','o')}${btn('Закрыть','A.payClose()','x')}</div></div></div>`;}
   if(m.type==='waitlist')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Слот занят (АП-3.1)</h3><p>Слот <b>${esc(keyLabel(m.key))}</b> уже забронирован другим игроком. Хотите получить уведомление, если он освободится?</p>
     <div class="row">${btn('🔔 Уведомить, если освободится','A.waitlist(\''+m.key+'\')')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
-  if(m.type==='reviews'){const v=venue(m.vid),list=S.reviews[m.vid]||[];
-    return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
-    <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map(r=>`<div class="msg info" style="margin-bottom:8px"><b>${esc((S.accounts[r.u]&&S.accounts[r.u].name)||r.u)}</b> · ${'★'.repeat(r.r)}<br>${esc(r.txt)}</div>`).join(''):'<p class="tag">Отзывов пока нет.</p>'}</div>
-    <label>Ваша оценка</label><select id="rvr"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
-    <label>Комментарий</label><input type="text" id="rvt" placeholder="Поделитесь впечатлением..." style="width:100%">
-    <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;}
+if(m.type==='reviews'){const v=venue(m.vid),list=S.reviews[m.vid]||[];
+  return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
+  <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map((r,i)=>{const canDel=S.user&&(S.user.login===r.u||role()==='admin');return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span><b>${esc((S.accounts[r.u]&&S.accounts[r.u].name)||r.u)}</b> · ${'★'.repeat(r.r)}</span>${canDel?btn('Удалить','A.delReview('+m.vid+','+i+')','r sm'):''}</div>${esc(r.txt)}</div>`;}).join(''):'<p class="tag">Отзывов пока нет.</p>'}</div>
+  <label>Ваша оценка</label><select id="rvr"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+  <label>Комментарий</label><input type="text" id="rvt" placeholder="Поделитесь впечатлением..." style="width:100%">
+  <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;}
   if(m.type==='resched'){const b=S.bookings.find(x=>x.id===m.id),v=venue(b.vid),sl=[];
     for(let h=v.from;h<v.to;h++){const k=keyOf(v.id,m.date,h);if(slotSt(k).status==='free')sl.push({h,k});}
     return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Перенос брони ${b.id}</h3><p class="tag">${esc(v.name)}</p>
