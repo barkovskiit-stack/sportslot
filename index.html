@@ -250,7 +250,7 @@ const NAV=[
  ['results',['judge','captain','organizer']],['owner',['owner']],['admin',['admin']],['customer',['customer']],['login',null],['profile',null]
 ];
 const SPORTS=['Футбол','Баскетбол','Волейбол','Теннис'];
-const DISTR=['Центральный','Заводской','Московский','Первомайский'];
+const DISTR=['Центральный','Советский','Первомайский','Заводской','Московский','Ленинский'];
 const LEVELS=['Новичок','Средний','Продвинутый'];
 const EMO={'Футбол':'⚽','Баскетбол':'🏀','Волейбол':'🏐','Теннис':'🎾'};
 
@@ -277,12 +277,22 @@ function initState(){
       {id:2,name:'СК «Олимп»',sport:'Баскетбол',district:'Центральный',addr:'пр. Независимости 65',price:60,from:9,to:22,owner:'owner@example.by',lat:53.9214,lng:27.5992,x:62,y:34},
       {id:3,name:'Манеж «Динамо»',sport:'Футбол',district:'Заводской',addr:'ул. Тимирязева 9',price:50,from:8,to:23,owner:'other',lat:53.9085,lng:27.5305,x:34,y:52},
       {id:4,name:'Теннис-центр «Ракета»',sport:'Теннис',district:'Московский',addr:'ул. Притыцкого 62',price:90,from:9,to:21,owner:'other',lat:53.9062,lng:27.4545,x:18,y:56},
-      {id:5,name:'ФОК «Восток»',sport:'Волейбол',district:'Первомайский',addr:'ул. Калиновского 111',price:55,from:9,to:22,owner:'owner@example.by',lat:53.9412,lng:27.6485,x:78,y:24}
+      {id:5,name:'ФОК «Восток»',sport:'Волейбол',district:'Первомайский',addr:'ул. Калиновского 111',price:55,from:9,to:22,owner:'owner@example.by',lat:53.9412,lng:27.6485,x:78,y:24},
+      {id:6,name:'СОК «Олимпийский»',sport:'Футбол',district:'Советский',addr:'ул. Сурганова 2а',price:70,from:8,to:22,owner:'owner@example.by',lat:53.9235,lng:27.6062,x:65,y:31},
+      {id:7,name:'СК «Уручье»',sport:'Волейбол',district:'Первомайский',addr:'пр. Независимости 196',price:50,from:9,to:22,owner:'other',lat:53.9467,lng:27.7058,x:86,y:20},
+      {id:8,name:'«Чижовка-Арена»',sport:'Баскетбол',district:'Заводской',addr:'ул. Ташкентская 19',price:65,from:9,to:23,owner:'other',lat:53.8442,lng:27.6290,x:68,y:84},
+      {id:9,name:'Дворец тенниса',sport:'Теннис',district:'Центральный',addr:'пр. Победителей 63',price:85,from:8,to:22,owner:'other',lat:53.9255,lng:27.5210,x:36,y:32},
+      {id:10,name:'ФОК «Серебрянка»',sport:'Баскетбол',district:'Ленинский',addr:'пр. Рокоссовского 44',price:48,from:9,to:21,owner:'other',lat:53.8665,lng:27.6032,x:62,y:74}
     ],
-    reviews:{
+    ],
+   reviews:{
       1:[{u:'captain@example.by',r:5,txt:'Отличный газон и яркое освещение вечером!',t:base-2*D},{u:'player@example.by',r:5,txt:'Удобные раздевалки, рядом парковка.',t:base-D}],
       2:[{u:'player@example.by',r:4,txt:'Хороший паркет, кольца в порядке.',t:base-3*D}],
-      5:[{u:'captain@example.by',r:5,txt:'Высокие потолки, идеальная сетка для волейбола.',t:base-D}]
+      5:[{u:'captain@example.by',r:5,txt:'Высокие потолки, идеальная сетка для волейбола.',t:base-D}],
+      6:[{u:'captain@example.by',r:5,txt:'Отличное поле и удобный доезд от метро.',t:base-2*D}],
+      8:[{u:'player@example.by',r:5,txt:'Просторный зал, крутое табло и вентиляция.',t:base-D}],
+      9:[{u:'captain@example.by',r:4,txt:'Профессиональный хард, но вечером слоты разбирают быстро.',t:base-3*D}]
+    },
     },
     waitlist:{}, // key -> [login]
     slots:{},hold:null,draft:null,bookings:[],
