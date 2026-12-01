@@ -246,7 +246,7 @@ const dlFile=(name,content,mime='text/plain;charset=utf-8')=>{const a=document.c
 
 const NAV=[
  ['catalog',null],['open',null],['book',['player','captain']],['my',['player','captain']],
- ['team',['captain']],['tournaments',null],['table',null],
+ ['team',['player','captain']],['tournaments',null],['table',null],
  ['results',['judge','captain','organizer']],['owner',['owner']],['admin',['admin']],['customer',['customer']],['login',null],['profile',null]
 ];
 const SPORTS=['Футбол','Баскетбол','Волейбол','Теннис'];
@@ -738,9 +738,9 @@ A.invite=()=>{
   S.team.members.push({login:l,name:nm,st:'приглашён'});notify(l,'приглашение в команду «'+S.team.name+'»');saveState();render();
 };
 A.invRes=(i,ok)=>{
-  const m=S.team.members[i];
-  if(ok){m.st='в составе';notify(S.user.login,m.login+' принял приглашение');log('в состав команды добавлен '+m.login,'team');}
-  else{S.team.members.splice(i,1);notify(S.user.login,m.login+' отклонил приглашение (АП-6.1)');}
+  const m=S.team.members[i],cap=S.team.members.find(x=>x.st==='капитан'),capL=cap?cap.login:S.user.login;
+  if(ok){m.st='в составе';notify(capL,m.login+' принял приглашение');log('в состав команды добавлен '+m.login,'team');}
+  else{S.team.members.splice(i,1);notify(capL,m.login+' отклонил приглашение (АП-6.1)');}
   saveState();render();
 };
 A.kick=i=>{const m=S.team.members[i];S.team.members.splice(i,1);notify(m.login,'вы исключены из команды «'+S.team.name+'»');log('из команды исключён '+m.login,'team');saveState();render();};
@@ -1145,18 +1145,24 @@ P.team=()=>{
   if(!S.team)return head('Команда','ВИ-06 «Создать команду и управлять составом игроков»')+msgBox()+`<div class="card"><h3>Создать команду</h3>
     <label>Название</label><input type="text" id="tn" placeholder="Например, Минские Орлы"><label>Вид спорта</label><select id="ts">${opts(SPORTS,'Футбол')}</select>
     <div class="row" style="margin-top:12px">${btn('Создать','A.teamNew()')}</div><p class="tag">Занятые названия: ${TAKEN.join(', ')} (АП-6.3).</p></div>`;
+  const isCap=role()==='captain',myIdx=S.team.members.findIndex(m=>m.login===S.user.login),me=myIdx>=0?S.team.members[myIdx]:null;
+  if(!isCap&&!me)return head('Команды','ВИ-06: участие в команде')+msgBox()+`<div class="card"><h3>Вы пока не состоите в команде</h3><p class="tag">Попросите капитана пригласить вас по логину <b>${esc(S.user.login)}</b>.</p></div>`;
+  if(!isCap&&me.st==='приглашён')return head('Приглашение в команду','ВИ-06: подтверждение участия')+msgBox()+`<div class="card"><h3>Вас пригласили в команду «${esc(S.team.name)}»</h3>
+    <p class="tag">Вид спорта: ${esc(S.team.sport||'Футбол')} · Рейтинг: ${S.team.rating||1200}</p>
+    <div class="row" style="margin-top:12px">${btn('Принять приглашение','A.invRes('+myIdx+',true)','g')}${btn('Отклонить','A.invRes('+myIdx+',false)','x')}</div></div>`;
+  const capM=S.team.members.find(m=>m.st==='капитан'),capNm=capM?((S.accounts[capM.login]&&S.accounts[capM.login].name)||capM.login):'—';
   const pl=S.team.members.filter(m=>m.st==='в составе'||m.st==='капитан').length;
   const poll=S.team.poll||{},pYes=Object.values(poll).filter(x=>x==='yes').length,pMay=Object.values(poll).filter(x=>x==='maybe').length,pNo=Object.values(poll).filter(x=>x==='no').length;
-  return head('Команда «'+esc(S.team.name)+'»','ВИ-06: состав, CSV импорт/экспорт, опрос посещаемости и командный чат')+`
+  return head('Команда «'+esc(S.team.name)+'»',isCap?'ВИ-06: состав, CSV импорт/экспорт, опрос посещаемости и командный чат':'Просмотр состава, посещаемость и чат команды (управление составом — только у капитана, НФТ-6)')+`
   <div class="thero"><div class="top"><div class="tlogo">${EMO[S.team.sport||'Футбол']||'⚽'}</div><div><div class="eb">Любительский ${esc((S.team.sport||'футбол').toLowerCase())} · Минск</div><h1>${esc(S.team.name)}</h1>
-   <div class="meta">Капитан ${esc(S.user?S.user.name:'')} · Рейтинг команды: <b>${S.team.rating||1200}</b></div></div><div class="rank"><b>${pad(S.team.members.length)}</b><span>в списке · ${pl} в составе</span></div></div>
-   <div class="acts"><button class="btn w" onclick="copyTxt('https://sportslot.by/join/'+Math.random().toString(36).slice(2,8));toast('ok','Ссылка-приглашение скопирована')">Пригласить по ссылке</button>
+   <div class="meta">Капитан ${esc(capNm)} · Рейтинг команды: <b>${S.team.rating||1200}</b></div></div><div class="rank"><b>${pad(S.team.members.length)}</b><span>в списке · ${pl} в составе</span></div></div>
+   ${isCap?`<div class="acts"><button class="btn w" onclick="copyTxt('https://sportslot.by/join/'+Math.random().toString(36).slice(2,8));toast('ok','Ссылка-приглашение скопирована')">Пригласить по ссылке</button>
    <button class="btn" onclick="A.csvExport()">Экспорт CSV</button>
    <label class="btn" style="margin:0;cursor:pointer">Импорт CSV<input type="file" accept=".csv,.txt" onchange="A.csvImport(this)" style="display:none"></label>
-   <button class="btn" style="margin-left:auto" onclick="go('tournaments')">Подать заявку на турнир</button></div></div>
-<div class="grid"><div class="card"><h3>Состав и приглашения</h3><div class="row" style="margin-bottom:12px"><input type="text" id="il" placeholder="email игрока" style="flex:1;min-width:150px"><input type="text" id="inm" placeholder="имя (опционально)" style="flex:1;min-width:140px">${btn('Пригласить','A.invite()','sm')}</div>
-   <div class="tbl-wrap"><table><tr><th>Игрок</th><th>Статус</th><th></th></tr>${S.team.members.map((m,i)=>{const nm=(S.accounts[m.login]&&S.accounts[m.login].name)||m.name;return `<tr><td>${nm?`<b>${esc(nm)}</b><div class="tag">${esc(m.login)}</div>`:esc(m.login)}</td><td>${m.st==='в составе'||m.st==='капитан'?'<span class="chip ok">'+m.st+'</span>':'<span class="chip w">'+m.st+'</span>'}</td>
-   <td>${m.st==='приглашён'?btn('принял','A.invRes('+i+',true)','g sm')+' '+btn('отклонил','A.invRes('+i+',false)','x sm'):m.st==='капитан'?'':btn('Исключить','A.kick('+i+')','r sm')}</td></tr>`;}).join('')}</table></div></div>
+   <button class="btn" style="margin-left:auto" onclick="go('tournaments')">Подать заявку на турнир</button></div>`:''}</div>
+  <div class="grid"><div class="card"><h3>${isCap?'Состав и приглашения':'Состав команды'}</h3>${isCap?`<div class="row" style="margin-bottom:12px"><input type="text" id="il" placeholder="email игрока" style="flex:1;min-width:150px"><input type="text" id="inm" placeholder="имя (опционально)" style="flex:1;min-width:140px">${btn('Пригласить','A.invite()','sm')}</div>`:''}
+   <div class="tbl-wrap"><table><tr><th>Игрок</th><th>Статус</th>${isCap?'<th></th>':''}</tr>${S.team.members.map((m,i)=>{const nm=(S.accounts[m.login]&&S.accounts[m.login].name)||m.name;return `<tr><td>${nm?`<b>${esc(nm)}</b><div class="tag">${esc(m.login)}</div>`:esc(m.login)}</td><td>${m.st==='в составе'||m.st==='капитан'?'<span class="chip ok">'+m.st+'</span>':'<span class="chip w">'+m.st+'</span>'}</td>
+   ${isCap?`<td>${m.st==='приглашён'?btn('принял','A.invRes('+i+',true)','g sm')+' '+btn('отклонил','A.invRes('+i+',false)','x sm'):m.st==='капитан'?'':btn('Исключить','A.kick('+i+')','r sm')}</td>`:''}</tr>`;}).join('')}</table></div></div>
   <div class="card"><h3>Посещаемость и чат команды</h3>
    <div class="msg info" style="margin-bottom:12px"><b>Ближайший матч / тренировка:</b> Придут: <b>${pYes}</b> · Вопрос: <b>${pMay}</b> · Нет: <b>${pNo}</b>
     <div class="row" style="margin-top:8px">${btn('Приду ✓',"A.pollVote('yes')",'g sm')}${btn('Под вопросом',"A.pollVote('maybe')",'o sm')}${btn('Не смогу',"A.pollVote('no')",'x sm')}</div></div>
