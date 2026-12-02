@@ -177,8 +177,6 @@ tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2),tr.me td:first-child b
 @media(max-width:1160px){.tn-in{gap:10px;padding:0 14px}.brand b{display:none}.nav{justify-content:flex-start}}
 @media(max-width:860px){.auth{grid-template-columns:1fr}.auth-r,.auth-l{padding:22px}main{padding:18px 14px 110px}h2{font-size:28px}.thero{padding:22px}.thero h1{font-size:30px}.thero .top{flex-wrap:wrap}.vgrid{grid-template-columns:1fr}.signin span.nm{display:none}.lang-sw{display:none}}
 @media print{.topnav,.demo,.demo-min,#toasts,.no-print{display:none!important}body{background:#fff}main{padding:0;max-width:100%}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
-.uav{width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden;flex:none;vertical-align:middle}
-.uav img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -242,6 +240,7 @@ const EMAILJS={
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const isValidYmd=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+'T00:00:00').getTime());
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>Date.now()+(typeof S!=='undefined'&&S?S.skew:0);
 const fmtT=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return pad(Math.floor(s/60))+':'+pad(s%60);};
@@ -373,7 +372,7 @@ function initState(){
   return st;
 }
 
-// Automatically migrates legacy single S.team format into S.teams array
+// Automatically migrates legacy single S.team format into S.teams array and validates UI state
 function normalizeState(st){
   if(!st||typeof st!=='object')return initState();
   if(!Array.isArray(st.teams)){
@@ -404,10 +403,37 @@ function normalizeState(st){
   if(!st.reviews||typeof st.reviews!=='object')st.reviews={};
   if(!st.waitlist||typeof st.waitlist!=='object')st.waitlist={};
   if(!st.slots||typeof st.slots!=='object')st.slots={};
-  // Keep current session user synced with account role/name updates
+  if(!st.f||typeof st.f!=='object')st.f={sport:'',district:'',date:ymd(Date.now()+3*D),from:0,max:0,q:'',radius:20};
+  if(!isValidYmd(st.f.date))st.f.date=ymd(Date.now()+3*D);
+  if(!st.owner||typeof st.owner!=='object')st.owner={vid:1,date:ymd(Date.now()+3*D)};
+  if(!isValidYmd(st.owner.date))st.owner.date=ymd(Date.now()+3*D);
+
+  // Sync current session user with accounts; clear session if account disappeared (e.g. after reset)
   if(st.user&&st.accounts[st.user.login]){
     st.user.role=st.accounts[st.user.login].role;
     st.user.name=st.accounts[st.user.login].name;
+  }else if(st.user){
+    st.user=null;
+  }
+
+  // Validate active hold & draft against current slots to prevent runtime crashes after sync
+  if(st.hold){
+    const sl=st.slots[st.hold.key];
+    if(!sl||sl.status!=='hold'||(st.user&&sl.by&&sl.by!==st.user.login)){
+      st.hold=null;
+      st.draft=null;
+      if(st.modal&&st.modal.type==='pay')st.modal=null;
+    }
+  }else if(st.modal&&st.modal.type==='pay'){
+    st.modal=null;
+  }
+
+  // Validate open modals against synced entities
+  if(st.modal){
+    if((st.modal.type==='refund'||st.modal.type==='resched')&&!st.bookings.some(b=>b.id===st.modal.id))st.modal=null;
+    else if(st.modal.type==='disbandTeam'&&!st.teams.some(tm=>tm.id===st.modal.tid))st.modal=null;
+    else if(st.modal.type==='reviews'&&!st.venues.some(v=>v.id==st.modal.vid))st.modal=null;
+    else if(st.modal.type==='dispute'&&!st.matches.some(m=>m.id===st.modal.id))st.modal=null;
   }
   return st;
 }
@@ -458,7 +484,7 @@ function pullFromLS(){
     if(!raw)return;
     const incoming=JSON.parse(raw);
     if(incoming&&incoming.updatedAt>(S.updatedAt||0)){
-      const keep={user:S.user,page:S.page,modal:S.modal,lang:S.lang,demoMin:S.demoMin};
+      const keep={user:S.user,page:S.page,modal:S.modal,lang:S.lang,demoMin:S.demoMin,hold:S.hold,draft:S.draft};
       S=normalizeState(Object.assign(incoming,keep));
       saveSession();
       render();
@@ -507,7 +533,6 @@ async function pullCloud(){
       ['accounts','venues','slots','bookings','openMatches','teams','tournaments','matches','reviews','waitlist','commission','audit','notes'].forEach(k=>{
         if(p[k]!==undefined)S[k]=p[k];
       });
-      // Migrate legacy cloud snapshots that only had `team`
       if(p.teams===undefined&&p.team!==undefined){
         S.team=p.team;
         delete S.teams;
@@ -637,15 +662,20 @@ function setUser(login,acc){
 }
 
 function releaseHold(){
-  if(S.hold){freeSlotAndNotifyWaitlist(S.hold.key);S.hold=null;S.draft=null;}
+  if(S.hold){
+    const sl=S.slots[S.hold.key];
+    if(sl&&sl.status==='hold')freeSlotAndNotifyWaitlist(S.hold.key);
+    S.hold=null;S.draft=null;
+  }
 }
 
 function tick(){
   if(S.hold){
     const s=S.slots[S.hold.key];
-    if(s&&s.holdUntil<=now()){
+    if(!s||s.status!=='hold'||s.holdUntil<=now()){
       const k=S.hold.key;
-      releaseHold();S.modal=null;
+      releaseHold();
+      if(S.modal&&S.modal.type==='pay')S.modal=null;
       log('время удержания слота '+keyLabel(k)+' истекло, слот освобождён','booking');
       toast('warn','Время удержания слота истекло — он снова доступен в каталоге.');
       if(S.page==='book')S.page='catalog';
@@ -661,7 +691,10 @@ function tick(){
     return;
   }
   const set=(id,tx)=>{const e=document.getElementById(id);if(e)e.textContent=tx;};
-  if(S.hold&&S.slots[S.hold.key])set('holdT',fmtT(S.slots[S.hold.key].holdUntil-now()));
+  if(S.hold&&S.slots[S.hold.key]){
+    const rem=fmtT(S.slots[S.hold.key].holdUntil-now());
+    document.querySelectorAll('.holdT').forEach(el=>{el.textContent=rem;});
+  }
   if(S.lockUntil)set('lockT',fmtT(S.lockUntil-now()));
   if(S.reg)set('codeT',fmtT(S.reg.exp-now()));
   set('clock',fmtFull(now()));
@@ -669,7 +702,7 @@ function tick(){
 setInterval(tick,500);
 
 // ======================== INTERACTIVE MAP ENGINE ========================
-let lastMapList=[],ymapInst=null,lmapInst=null,mapLoader=null;
+let lastMapList=[],ymapInst=null,lmapInst=null,ymapsLoader=null,leafletLoader=null;
 
 function destroyMap(){
   if(ymapInst){try{ymapInst.destroy();}catch(e){}ymapInst=null;}
@@ -678,30 +711,33 @@ function destroyMap(){
 
 function loadYMaps(){
   if(window.ymaps)return Promise.resolve();
-  if(mapLoader)return mapLoader;
-  mapLoader=new Promise((res,rej)=>{
+  if(ymapsLoader)return ymapsLoader;
+  ymapsLoader=new Promise((res,rej)=>{
     const s=document.createElement('script');
     s.src='https://api-maps.yandex.ru/2.1/?apikey='+encodeURIComponent(YMAPS_API_KEY)+'&lang=ru_RU';
-    s.onload=()=>window.ymaps?window.ymaps.ready(res):rej();
+    s.onload=()=>window.ymaps?window.ymaps.ready(res):rej(new Error('ymaps'));
     s.onerror=rej;
     document.head.appendChild(s);
-  });
-  return mapLoader;
+  }).catch(err=>{ymapsLoader=null;throw err;});
+  return ymapsLoader;
 }
 
 function loadLeaflet(){
   if(window.L)return Promise.resolve();
-  if(mapLoader)return mapLoader;
-  mapLoader=new Promise((res,rej)=>{
-    const l=document.createElement('link');
-    l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';
-    document.head.appendChild(l);
+  if(leafletLoader)return leafletLoader;
+  leafletLoader=new Promise((res,rej)=>{
+    if(!document.querySelector('link[href*="leaflet.min.css"]')){
+      const l=document.createElement('link');
+      l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';
+      document.head.appendChild(l);
+    }
     const s=document.createElement('script');
     s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js';
-    s.onload=res;s.onerror=rej;
+    s.onload=()=>window.L?res():rej(new Error('leaflet'));
+    s.onerror=rej;
     document.head.appendChild(s);
-  });
-  return mapLoader;
+  }).catch(err=>{leafletLoader=null;throw err;});
+  return leafletLoader;
 }
 
 async function mountMap(){
@@ -730,7 +766,7 @@ async function mountMap(){
       if(lastMapList.length>1)ymapInst.setBounds(ymapInst.geoObjects.getBounds(),{checkZoomRange:true,zoomMargin:36});
       else if(lastMapList.length===1)ymapInst.setCenter([lastMapList[0].v.lat,lastMapList[0].v.lng],14);
       return;
-    }catch(e){mapLoader=null;}
+    }catch(e){}
   }
   try{
     await loadLeaflet();
@@ -846,29 +882,23 @@ A.unlock=()=>{S.lockUntil=0;S.failed=0;S.msg=null;S.skew+=15*60e3;saveState();re
 // --- Profile Editing ---
 A.profToggle=()=>{S.profEdit=!S.profEdit;S.profOtp=null;render();};
 A.profAvatar=inp=>{
+  if(!S.user||!S.accounts[S.user.login])return;
   const f=inp.files&&inp.files[0];if(!f)return;
-  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('err','Допустимы только форматы JPG, PNG и WEBP.');
-  if(f.size>5*1024*1024)return toast('err','Размер фото не должен превышать 5 МБ.');
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('err','Поддерживаются только изображения JPG, PNG и WEBP.');
+  if(f.size>5*1024*1024)return toast('err','Размер файла не должен превышать 5 МБ.');
   const r=new FileReader();
-  r.onload=()=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement('canvas'),s=128;
-      c.width=s;c.height=s;
-      const min=Math.min(img.width,img.height),sx=(img.width-min)/2,sy=(img.height-min)/2;
-      c.getContext('2d').drawImage(img,sx,sy,min,min,0,0,s,s);
-      S.accounts[S.user.login].avatar=c.toDataURL('image/jpeg',0.82);
-      saveState();toast('ok','Фото профиля обновлено');render();
-    };
-    img.src=r.result;
-  };
+  r.onload=()=>{S.accounts[S.user.login].avatar=r.result;saveState();toast('ok','Фотография профиля обновлена.');render();};
   r.readAsDataURL(f);
 };
 A.profSave=()=>{
-  if(!guardOnline())return;
+  if(!guardOnline()||!S.user||!S.accounts[S.user.login])return;
   const acc=S.accounts[S.user.login];
   const nm=val('pnm').trim(),ph=val('pph').trim(),lv=+val('plv'),em=val('pem').trim().toLowerCase(),npw=val('ppw');
   if(!nm)return toast('err','Укажите имя.');
+  if(em&&em!==S.user.login){
+    if(!/^(\S+@\S+\.\S+|\+?\d{9,15})$/.test(em))return toast('err','Укажите корректный email или телефон.');
+    if(S.accounts[em])return toast('err','Этот контакт уже используется другим аккаунтом.');
+  }
   const sensitive=(em&&em!==S.user.login)||(npw&&npw.length>0);
   if(sensitive){
     if(npw&&npw.length<6)return toast('err','Новый пароль должен содержать не менее 6 символов.');
@@ -884,19 +914,36 @@ A.profSave=()=>{
   saveState();toast('ok','Данные профиля сохранены.');render();
 };
 A.profConfirmOtp=()=>{
-  if(!S.profOtp)return;
+  if(!S.profOtp||!S.user||!S.accounts[S.user.login])return;
   if(val('potp').trim()!==S.profOtp.code)return toast('err','Неверный код подтверждения.');
   const o=S.profOtp,oldL=S.user.login,acc=S.accounts[oldL];
+  if(o.em!==oldL&&S.accounts[o.em]){
+    return toast('err','Этот контакт уже занят другим аккаунтом.');
+  }
   acc.name=o.nm;acc.phone=o.ph;acc.level=Math.max(1,Math.min(5,o.lv||3));
   if(o.npw)acc.pw=hashPw(o.npw);
-  if(o.em!==oldL&&!S.accounts[o.em]){
+  if(o.em!==oldL){
     S.accounts[o.em]=acc;delete S.accounts[oldL];
-    // Update user login references inside teams
     S.teams.forEach(tm=>{
       tm.members.forEach(m=>{if(m.login===oldL)m.login=o.em;});
       if(tm.poll&&tm.poll[oldL]){tm.poll[o.em]=tm.poll[oldL];delete tm.poll[oldL];}
       tm.chat.forEach(c=>{if(c.u===oldL)c.u=o.em;});
     });
+    S.bookings.forEach(b=>{if(b.user===oldL)b.user=o.em;});
+    Object.values(S.slots).forEach(sl=>{if(sl&&sl.by===oldL)sl.by=o.em;});
+    S.venues.forEach(v=>{if(v.owner===oldL)v.owner=o.em;});
+    S.openMatches.forEach(m=>{
+      if(m.creator===oldL)m.creator=o.em;
+      m.players=m.players.map(p=>p===oldL?o.em:p);
+    });
+    Object.values(S.reviews).forEach(arr=>{
+      if(Array.isArray(arr))arr.forEach(r=>{if(r.u===oldL)r.u=o.em;});
+    });
+    Object.keys(S.waitlist).forEach(k=>{
+      if(Array.isArray(S.waitlist[k]))S.waitlist[k]=S.waitlist[k].map(u=>u===oldL?o.em:u);
+    });
+    S.notes.forEach(n=>{if(n.to===oldL)n.to=o.em;});
+    S.audit.forEach(a=>{if(a.u===oldL)a.u=o.em;});
     S.user.login=o.em;
   }
   S.user.name=o.nm;S.profOtp=null;S.profEdit=false;
@@ -906,7 +953,16 @@ A.profConfirmOtp=()=>{
 };
 
 // --- Catalog, Geolocation, Map, Reviews, Waitlist ---
-A.filt=(k,v)=>{S.f[k]=(k==='from'||k==='max'||k==='radius')?+v:v;S.sel=null;render();};
+A.filt=(k,v)=>{
+  if(k==='date'){
+    if(!isValidYmd(v))return;
+    const today=ymd(now());
+    S.f.date=v<today?today:v;
+  }else{
+    S.f[k]=(k==='from'||k==='max'||k==='radius')?+v:v;
+  }
+  S.sel=null;render();
+};
 A.geo=()=>{
   const apply=(lat,lng,note)=>{S.geo={lat,lng};toast('ok',note);render();};
   if(navigator.geolocation){
@@ -990,13 +1046,15 @@ A.leaveHold=()=>{
   saveState();go('catalog');
 };
 A.pay=m=>{
-  if(!guardOnline()||!S.hold)return;
+  if(!guardOnline()||!S.hold||!S.slots[S.hold.key]||S.slots[S.hold.key].status!=='hold')return tick();
   S.draft.method=m;S.draft.op=S.draft.op||rid('OP');
   S.modal={type:'pay',m};render();
 };
 A.payClose=()=>{S.modal=null;render();};
 A.payOk=()=>{
-  if(!S.hold||S.slots[S.hold.key].holdUntil<=now()){S.modal=null;return tick();}
+  if(!S.hold||!S.slots[S.hold.key]||S.slots[S.hold.key].status!=='hold'||S.slots[S.hold.key].holdUntil<=now()){
+    S.modal=null;return tick();
+  }
   const k=S.hold.key,v=venue(k.split('|')[0]),fee=feeOf(v.price),tot=+(v.price+fee).toFixed(2);
   const b={
     id:'SL-'+(8842+S.bookings.length),vid:v.id,key:k,
@@ -1015,10 +1073,11 @@ A.payOk=()=>{
 A.payFail=()=>{
   S.modal=null;
   toast('err','Платёж отклонён банком. Выберите другой способ — слот остаётся за вами.');
-  log('платёж '+S.draft.op+' отклонён','booking');
+  if(S.draft)log('платёж '+S.draft.op+' отклонён','booking');
   saveState();render();
 };
 A.payNo=()=>{
+  if(!S.draft)return;
   S.draft.retries++;
   if(S.draft.retries>3){
     S.modal=null;
@@ -1033,7 +1092,8 @@ A.payNo=()=>{
 // --- Cancel, Reschedule & iCal ---
 A.cancel=id=>{
   if(!guardOnline())return;
-  const b=S.bookings.find(x=>x.id===id),h=(b.start-now())/H;
+  const b=S.bookings.find(x=>x.id===id);if(!b)return;
+  const h=(b.start-now())/H;
   if(h<12){
     log('отмена брони '+id+' недоступна: до начала '+h.toFixed(1)+' ч','booking');
     saveState();toast('err','Отмена с возвратом доступна не позднее чем за 12 часов до начала игры.');
@@ -1043,6 +1103,7 @@ A.cancel=id=>{
 };
 A.refundOk=()=>{
   const b=S.bookings.find(x=>x.id===S.modal.id);
+  if(!b){S.modal=null;return render();}
   b.status='Отменена, возврат 100 %';
   freeSlotAndNotifyWaitlist(b.key);
   S.modal=null;
@@ -1053,6 +1114,7 @@ A.refundOk=()=>{
 };
 A.refundFail=()=>{
   const b=S.bookings.find(x=>x.id===S.modal.id);
+  if(!b){S.modal=null;return render();}
   b.status='Возврат в обработке';b.rr=(b.rr||0)+1;
   S.modal=null;
   log('задержка возврата по брони '+b.id+' (попытка '+b.rr+')','booking');
@@ -1060,7 +1122,7 @@ A.refundFail=()=>{
   saveState();render();
 };
 A.refundRetry=id=>{
-  const b=S.bookings.find(x=>x.id===id);
+  const b=S.bookings.find(x=>x.id===id);if(!b)return;
   if(b.rr>=3){
     toast('err','Автоматические попытки исчерпаны — заявка передана в службу поддержки.');
     b.status='Возврат: проверка поддержкой';saveState();return render();
@@ -1069,16 +1131,27 @@ A.refundRetry=id=>{
 };
 A.rescheduleOpen=id=>{
   if(!guardOnline())return;
-  const b=S.bookings.find(x=>x.id===id);
-  S.modal={type:'resched',id,date:b.key.split('|')[1]};render();
+  const b=S.bookings.find(x=>x.id===id);if(!b)return;
+  const today=ymd(now()),curD=b.key.split('|')[1];
+  S.modal={type:'resched',id,date:isValidYmd(curD)&&curD>=today?curD:today};render();
 };
-A.reschedDate=d=>{if(S.modal)S.modal.date=d;render();};
+A.reschedDate=d=>{
+  if(!S.modal||!isValidYmd(d))return;
+  const today=ymd(now());
+  S.modal.date=d<today?today:d;
+  render();
+};
 A.reschedApply=(id,newKey)=>{
-  const b=S.bookings.find(x=>x.id===id),oldKey=b.key;
+  const b=S.bookings.find(x=>x.id===id);if(!b)return;
+  const oldKey=b.key;
+  const parts=newKey.split('|');
+  if(!isValidYmd(parts[1]))return toast('err','Выберите корректную дату.');
+  const newStart=new Date(parts[1]+'T'+pad(parts[2])+':00').getTime();
+  if(isNaN(newStart)||newStart<=now())return toast('err','Нельзя перенести бронь на прошедшее время.');
   if(slotSt(newKey).status!=='free')return toast('err','Выбранный слот уже занят.');
   freeSlotAndNotifyWaitlist(oldKey);
   b.key=newKey;
-  b.start=new Date(newKey.split('|')[1]+'T'+pad(newKey.split('|')[2])+':00').getTime();
+  b.start=newStart;
   S.slots[newKey]={status:'booked',by:b.user,bid:b.id};
   S.modal=null;
   log('бронь '+b.id+' перенесена: '+keyLabel(oldKey)+' → '+keyLabel(newKey),'booking');
@@ -1086,7 +1159,8 @@ A.reschedApply=(id,newKey)=>{
   saveState();toast('ok','Бронирование успешно перенесено!');render();
 };
 A.icsBooking=id=>{
-  const b=S.bookings.find(x=>x.id===id),v=venue(b.vid);
+  const b=S.bookings.find(x=>x.id===id);if(!b)return;
+  const v=venue(b.vid);
   const dt=ts=>{const d=new Date(ts);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+'00Z';};
   const ics=[
     'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SportSlot Minsk//RU','BEGIN:VEVENT',
@@ -1104,7 +1178,7 @@ A.omCreate=()=>{
   if(!guardOnline())return;
   if(!S.user||!['player','captain'].includes(S.user.role))return toast('err','Создавать открытые матчи могут игроки и капитаны команд.');
   const vid=+val('omv'),date=val('omd'),hour=+val('omh'),lvl=val('oml'),mx=+val('omm');
-  if(!date||mx<2)return toast('err','Укажите дату и корректное число участников.');
+  if(!isValidYmd(date)||date<ymd(now())||mx<2)return toast('err','Укажите актуальную дату и корректное число участников.');
   const v=venue(vid),m={id:rid('OM'),vid,date,hour,sport:v.sport,level:lvl,max:mx,players:[S.user.login],creator:S.user.login};
   S.openMatches.unshift(m);
   log('создан открытый матч '+m.id+' ('+v.name+')','booking');
@@ -1113,7 +1187,8 @@ A.omCreate=()=>{
 A.omToggle=id=>{
   if(!guardOnline())return;
   if(!S.user)return go('login');
-  const m=S.openMatches.find(x=>x.id===id),i=m.players.indexOf(S.user.login);
+  const m=S.openMatches.find(x=>x.id===id);if(!m)return;
+  const i=m.players.indexOf(S.user.login);
   if(i>=0){
     m.players.splice(i,1);toast('info','Вы вышли из состава открытого матча.');
   }else{
@@ -1144,7 +1219,6 @@ A.teamNew=()=>{
     chat:[{u:S.user.login,txt:'Команда «'+n+'» создана! Приглашаем участников в состав.',t:now()}]
   };
   S.teams.push(newTeam);
-  // Automatic captain promotion for regular players
   const wasPlayer=S.user.role==='player';
   if(wasPlayer&&S.accounts[S.user.login]){
     S.accounts[S.user.login].role='captain';
@@ -1258,6 +1332,7 @@ A.chatSend=tid=>{
   const txt=val('chtxt').trim();if(!txt)return;
   (tm.chat=tm.chat||[]).push({u:S.user.login,txt,t:now()});
   saveState();render();
+  const cb=$('.chat-box');if(cb)cb.scrollTop=cb.scrollHeight;
 };
 
 A.csvExport=tid=>{
@@ -1292,7 +1367,7 @@ A.csvImport=(tid,inp)=>{
 A.tNew=()=>{
   if(!guardOnline())return;
   const n=val('tnm').trim(),mx=+val('tmx'),dl=val('tdl'),reg=val('trg').trim();
-  if(!n||!(mx>=2)||!dl)return toast('err','Заполните название, число команд (не менее 2) и дату окончания заявок.');
+  if(!n||!(mx>=2)||!isValidYmd(dl))return toast('err','Заполните название, число команд (не менее 2) и корректную дату окончания заявок.');
   const tr={
     id:'T'+(S.tournaments.length+1),name:n,sport:val('tsp'),format:val('tfm'),max:mx,
     deadline:new Date(dl+'T23:59:00').getTime(),reg:reg||'Стандартный регламент SportSlot Minsk.',
@@ -1398,7 +1473,7 @@ function schedule(tr,M){
 
 A.build=tid=>{
   if(!guardOnline())return;
-  const tr=S.tournaments.find(x=>x.id===tid);
+  const tr=S.tournaments.find(x=>x.id===tid);if(!tr)return;
   if(tr.teams.length<2)return toast('err','Для построения сетки нужно не менее двух команд.');
   const t0=performance.now();tr.status='closed';
   const M=buildMatches(tr),r=schedule(tr,M);
@@ -1411,7 +1486,8 @@ A.build=tid=>{
 };
 
 A.icsTournament=tid=>{
-  const tr=S.tournaments.find(x=>x.id===tid),M=S.matches.filter(m=>m.t===tid&&m.slot);
+  const tr=S.tournaments.find(x=>x.id===tid);if(!tr)return;
+  const M=S.matches.filter(m=>m.t===tid&&m.slot);
   const dt=ts=>{const d=new Date(ts);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+'0000Z';};
   const evs=M.map(m=>['BEGIN:VEVENT','UID:'+m.id+'@sportslot.by','DTSTART:'+dt(m.slot.at),'DTEND:'+dt(m.slot.at+H),'SUMMARY:'+tr.name+': '+(m.a||'TBD')+' vs '+(m.b||'TBD'),'LOCATION:'+venue(m.slot.k.split('|')[0]).name,'END:VEVENT'].join('\r\n'));
   dlFile('Tournament_'+tr.id+'.ics',['BEGIN:VCALENDAR','VERSION:2.0',...evs,'END:VCALENDAR'].join('\r\n'),'text/calendar;charset=utf-8');
@@ -1465,20 +1541,23 @@ A.jInc=(s,d)=>{S.judge[s]=Math.max(0,S.judge[s]+d);S.judge.touched=true;render()
 A.jRem=r=>{S.judge.rem=r;S.judge.rd=true;render();};
 A.jSend=()=>{
   if(!guardOnline())return;
-  const m=S.matches.find(x=>x.id===S.curM),tr=S.tournaments.find(x=>x.id===m.t);
+  const m=S.matches.find(x=>x.id===S.curM);if(!m)return;
+  const tr=S.tournaments.find(x=>x.id===m.t);
   if(!S.judge.touched||!S.judge.rd)return toast('warn','Укажите счёт и выберите статус замечаний.');
-  if(tr.format==='playoff'&&S.judge.a===S.judge.b)return toast('err','В матчах на выбывание ничья невозможна.');
-  const note=val('jnote').trim(),remTxt=S.judge.rem+(note?': '+note:'');
+  if((tr.format==='playoff'||m.fin)&&S.judge.a===S.judge.b)return toast('err','В матчах на выбывание и финале ничья невозможна.');
+  const note=(S.judge.note||val('jnote')).trim(),remTxt=S.judge.rem+(note?': '+note:'');
   m.sa=S.judge.a;m.sb=S.judge.b;m.rem=remTxt;m.status='pending';m.conf={a:false,b:false};
   m.hist.push({t:now(),who:displayName(uName()),x:'судья зафиксировал счёт '+m.sa+':'+m.sb+' ('+remTxt+')'});
   log('судья внёс результат '+m.a+' '+m.sa+':'+m.sb+' '+m.b,'tournament');
   notify('капитан «'+m.a+'»','внесён счёт '+m.sa+':'+m.sb+', подтвердите результат');
   notify('капитан «'+m.b+'»','внесён счёт '+m.sa+':'+m.sb+', подтвердите результат');
+  S.judge={a:0,b:0,rem:'',note:'',touched:false,rd:false};
   saveState();toast('ok','Протокол матча отправлен капитанам на подтверждение.');render();
 };
 A.confirm=(id,side)=>{
   if(!guardOnline())return;
-  const m=S.matches.find(x=>x.id===id);m.conf[side]=true;
+  const m=S.matches.find(x=>x.id===id);if(!m)return;
+  m.conf[side]=true;
   m.hist.push({t:now(),who:'капитан «'+(side==='a'?m.a:m.b)+'»',x:'подтвердил счёт'});
   if(m.conf.a&&m.conf.b){
     m.status='confirmed';m.confAt=now();afterConfirm(m);
@@ -1490,7 +1569,7 @@ A.confirm=(id,side)=>{
 A.disputeOpen=id=>{if(!guardOnline())return;S.modal={type:'dispute',id};render();};
 A.disputeSave=id=>{
   const c=val('dwhy').trim();if(!c)return toast('err','Укажите причину оспаривания.');
-  const m=S.matches.find(x=>x.id===id);
+  const m=S.matches.find(x=>x.id===id);if(!m){S.modal=null;return render();}
   m.status='disputed';m.hist.push({t:now(),who:displayName(uName()),x:'оспорил результат: '+c});
   S.modal=null;
   log('результат матча '+m.id+' оспорен: '+c,'tournament');
@@ -1500,11 +1579,12 @@ A.disputeSave=id=>{
 };
 A.fix=id=>{
   if(!guardOnline())return;
-  const m=S.matches.find(x=>x.id===id),a=+val('fa'),b=+val('fb'),why=val('fr').trim();
+  const m=S.matches.find(x=>x.id===id);if(!m)return;
+  const a=+val('fa'),b=+val('fb'),why=val('fr').trim();
   if(isNaN(a)||isNaN(b)||a<0||b<0)return toast('err','Введите корректный счёт.');
   if(!why)return toast('err','Укажите причину корректировки результата.');
   const tr=S.tournaments.find(x=>x.id===m.t);
-  if(tr.format==='playoff'&&a===b)return toast('err','В плей-офф ничья невозможна.');
+  if((tr.format==='playoff'||m.fin)&&a===b)return toast('err','В плей-офф и финале ничья невозможна.');
   m.hist.push({t:now(),who:displayName(uName()),x:'счёт изменён '+m.sa+':'+m.sb+' → '+a+':'+b+' (причина: '+why+')'});
   log('организатор скорректировал счёт '+m.id+': '+m.sa+':'+m.sb+' → '+a+':'+b,'tournament');
   m.sa=a;m.sb=b;m.status='confirmed';m.conf={a:true,b:true};afterConfirm(m);
@@ -1514,11 +1594,11 @@ A.fix=id=>{
 
 // --- Venue Owner Panel ---
 A.ownVenue=v=>{S.owner.vid=+v;render();};
-A.ownDate=d=>{S.owner.date=d;render();};
+A.ownDate=d=>{if(!isValidYmd(d))return;S.owner.date=d;render();};
 A.tariff=()=>{
   if(!guardOnline())return;
   const v=venue(S.owner.vid),p=+val('tf'),f=+val('wf'),to=+val('wt');
-  if(!(p>0)||!(f<to))return toast('err','Проверьте тариф и часы работы площадки.');
+  if(!v||!(p>0)||!(f<to))return toast('err','Проверьте тариф и часы работы площадки.');
   v.price=p;v.from=f;v.to=to;
   log('обновлены тариф и график площадки «'+v.name+'»: '+p+' BYN, '+f+'–'+to,'owner');
   S.bookings.filter(b=>b.vid===v.id&&/Подтверждена/.test(b.status)).forEach(b=>notify(b.user,'обновлено расписание площадки «'+v.name+'»'));
@@ -1528,7 +1608,7 @@ A.addVenueOpen=()=>{S.modal={type:'addVenue'};render();};
 A.addVenueSave=()=>{
   const n=val('vn').trim(),sp=val('vsp'),ds=val('vds'),ad=val('vad').trim(),pr=+val('vpr');
   if(!n||!ad||!(pr>0))return toast('err','Заполните название, адрес и стоимость часа.');
-  const id=Math.max(...S.venues.map(v=>v.id))+1;
+  const id=Math.max(0,...S.venues.map(v=>v.id))+1;
   S.venues.push({id,name:n,sport:sp,district:ds,addr:ad,price:pr,from:9,to:22,owner:S.user.login,lat:53.89+Math.random()*0.05,lng:27.51+Math.random()*0.12});
   S.owner.vid=id;S.modal=null;
   log('добавлена новая площадка «'+n+'»','owner');
@@ -1558,14 +1638,14 @@ A.unblock=k=>{
   saveState();render();
 };
 A.ownConfirm=id=>{
-  const b=S.bookings.find(x=>x.id===id);
+  const b=S.bookings.find(x=>x.id===id);if(!b)return;
   b.status='Подтверждена владельцем';
   log('владелец подтвердил бронь '+id,'owner');
   notify(b.user,'бронь '+id+' подтверждена администрацией площадки');
   saveState();render();
 };
 A.ownCancel=id=>{
-  const b=S.bookings.find(x=>x.id===id);
+  const b=S.bookings.find(x=>x.id===id);if(!b)return;
   b.status='Отменена владельцем, возврат 100 %';
   freeSlotAndNotifyWaitlist(b.key);
   log('владелец отменил бронь '+id,'owner');
@@ -1597,13 +1677,15 @@ A.revealPII=login=>{
   render();
 };
 A.setRole=(login,r)=>{
+  if(!S.accounts[login])return;
   S.accounts[login].role=r;
   if(S.user&&S.user.login===login){S.user.role=r;saveSession();}
   log('администратор назначил пользователю '+login+' роль «'+t('roles.'+r)+'»','security');
   saveState();toast('ok','Роль пользователя обновлена.');render();
 };
 A.toggleBlock=login=>{
-  const a=S.accounts[login];a.blocked=!a.blocked;
+  const a=S.accounts[login];if(!a)return;
+  a.blocked=!a.blocked;
   log('администратор '+(a.blocked?'заблокировал':'разблокировал')+' аккаунт '+login,'security');
   saveState();render();
 };
@@ -1670,11 +1752,6 @@ const IC={
 };
 const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const avgRating=vid=>{const r=S.reviews[vid]||[];return r.length?(r.reduce((a,b)=>a+b.r,0)/r.length).toFixed(1):'5.0';};
-function userAv(login,sz=32){
-  const a=S.accounts[login],nm=(a&&a.name)||login||'П';
-  const ini=nm.replace(/[^А-Яа-яA-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'П';
-  return `<span class="uav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.38)}px">${a&&a.avatar?`<img src="${a.avatar}" alt="">`:esc(ini)}</span>`;
-}
 
 // ======================== PAGES ========================
 const P={};
@@ -1702,7 +1779,8 @@ P.login=()=>{
 };
 
 P.catalog=()=>{
-  const f=S.f,date=f.date;
+  const f=S.f,today=ymd(now()),date=isValidYmd(f.date)&&f.date>=today?f.date:today;
+  if(f.date!==date)f.date=date;
   let list=S.venues.map(v=>{
     const dist=S.geo?distKm(S.geo,v):null;
     const sl=[];for(let h=Math.max(v.from,f.from||0);h<v.to;h++){const k=keyOf(v.id,date,h);sl.push({h,k,st:slotSt(k).status});}
@@ -1725,12 +1803,12 @@ P.catalog=()=>{
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="pills" style="margin:0">${['',...SPORTS].map(x=>`<button class="pill ${f.sport===x?'on':''}" onclick="A.filt('sport','${x}')">${x||t('all')}</button>`).join('')}</div>
     <div class="row">${S.geo?btn('📍 Рядом (сброс)','A.geoClear()','g sm'):btn('📍 '+t('nearby'),'A.geo()','l sm')}${btn(S.showMap?'📋 '+t('list'):'🗺 '+t('map'),'A.toggleMap()','l sm')}</div></div>
    <div class="row" style="align-items:flex-end;gap:12px">
-    <div style="flex:1;min-width:160px"><label>Поиск</label><input type="text" value="${esc(f.q)}" placeholder="Название или адрес" oninput="A.filt('q',this.value)" style="width:100%"></div>
+    <div style="flex:1;min-width:160px"><label>Поиск</label><input type="text" id="catQ" value="${esc(f.q)}" placeholder="Название или адрес" oninput="A.filt('q',this.value)" style="width:100%"></div>
     <div><label>Район</label><select onchange="A.filt('district',this.value)">${opts(DISTR,f.district,'Любой')}</select></div>
-    <div><label>Дата</label><input type="date" value="${f.date}" onchange="A.filt('date',this.value)"></div>
+    <div><label>Дата</label><input type="date" min="${today}" value="${date}" onchange="A.filt('date',this.value)"></div>
     <div><label>Время от</label><select onchange="A.filt('from',this.value)">${[0,9,12,15,18,20].map(h=>`<option value="${h}" ${f.from===h?'selected':''}>${h?pad(h)+':00':'Любое'}</option>`).join('')}</select></div>
     <div><label>До, BYN</label><select onchange="A.filt('max',this.value)">${[0,55,60,75,90].map(h=>`<option value="${h}" ${f.max===h?'selected':''}>${h||'Любая'}</option>`).join('')}</select></div>
-    ${S.geo?`<div><label>Радиус: ${f.radius} км</label><input type="range" min="1" max="20" value="${f.radius}" oninput="A.filt('radius',this.value)" style="width:110px"></div>`:''}
+    ${S.geo?`<div><label>Радиус: <span id="radVal">${f.radius}</span> км</label><input type="range" id="catRad" min="1" max="20" value="${f.radius}" oninput="document.getElementById('radVal').textContent=this.value" onchange="A.filt('radius',this.value)" style="width:110px"></div>`:''}
   </div></div>${mapHtml}
   ${!list.length?'<div class="msg warn">По выбранным фильтрам свободных слотов нет. Попробуйте изменить дату или параметры поиска.</div>':''}
   <div class="vgrid">${list.map(({v,sl,free,dist})=>`<div class="vc" id="vc-${v.id}"><div class="vart">${art(v.sport)}${dist!=null?`<span class="vdist">📍 ${dist} км</span>`:''}<span class="vbadge">${EMO[v.sport]} ${esc(v.sport)}</span></div><div class="vb"><div class="vt"><div><h3>${esc(v.name)}</h3>
@@ -1746,7 +1824,7 @@ P.open=()=>{
   return head('Открытые матчи','Присоединяйтесь к любительским играм подходящего уровня и делите стоимость аренды поровну')+msgBox()+
   (canCreate?`<div class="card"><h3>Создать открытый матч</h3><div class="row" style="align-items:flex-end">
     <div><label>Площадка</label><select id="omv">${S.venues.map(v=>`<option value="${v.id}">${esc(v.name)} (${v.sport}, ${v.price} BYN)</option>`).join('')}</select></div>
-    <div><label>Дата</label><input type="date" id="omd" value="${ymd(now()+2*D)}"></div>
+    <div><label>Дата</label><input type="date" id="omd" min="${ymd(now())}" value="${ymd(now()+2*D)}"></div>
     <div><label>Время</label><select id="omh">${[10,12,15,18,19,20,21].map(h=>`<option value="${h}">${pad(h)}:00</option>`).join('')}</select></div>
     <div><label>Уровень</label><select id="oml">${opts(LEVELS,'Средний')}</select></div>
     <div><label>Игроков</label><input type="number" id="omm" value="10" min="2" max="22" style="width:80px"></div>
@@ -1761,12 +1839,16 @@ P.open=()=>{
 };
 
 P.book=()=>{
-  if(!S.hold)return head('Бронирование слота','Выберите удобное время для игры')+`<div class="card">Сейчас нет выбранного слота. Перейдите в <a href="#" onclick="go('catalog');return false">каталог площадок</a>.</div>`;
-  const k=S.hold.key,v=venue(k.split('|')[0]),fee=feeOf(v.price),tot=+(v.price+fee).toFixed(2),left=S.slots[k].holdUntil-now(),sp=S.draft.split||1;
+  const sl=S.hold?S.slots[S.hold.key]:null;
+  if(!S.hold||!sl||sl.status!=='hold'){
+    S.hold=null;S.draft=null;
+    return head('Бронирование слота','Выберите удобное время для игры')+`<div class="card">Сейчас нет выбранного слота. Перейдите в <a href="#" onclick="go('catalog');return false">каталог площадок</a>.</div>`;
+  }
+  const k=S.hold.key,v=venue(k.split('|')[0]),fee=feeOf(v.price),tot=+(v.price+fee).toFixed(2),left=sl.holdUntil-now(),sp=(S.draft&&S.draft.split)||1;
   return head('Оформление бронирования','Слот закреплён за вами на 10 минут — выберите удобный способ оплаты')+msgBox()+
   `<div class="stepper">${['Выбор площадки','Выбор времени','Удержание 10 мин','Способ оплаты','Подтверждение'].map((x,i)=>{const n=i+1;return `<div class="st ${n<=3?'done':n===4?'cur':''}"><i>${n<=3?'✓':n}</i><div>${n===4?'<small>текущий шаг</small>':''}${x}</div></div>`;}).join('')}</div>
   <div class="grid"><div class="card"><h3>${esc(keyLabel(k))}</h3><div class="tag">${esc(v.sport)} · ${esc(v.addr)}</div>
-    <p class="msg warn" style="margin-top:10px">⏳ Слот закреплён за вами: осталось <b class="big" id="holdT" style="font-size:22px">${fmtT(left)}</b><br><span class="tag">Если оплата не поступит вовремя, слот освободится автоматически.</span></p>
+    <p class="msg warn" style="margin-top:10px">⏳ Слот закреплён за вами: осталось <b class="big holdT" style="font-size:22px">${fmtT(left)}</b><br><span class="tag">Если оплата не поступит вовремя, слот освободится автоматически.</span></p>
     <table><tr><td>Аренда площадки</td><td>${v.price.toFixed(2)} BYN</td></tr><tr><td>Сервисный сбор (${S.commission} %)</td><td>${fee.toFixed(2)} BYN</td></tr><tr><td><b>Итого к оплате</b></td><td><b style="font-size:17px">${tot.toFixed(2)} BYN</b></td></tr></table>
     <div class="card" style="background:#F8FAFC;margin:12px 0 0;padding:12px"><div class="row" style="justify-content:space-between"><b>Разделить оплату (игроков):</b><input type="number" min="1" max="10" value="${sp}" onchange="A.setSplit(this.value)" style="width:72px;padding:6px 10px"></div>
       ${sp>1?`<div class="row" style="justify-content:space-between;margin-top:8px"><span class="chip b">${(tot/sp).toFixed(2)} BYN с человека</span>${btn('Скопировать ссылку','A.copySplit()','l sm')}</div>`:''}</div>
@@ -1794,7 +1876,6 @@ P.team=()=>{
   const invites=myInvites();
   const allTeamsCard=`<div class="card" style="margin-top:16px"><h3>Все команды сервиса (${S.teams.length})</h3>${S.teams.length?`<div class="tbl-wrap"><table><tr><th>Команда</th><th>Вид спорта</th><th>Капитан</th><th>В составе</th><th>Рейтинг</th></tr>${S.teams.slice().sort((a,b)=>(b.rating||1200)-(a.rating||1200)).map(tm=>`<tr class="${curTeam&&curTeam.id===tm.id?'me':''}"><td><b>${esc(tm.name)}</b>${curTeam&&curTeam.id===tm.id?' <span class="chip b">ваша</span>':''}</td><td>${EMO[tm.sport]||'⚽'} ${esc(tm.sport)}</td><td>${esc(teamCaptain(tm))}</td><td>${activeMembersCount(tm)}</td><td><b>${tm.rating||1200}</b></td></tr>`).join('')}</table></div>`:'<p class="tag">Пока не создано ни одной пользовательской команды.</p>'}</div>`;
 
-  // User is not currently an active member or captain of any team
   if(!curTeam){
     const invHtml=invites.length?`<div class="card"><h3>Входящие приглашения (${invites.length})</h3>${invites.map(tm=>{
       const idx=tm.members.findIndex(m=>m.login===S.user.login&&m.st==='приглашён');
@@ -1813,7 +1894,6 @@ P.team=()=>{
     return head('Команды','Создайте собственную команду или примите приглашение в существующий состав')+msgBox()+invHtml+createCard+allTeamsCard;
   }
 
-  // User belongs to curTeam (either as captain or active player)
   const isCap=isCaptainOf(curTeam);
   const pl=activeMembersCount(curTeam);
   const poll=curTeam.poll||{};
@@ -1846,7 +1926,7 @@ P.team=()=>{
   <div class="card"><h3>Посещаемость и чат команды</h3>
    <div class="msg info" style="margin-bottom:12px"><b>Ближайший матч / тренировка:</b> Придут: <b>${pYes}</b> · Вопрос: <b>${pMay}</b> · Нет: <b>${pNo}</b>
     <div class="row" style="margin-top:8px">${btn('Приду ✓',"A.pollVote('"+curTeam.id+"','yes')",'g sm')}${btn('Под вопросом',"A.pollVote('"+curTeam.id+"','maybe')",'o sm')}${btn('Не смогу',"A.pollVote('"+curTeam.id+"','no')",'x sm')}</div></div>
-   <div class="chat-box">${(curTeam.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small class="row" style="gap:6px;margin-bottom:4px">${userAv(c.u,22)}<span>${esc((S.accounts[c.u]&&S.accounts[c.u].name)||c.u)} · ${fmtFull(c.t)}</span></small>${esc(c.txt)}</div>`).join('')}</div>
+   <div class="chat-box">${(curTeam.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small>${esc(displayName(c.u))} · ${fmtFull(c.t)}</small>${esc(c.txt)}</div>`).join('')}</div>
    <div class="row"><input type="text" id="chtxt" placeholder="Сообщение команде..." style="flex:1" onkeydown="if(event.key==='Enter')A.chatSend('${curTeam.id}')">${btn('Отправить','A.chatSend(\''+curTeam.id+'\')','sm')}</div></div></div>`+invBanner+allTeamsCard;
 };
 
@@ -1862,7 +1942,7 @@ P.tournaments=()=>{
     <div><label>Вид спорта</label><select id="tsp">${opts(SPORTS,'Футбол')}</select></div>
     <div><label>Формат</label><select id="tfm"><option value="playoff">Плей-офф</option><option value="round">Круговая система</option><option value="groups">Группы с плей-офф</option></select></div>
     <div><label>Макс. команд</label><input type="number" id="tmx" value="8" min="2" max="32" style="width:85px"></div>
-    <div><label>Заявки до</label><input type="date" id="tdl" value="${ymd(now()+7*D)}"></div></div>
+    <div><label>Заявки до</label><input type="date" id="tdl" min="${ymd(now())}" value="${ymd(now()+7*D)}"></div></div>
     <label>Регламент</label><input type="text" id="trg" placeholder="Например: 2 тайма по 20 мин, формат 5х5" style="width:100%">
     <div class="row" style="margin-top:12px">${btn('Создать турнир и открыть приём заявок','A.tNew()')}</div></div>`:'')+
   S.tournaments.map(tr=>{
@@ -1918,7 +1998,7 @@ P.results=()=>{
       <div class="card"><h3>1. Счёт матча</h3><div class="score"><div class="tm">${esc(m.a)}<div class="row"><button onclick="A.jInc('a',-1)">−</button><button onclick="A.jInc('a',1)">+</button></div></div><div class="num">${j.a} : ${j.b}</div>
         <div class="tm">${esc(m.b)}<div class="row"><button onclick="A.jInc('b',-1)">−</button><button onclick="A.jInc('b',1)">+</button></div></div></div></div>
       <div class="card"><h3>2. Замечания</h3><div class="row">${['Без замечаний','Жёлтая карточка','Удаление'].map(x=>`<button class="btn sm ${j.rem===x?'':'l'}" onclick="A.jRem('${x}')">${x}</button>`).join('')}</div>
-        <input type="text" id="jnote" placeholder="Комментарий (опционально)" style="width:100%;margin-top:8px;padding:8px 10px;font-size:13px"></div>
+        <input type="text" id="jnote" value="${esc(j.note||'')}" oninput="S.judge.note=this.value" placeholder="Комментарий (опционально)" style="width:100%;margin-top:8px;padding:8px 10px;font-size:13px"></div>
       ${btn('3. Сохранить и отправить капитанам','A.jSend()','g','style="width:100%"')}</div>`
       :`<div class="msg info">Результат уже зафиксирован: ${m.sa}:${m.sb} · статус «${stc}». Корректировка подтверждённого счёта доступна организатору.</div>`;
   }else if(r==='captain'){
@@ -1937,7 +2017,7 @@ P.results=()=>{
 
 P.owner=()=>{
   const mine=S.venues.filter(v=>v.owner===S.user.login||v.owner==='owner@example.by');
-  const v=venue(S.owner.vid)||mine[0]||S.venues[0],d=S.owner.date;
+  const v=venue(S.owner.vid)||mine[0]||S.venues[0],d=isValidYmd(S.owner.date)?S.owner.date:ymd(now());
   const sl=[];for(let h=v.from;h<v.to;h++){const k=keyOf(v.id,d,h);sl.push({h,k,s:slotSt(k)});}
   const bks=S.bookings.filter(b=>b.vid===v.id&&!/Отменена/.test(b.status));
   const rev=bks.reduce((a,b)=>a+b.price,0);
@@ -1968,18 +2048,18 @@ P.admin=()=>{
   return head('Панель администратора','Контроль безопасности, журнал событий и управление ролями пользователей')+msgBox()+`
   <div class="pills"><button class="pill ${tb==='audit'?'on':''}" onclick="A.adminTab('audit')">Журнал событий (${S.audit.length})</button><button class="pill ${tb==='users'?'on':''}" onclick="A.adminTab('users')">Пользователи и роли (${Object.keys(S.accounts).length})</button></div>
   ${tb==='audit'?`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row">
-    <input type="text" placeholder="Поиск по пользователю или событию" value="${esc(f.q)}" oninput="A.auditF('q',this.value)" style="min-width:240px">
+    <input type="text" id="audQ" placeholder="Поиск по пользователю или событию" value="${esc(f.q)}" oninput="A.auditF('q',this.value)" style="min-width:240px">
     <select onchange="A.auditF('cat',this.value)"><option value="">Все категории</option>${Object.entries(CAT_LABELS).map(([k,lbl])=>`<option value="${k}" ${f.cat===k?'selected':''}>${lbl}</option>`).join('')}</select></div>
     ${btn('📊 Экспорт CSV','A.auditCsv()','l sm')}</div>
     ${rows.length?`<div class="tbl-wrap"><table><tr><th>Время</th><th>Пользователь</th><th>Категория</th><th>Событие</th></tr>${rows.slice(0,S.auditN||8).map(a=>`<tr><td>${fmtFull(a.t)}</td><td>${esc(a.u)}</td><td><span class="chip">${esc(CAT_LABELS[a.cat]||a.cat||'Общее')}</span></td><td>${esc(a.ev)}</td></tr>`).join('')}</table></div>
     <div class="row" style="margin-top:10px"><span class="tag">Показано ${Math.min(rows.length,S.auditN||8)} из ${rows.length}</span>${rows.length>(S.auditN||8)?btn('Показать ещё','A.more()','l sm'):''}</div>`:'<p class="tag">Подходящих записей не найдено.</p>'}</div>`
   :`<div class="card"><h3>Учётные записи пользователей</h3><div class="tbl-wrap"><table><tr><th>Имя</th><th>Контакты</th><th>Роль</th><th>Статус</th><th>Действия</th></tr>
     ${Object.entries(S.accounts).map(([login,a])=>{
-      const rev=S.revealPII[login];
+      const rev=S.revealPII[login],el=esc(login);
       return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(rev?login+' · '+(a.phone||'—'):maskContact(login)+' · '+maskContact(a.phone))}</td>
-      <td><select onchange="A.setRole('${login}',this.value)" style="padding:5px 8px;font-size:13px">${Object.keys(I18N.ru.roles).filter(r=>r!=='guest').map(r=>`<option value="${r}" ${a.role===r?'selected':''}>${t('roles.'+r)}</option>`).join('')}</select></td>
+      <td><select onchange="A.setRole('${el}',this.value)" style="padding:5px 8px;font-size:13px">${Object.keys(I18N.ru.roles).filter(r=>r!=='guest').map(r=>`<option value="${r}" ${a.role===r?'selected':''}>${t('roles.'+r)}</option>`).join('')}</select></td>
       <td>${a.blocked?'<span class="chip e">Заблокирован</span>':'<span class="chip ok">Активен</span>'}</td>
-      <td class="row">${btn(rev?'Скрыть контакты':'Показать контакты','A.revealPII(\''+login+'\')','l sm')}${btn(a.blocked?'Разблок.':'Блок.','A.toggleBlock(\''+login+'\')',a.blocked?'g sm':'r sm')}</td></tr>`;
+      <td class="row">${btn(rev?'Скрыть контакты':'Показать контакты','A.revealPII(\''+el+'\')','l sm')}${btn(a.blocked?'Разблок.':'Блок.','A.toggleBlock(\''+el+'\')',a.blocked?'g sm':'r sm')}</td></tr>`;
     }).join('')}</table></div></div>`}`;
 };
 
@@ -1998,7 +2078,7 @@ P.customer=()=>{
 };
 
 P.profile=()=>{
-  if(!S.user)return head('Профиль','Личный кабинет игрока')+`<div class="card"><p>Войдите в аккаунт, чтобы управлять профилем и бронированиями.</p>${btn('Войти / зарегистрироваться',"go('login')")}</div>`;
+  if(!S.user||!S.accounts[S.user.login])return head('Профиль','Личный кабинет игрока')+`<div class="card"><p>Войдите в аккаунт, чтобы управлять профилем и бронированиями.</p>${btn('Войти / зарегистрироваться',"go('login')")}</div>`;
   const u=S.user,acc=S.accounts[u.login],r=u.role;
   const ini=u.name.replace(/[^А-Яа-яA-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'П';
   const notes=S.notes.filter(n=>n.to===u.login).slice(0,5);
@@ -2021,25 +2101,24 @@ function modal(){
   if(m.type==='notes')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Центр уведомлений</h3><p class="tag">Оповещения о бронированиях, приглашениях в команду и матчах.</p>
     <div style="max-height:50vh;overflow:auto">${S.notes.length?S.notes.map(n=>`<div class="msg info"><b>${esc(displayName(n.to))}</b> · ${fmtFull(n.t)} · ${esc(n.ch)}<br>${esc(n.text)}</div>`).join(''):'<p class="tag">Уведомлений пока нет.</p>'}</div>${btn('Закрыть','A.close()','x')}</div></div>`;
   if(m.type==='refund'){
-    const b=S.bookings.find(x=>x.id===m.id);
+    const b=S.bookings.find(x=>x.id===m.id);if(!b)return '';
     return `<div class="overlay"><div class="modal"><h3>Возврат средств</h3><p>Подтвердите отмену брони <b>${b.id}</b> и возврат <b>${b.total.toFixed(2)} BYN</b> на исходный способ оплаты.</p>
     <div class="row">${btn('Подтвердить возврат','A.refundOk()','g')}${btn('Задержка банка','A.refundFail()','o')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
   }
   if(m.type==='pay'){
+    if(!S.hold||!S.slots[S.hold.key]||S.slots[S.hold.key].status!=='hold')return '';
     const k=S.hold.key,v=venue(k.split('|')[0]),tot=(v.price+feeOf(v.price)).toFixed(2);
-    return `<div class="overlay"><div class="modal"><h3>${m.m==='card'?'Оплата банковской картой':'Оплата через ЕРИП'}</h3><p class="tag">Операция ${S.draft.op} · ${tot} BYN · слот удержан ещё <b id="holdT">${fmtT(S.slots[k].holdUntil-now())}</b></p>
+    return `<div class="overlay"><div class="modal"><h3>${m.m==='card'?'Оплата банковской картой':'Оплата через ЕРИП'}</h3><p class="tag">Операция ${S.draft.op} · ${tot} BYN · слот удержан ещё <b class="holdT">${fmtT(S.slots[k].holdUntil-now())}</b></p>
     ${m.m==='card'?`<input type="text" value="4111 1111 1111 1111" style="width:100%;margin-bottom:6px"><div class="row"><input type="text" value="12/28" style="width:80px"><input type="text" value="•••" style="width:70px"></div><p class="tag">Защищённая форма платёжного шлюза — реквизиты карты не хранятся в сервисе.</p>`
     :`<div class="msg info">Код услуги ЕРИП: <b>482910</b><br>Номер заказа: <b>${S.draft.op}</b><br>Сумма к оплате: <b>${tot} BYN</b></div>`}
     <div class="row">${btn(m.m==='card'?'Оплатить':'Подтвердить оплату','A.payOk()','g')}${btn('Отклонить','A.payFail()','r')}${btn('Нет ответа','A.payNo()','o')}${btn('Закрыть','A.payClose()','x')}</div></div></div>`;
   }
   if(m.type==='waitlist')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Слот уже занят</h3><p>Время <b>${esc(keyLabel(m.key))}</b> забронировано другим игроком. Хотите получить уведомление, если слот освободится?</p>
     <div class="row">${btn('🔔 Сообщить об освобождении','A.waitlist(\''+m.key+'\')')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
-if(m.type==='reviews'){const v=venue(m.vid),list=S.reviews[m.vid]||[];
-  return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
-  <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map((r,i)=>{const canDel=S.user&&(S.user.login===r.u||role()==='admin');return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row" style="gap:8px">${userAv(r.u,30)}<div><b>${esc((S.accounts[r.u]&&S.accounts[r.u].name)||r.u)}</b> <span style="color:#B45309">${'★'.repeat(r.r)}</span></div></div>${canDel?btn('Удалить','A.delReview('+m.vid+','+i+')','r sm'):''}</div><div>${esc(r.txt)}</div></div>`;}).join(''):'<p class="tag">Отзывов пока нет.</p>'}</div>
-  <label>Ваша оценка</label><select id="rvr"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
-  <label>Комментарий</label><input type="text" id="rvt" placeholder="Поделитесь впечатлением..." style="width:100%">
-  <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;}
+  if(m.type==='reviews'){
+    const v=venue(m.vid);if(!v)return '';
+    const list=S.reviews[m.vid]||[];
+    return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
     <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map((r,i)=>{
       const canDel=S.user&&(S.user.login===r.u||role()==='admin');
       return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span><b>${esc(displayName(r.u))}</b> · ${'★'.repeat(r.r)}</span>${canDel?btn('Удалить','A.delReview('+m.vid+','+i+')','r sm'):''}</div>${esc(r.txt)}</div>`;
@@ -2049,10 +2128,15 @@ if(m.type==='reviews'){const v=venue(m.vid),list=S.reviews[m.vid]||[];
     <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
   }
   if(m.type==='resched'){
-    const b=S.bookings.find(x=>x.id===m.id),v=venue(b.vid),sl=[];
-    for(let h=v.from;h<v.to;h++){const k=keyOf(v.id,m.date,h);if(slotSt(k).status==='free')sl.push({h,k});}
+    const b=S.bookings.find(x=>x.id===m.id);if(!b)return '';
+    const v=venue(b.vid),today=ymd(now()),dt=isValidYmd(m.date)&&m.date>=today?m.date:today,sl=[];
+    for(let h=v.from;h<v.to;h++){
+      const k=keyOf(v.id,dt,h);
+      const ts=new Date(dt+'T'+pad(h)+':00').getTime();
+      if(ts>now()&&slotSt(k).status==='free')sl.push({h,k});
+    }
     return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Перенос брони ${b.id}</h3><p class="tag">${esc(v.name)}</p>
-    <label>Новая дата</label><input type="date" value="${m.date}" onchange="A.reschedDate(this.value)">
+    <label>Новая дата</label><input type="date" min="${today}" value="${dt}" onchange="A.reschedDate(this.value)">
     <div class="slots" style="margin:12px 0">${sl.length?sl.map(s=>`<button class="slot s-free" onclick="A.reschedApply('${b.id}','${s.k}')">${pad(s.h)}:00–${pad(s.h+1)}:00</button>`).join(''):'<span class="tag">На выбранную дату свободных слотов нет.</span>'}</div>
     ${btn('Отмена','A.close()','x')}</div></div>`;
   }
@@ -2076,6 +2160,11 @@ if(m.type==='reviews'){const v=venue(m.vid),list=S.reviews[m.vid]||[];
 
 // ======================== MAIN RENDER ========================
 function render(){
+  const ae=document.activeElement;
+  const focusId=ae&&ae.id?ae.id:null;
+  const selStart=ae&&typeof ae.selectionStart==='number'?ae.selectionStart:null;
+  const selEnd=ae&&typeof ae.selectionEnd==='number'?ae.selectionEnd:null;
+
   const r=role(),acc=S.user?S.accounts[S.user.login]:null;
   const ini=S.user?S.user.name.replace(/[^А-Яа-яA-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'П':'';
   const TOP=['catalog','open','my','team','tournaments','table','results','owner','admin','customer'];
@@ -2097,6 +2186,16 @@ function render(){
    </div></div></header>
   <div class="content"><main>${offlineBanner}${can(S.page)?P[S.page]():`<h2>${t('denied')}</h2><p class="sub">Ограничение прав доступа</p><div class="msg err">${t('deniedTxt',{r:t('roles.'+r)})}</div>`}</main></div>
   ${demoBar}${modal()}`;
+
+  if(focusId){
+    const el=document.getElementById(focusId);
+    if(el&&typeof el.focus==='function'){
+      el.focus({preventScroll:true});
+      if(selStart!==null&&typeof el.setSelectionRange==='function'){
+        try{el.setSelectionRange(selStart,selEnd);}catch(e){}
+      }
+    }
+  }
   if(S.page==='catalog'&&S.showMap)mountMap();else destroyMap();
 }
 render();
