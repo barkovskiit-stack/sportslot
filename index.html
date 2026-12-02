@@ -177,6 +177,8 @@ tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2),tr.me td:first-child b
 @media(max-width:1160px){.tn-in{gap:10px;padding:0 14px}.brand b{display:none}.nav{justify-content:flex-start}}
 @media(max-width:860px){.auth{grid-template-columns:1fr}.auth-r,.auth-l{padding:22px}main{padding:18px 14px 110px}h2{font-size:28px}.thero{padding:22px}.thero h1{font-size:30px}.thero .top{flex-wrap:wrap}.vgrid{grid-template-columns:1fr}.signin span.nm{display:none}.lang-sw{display:none}}
 @media print{.topnav,.demo,.demo-min,#toasts,.no-print{display:none!important}body{background:#fff}main{padding:0;max-width:100%}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden;flex:none;vertical-align:middle}
+.uav img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -1752,6 +1754,11 @@ const IC={
 };
 const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const avgRating=vid=>{const r=S.reviews[vid]||[];return r.length?(r.reduce((a,b)=>a+b.r,0)/r.length).toFixed(1):'5.0';};
+function userAv(login,sz=32){
+  const a=S.accounts[login],nm=(a&&a.name)||login||'П';
+  const ini=nm.replace(/[^А-Яа-яA-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'П';
+  return `<span class="uav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.38)}px">${a&&a.avatar?`<img src="${a.avatar}" alt="">`:esc(ini)}</span>`;
+}
 
 // ======================== PAGES ========================
 const P={};
@@ -1926,7 +1933,7 @@ P.team=()=>{
   <div class="card"><h3>Посещаемость и чат команды</h3>
    <div class="msg info" style="margin-bottom:12px"><b>Ближайший матч / тренировка:</b> Придут: <b>${pYes}</b> · Вопрос: <b>${pMay}</b> · Нет: <b>${pNo}</b>
     <div class="row" style="margin-top:8px">${btn('Приду ✓',"A.pollVote('"+curTeam.id+"','yes')",'g sm')}${btn('Под вопросом',"A.pollVote('"+curTeam.id+"','maybe')",'o sm')}${btn('Не смогу',"A.pollVote('"+curTeam.id+"','no')",'x sm')}</div></div>
-   <div class="chat-box">${(curTeam.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small>${esc(displayName(c.u))} · ${fmtFull(c.t)}</small>${esc(c.txt)}</div>`).join('')}</div>
+   <div class="chat-box">${(curTeam.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small class="row" style="gap:6px;margin-bottom:4px">${userAv(c.u,22)}<span>${esc((S.accounts[c.u]&&S.accounts[c.u].name)||c.u)} · ${fmtFull(c.t)}</span></small>${esc(c.txt)}</div>`).join('')}</div>
    <div class="row"><input type="text" id="chtxt" placeholder="Сообщение команде..." style="flex:1" onkeydown="if(event.key==='Enter')A.chatSend('${curTeam.id}')">${btn('Отправить','A.chatSend(\''+curTeam.id+'\')','sm')}</div></div></div>`+invBanner+allTeamsCard;
 };
 
@@ -2115,18 +2122,12 @@ function modal(){
   }
   if(m.type==='waitlist')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Слот уже занят</h3><p>Время <b>${esc(keyLabel(m.key))}</b> забронировано другим игроком. Хотите получить уведомление, если слот освободится?</p>
     <div class="row">${btn('🔔 Сообщить об освобождении','A.waitlist(\''+m.key+'\')')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
-  if(m.type==='reviews'){
-    const v=venue(m.vid);if(!v)return '';
-    const list=S.reviews[m.vid]||[];
-    return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
-    <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map((r,i)=>{
-      const canDel=S.user&&(S.user.login===r.u||role()==='admin');
-      return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span><b>${esc(displayName(r.u))}</b> · ${'★'.repeat(r.r)}</span>${canDel?btn('Удалить','A.delReview('+m.vid+','+i+')','r sm'):''}</div>${esc(r.txt)}</div>`;
-    }).join(''):'<p class="tag">Отзывов пока нет — будьте первым!</p>'}</div>
-    <label>Ваша оценка</label><select id="rvr"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
-    <label>Комментарий</label><input type="text" id="rvt" placeholder="Поделитесь впечатлением о площадке..." style="width:100%">
-    <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
-  }
+if(m.type==='reviews'){const v=venue(m.vid),list=S.reviews[m.vid]||[];
+  return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
+  <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map((r,i)=>{const canDel=S.user&&(S.user.login===r.u||role()==='admin');return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row" style="gap:8px">${userAv(r.u,30)}<div><b>${esc((S.accounts[r.u]&&S.accounts[r.u].name)||r.u)}</b> <span style="color:#B45309">${'★'.repeat(r.r)}</span></div></div>${canDel?btn('Удалить','A.delReview('+m.vid+','+i+')','r sm'):''}</div><div>${esc(r.txt)}</div></div>`;}).join(''):'<p class="tag">Отзывов пока нет.</p>'}</div>
+  <label>Ваша оценка</label><select id="rvr"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+  <label>Комментарий</label><input type="text" id="rvt" placeholder="Поделитесь впечатлением..." style="width:100%">
+  <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;}
   if(m.type==='resched'){
     const b=S.bookings.find(x=>x.id===m.id);if(!b)return '';
     const v=venue(b.vid),today=ymd(now()),dt=isValidYmd(m.date)&&m.date>=today?m.date:today,sl=[];
