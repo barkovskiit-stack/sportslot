@@ -230,8 +230,8 @@ const t=(k,vars={})=>{
 
 // ======================== CONFIGURATION & UTILS ========================
 const H=3600e3,D=864e5;
-const LS_KEY='sportslot_v2_state';
-const SESSION_KEY='sportslot_v2_session';
+const LS_KEY='sportslot_v3_state';
+const SESSION_KEY='sportslot_v3_session';
 const CLOUD_URL='https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app';
 const YMAPS_API_KEY=''; // Вставьте API-ключ Яндекс Карт 2.1 для переключения на Яндекс Карты
 const EMAILJS={
@@ -283,7 +283,7 @@ const NAV=[
  ['results',['judge','captain','organizer']],['owner',['owner']],['admin',['admin']],['customer',['customer']],['login',null],['profile',null]
 ];
 const SPORTS=['Футбол','Баскетбол','Волейбол','Теннис'];
-const DISTR=['Центральный','Советский','Первомайский','Заводской','Московский','Ленинский'];
+const DISTR=['Центральный','Советский','Первомайский','Партизанский','Заводской','Ленинский','Октябрьский','Московский','Фрунзенский'];
 const LEVELS=['Новичок','Средний','Продвинутый'];
 const EMO={'Футбол':'⚽','Баскетбол':'🏀','Волейбол':'🏐','Теннис':'🎾'};
 const PRESET_TEAMS=['Столичные Соколы','Волат Минск','ФК Немига','Гродненские Рыси','Брестские Зубры'];
@@ -293,7 +293,7 @@ const CAT_LABELS={auth:'Авторизация',security:'Безопасност
 function initState(){
   const base=Date.now();
   const st={
-    ver:2,updatedAt:base,skew:0,lang:'ru',
+    ver:3,updatedAt:base,skew:0,lang:'ru',
     user:null,page:'catalog',msg:null,modal:null,demoMin:false,
     commission:5,audit:[],notes:[],unread:0,
     failed:0,lockUntil:0,reg:null,pendingSlot:null,at:'in',
@@ -301,23 +301,23 @@ function initState(){
     accounts:{
       'player@example.by':{pw:hashPw('pass'),role:'player',name:'Иван Жолуд',phone:'+375291112233',level:3,avatar:'',blocked:false},
       'captain@example.by':{pw:hashPw('pass'),role:'captain',name:'Алексей Барковский',phone:'+375292223344',level:4,avatar:'',blocked:false},
-      'owner@example.by':{pw:hashPw('pass'),role:'owner',name:'Владелец «Арена Немига» и «Олимп»',phone:'+375293334455',level:3,avatar:'',blocked:false},
+      'owner@example.by':{pw:hashPw('pass'),role:'owner',name:'Владелец «Футбольного манежа» и «Дворца спорта»',phone:'+375293334455',level:3,avatar:'',blocked:false},
       'organizer@example.by':{pw:hashPw('pass'),role:'organizer',name:'Организатор турниров',phone:'+375294445566',level:3,avatar:'',blocked:false},
       'judge@example.by':{pw:hashPw('pass'),role:'judge',name:'Судья матчей',phone:'+375295556677',level:4,avatar:'',blocked:false},
       'admin@example.by':{pw:hashPw('pass'),role:'admin',name:'Администратор',phone:'+375296667788',level:3,avatar:'',blocked:false},
       'customer@example.by':{pw:hashPw('pass'),role:'customer',name:'Заказчик проекта',phone:'+375297778899',level:3,avatar:'',blocked:false}
     },
     venues:[
-      {id:1,name:'Арена Немига',sport:'Футбол',district:'Центральный',addr:'пр. Победителей 20',price:75,from:9,to:22,owner:'owner@example.by',lat:53.9168,lng:27.5476},
-      {id:2,name:'СК «Олимп»',sport:'Баскетбол',district:'Центральный',addr:'пр. Независимости 65',price:60,from:9,to:22,owner:'owner@example.by',lat:53.9214,lng:27.5992},
-      {id:3,name:'Манеж «Динамо»',sport:'Футбол',district:'Заводской',addr:'ул. Тимирязева 9',price:50,from:8,to:23,owner:'other',lat:53.9085,lng:27.5305},
-      {id:4,name:'Теннис-центр «Ракета»',sport:'Теннис',district:'Московский',addr:'ул. Притыцкого 62',price:90,from:9,to:21,owner:'other',lat:53.9062,lng:27.4545},
-      {id:5,name:'ФОК «Восток»',sport:'Волейбол',district:'Первомайский',addr:'ул. Калиновского 111',price:55,from:9,to:22,owner:'owner@example.by',lat:53.9412,lng:27.6485},
-      {id:6,name:'СОК «Олимпийский»',sport:'Футбол',district:'Советский',addr:'ул. Сурганова 2а',price:70,from:8,to:22,owner:'owner@example.by',lat:53.9235,lng:27.6062},
-      {id:7,name:'СК «Уручье»',sport:'Волейбол',district:'Первомайский',addr:'пр. Независимости 196',price:50,from:9,to:22,owner:'other',lat:53.9467,lng:27.7058},
-      {id:8,name:'«Чижовка-Арена»',sport:'Баскетбол',district:'Заводской',addr:'ул. Ташкентская 19',price:65,from:9,to:23,owner:'other',lat:53.8442,lng:27.6290},
-      {id:9,name:'Дворец тенниса',sport:'Теннис',district:'Центральный',addr:'пр. Победителей 63',price:85,from:8,to:22,owner:'other',lat:53.9255,lng:27.5210},
-      {id:10,name:'ФОК «Серебрянка»',sport:'Баскетбол',district:'Ленинский',addr:'пр. Рокоссовского 44',price:48,from:9,to:21,owner:'other',lat:53.8665,lng:27.6032}
+      {id:1,name:'Футбольный манеж',sport:'Футбол',district:'Центральный',addr:'пр. Победителей, 20/2',price:75,from:9,to:22,owner:'owner@example.by',lat:53.9336,lng:27.5086},
+      {id:2,name:'Дворец спорта',sport:'Баскетбол',district:'Центральный',addr:'пр. Победителей, 4',price:60,from:9,to:22,owner:'owner@example.by',lat:53.9107,lng:27.5497},
+      {id:3,name:'Стадион «Динамо-Юни»',sport:'Футбол',district:'Фрунзенский',addr:'ул. Академика Вышелесского, 4а',price:50,from:8,to:23,owner:'other',lat:53.9056,lng:27.4160},
+      {id:4,name:'ГЦОР по теннису',sport:'Теннис',district:'Фрунзенский',addr:'ул. Жудро, 40',price:90,from:9,to:21,owner:'other',lat:53.9171,lng:27.4807},
+      {id:5,name:'СК «МАПИД»',sport:'Волейбол',district:'Фрунзенский',addr:'ул. Шаранговича, 20',price:55,from:9,to:22,owner:'owner@example.by',lat:53.8874,lng:27.4507},
+      {id:6,name:'СОК «Олимпийский»',sport:'Футбол',district:'Первомайский',addr:'ул. Сурганова, 2а',price:70,from:8,to:22,owner:'owner@example.by',lat:53.9188,lng:27.6073},
+      {id:7,name:'Дворец спорта «Уручье»',sport:'Волейбол',district:'Первомайский',addr:'пр. Независимости, 196',price:50,from:9,to:22,owner:'other',lat:53.9509,lng:27.7080},
+      {id:8,name:'«Чижовка-Арена»',sport:'Баскетбол',district:'Заводской',addr:'ул. Ташкентская, 19',price:65,from:9,to:23,owner:'other',lat:53.8445,lng:27.6287},
+      {id:9,name:'Дворец тенниса',sport:'Теннис',district:'Центральный',addr:'пр. Победителей, 63',price:85,from:8,to:22,owner:'other',lat:53.9250,lng:27.5197},
+      {id:10,name:'ФОК «Серебрянка»',sport:'Баскетбол',district:'Ленинский',addr:'пр. Рокоссовского, 44',price:48,from:9,to:21,owner:'other',lat:53.8664,lng:27.5917}
     ],
     reviews:{
       1:[{u:'captain@example.by',r:5,txt:'Отличный газон и яркое освещение вечером!',t:base-2*D},{u:'player@example.by',r:5,txt:'Удобные раздевалки, рядом парковка.',t:base-D}],
@@ -347,7 +347,7 @@ function initState(){
         ],
         poll:{'captain@example.by':'yes','player@example.by':'yes'},
         chat:[
-          {u:'captain@example.by',txt:'Ребята, в четверг тренировка на Арене Немига в 19:00!',t:base-4*H},
+          {u:'captain@example.by',txt:'Ребята, в четверг тренировка в Футбольном манеже в 19:00!',t:base-4*H},
           {u:'player@example.by',txt:'Буду обязательно 👍',t:base-3*H}
         ]
       }
@@ -451,7 +451,7 @@ function loadState(){
   let st=initState();
   try{
     const raw=localStorage.getItem(LS_KEY);
-    if(raw){const p=JSON.parse(raw);if(p&&p.ver===2)st=p;}
+    if(raw){const p=JSON.parse(raw);if(p&&p.ver===3)st=p;}
   }catch(e){}
   try{
     const sraw=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY);
@@ -511,7 +511,7 @@ async function pushCloud(){
       reviews:S.reviews,waitlist:S.waitlist,commission:S.commission,
       audit:S.audit.slice(0,120),notes:S.notes.slice(0,60)
     };
-    await fetch(CLOUD_URL.replace(/\/$/,'')+'/sportslot_state.json',{
+    await fetch(CLOUD_URL.replace(/\/$/,'')+'/sportslot_state_v3.json',{
       method:'PUT',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({rev,updatedAt:S.updatedAt,data:JSON.stringify(payload)})
@@ -526,7 +526,7 @@ async function pushCloud(){
 async function pullCloud(){
   if(!CLOUD_URL||!isOnline||pushInFlight>0)return;
   try{
-    const r=await fetch(CLOUD_URL.replace(/\/$/,'')+'/sportslot_state.json?t='+Date.now());
+    const r=await fetch(CLOUD_URL.replace(/\/$/,'')+'/sportslot_state_v3.json?t='+Date.now());
     if(!r.ok)return;
     const d=await r.json();
     if(d&&d.data&&d.rev&&d.rev!==lastCloudRev){
@@ -807,7 +807,7 @@ A.demoRole=r=>{
     saveSession();saveState();
     return go('catalog');
   }
-  const login=Object.keys(S.accounts).find(k=>S.accounts[k].role===r);
+  const login=Object.keys(S.).find(k=>S.accounts[k].role===r);
   if(!login)return;
   setUser(login,S.accounts[login]);
   toast('ok','Вы вошли как «'+t('roles.'+r)+'»');
