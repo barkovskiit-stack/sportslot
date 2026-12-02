@@ -152,16 +152,26 @@ tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2),tr.me td:first-child b
 .m .mt.win{background:#1D4ED8;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pri)}
 .m .mi{font-size:12px;color:#1E40AF;margin-top:2px}.m .mst{font-weight:700}
 .m.done{border-left-color:var(--ok)}.m.done .mst{color:#166534}.m.pend{border-left-color:#F59E0B}.m.pend .mst{color:#92400E}.m.disp{border-left-color:var(--err)}.m.disp .mst{color:#991B1B}
-/* judge phone */
-.phone{max-width:344px;border:9px solid var(--navy);border-radius:38px;padding:22px 12px 14px;background:#F8FAFC;margin:0 auto;position:relative;box-shadow:0 20px 50px rgba(11,48,66,.25)}
-.phone:before{content:"";position:absolute;top:7px;left:50%;width:84px;height:9px;margin-left:-42px;border-radius:9px;background:var(--navy)}
-.phone .card{box-shadow:none;padding:14px;border-radius:14px}
-.score{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-size:28px;font-weight:800}
-.score .tm{text-align:center;font-size:13px;font-weight:600;overflow-wrap:anywhere}
-.score .tm .row{justify-content:center;flex-wrap:nowrap;gap:4px;margin-top:6px}
-.score .num{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
-.score button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:20px;line-height:1;padding:0;cursor:pointer}
-.score button:hover{background:var(--pri-soft);border-color:var(--pri)}
+/* judge desktop protocol */
+.j-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:18px;align-items:start}
+.j-grid>.card{margin-bottom:0}
+.j-board{background:var(--navy);color:#fff;border-radius:22px;padding:24px 26px;box-shadow:var(--sh)}
+.j-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.14);font-size:13px;color:#BAE6FD}
+.j-meta .j-pill{background:rgba(255,255,255,.12);color:#fff;padding:4px 11px;border-radius:99px;font-weight:600;font-size:12px}
+.j-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;padding:26px 0 18px}
+.j-team{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 14px;text-align:center}
+.j-team small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7DD3FC;margin-bottom:6px;font-weight:600}
+.j-team b{display:block;font-size:19px;line-height:1.25;margin-bottom:14px;overflow-wrap:anywhere}
+.j-ctrl{display:inline-flex;align-items:center;gap:10px}
+.j-ctrl button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:600;line-height:1;cursor:pointer;transition:.12s}
+.j-ctrl button:hover{background:var(--pri);border-color:var(--pri)}
+.j-ctrl button:active{transform:scale(.95)}
+.j-num{font-size:56px;font-weight:800;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 6px}
+.j-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:13px;color:#CBD5E1}
+.j-rems{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.j-rems .btn{padding:10px 8px;font-size:13px;text-align:center}
+.j-sum{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:13.5px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:860px){.j-grid{grid-template-columns:1fr}.j-score{grid-template-columns:1fr;gap:12px;padding:18px 0}.j-num{text-align:center;font-size:44px}.j-rems{grid-template-columns:1fr}}
 /* auth */
 .auth{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-radius:26px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:16px;background:#fff}
 .auth-l{padding:38px;color:#fff;background:var(--navy);position:relative;overflow:hidden}
@@ -1999,14 +2009,65 @@ P.results=()=>{
   const r=role(),stc={wait:'ожидается',pending:'ждёт подтверждения',confirmed:'подтверждён',disputed:'оспорен'}[m.status];
   const sel=`<div class="card"><div class="row"><label style="margin:0">Матч</label><select onchange="A.pickM(this.value)">${M.map(x=>`<option value="${x.id}" ${x.id===m.id?'selected':''}>${esc(S.tournaments.find(tr=>tr.id===x.t).name)} · ${esc(x.a)} — ${esc(x.b)} (${{wait:'ожидается',pending:'ждёт подтверждения',confirmed:'подтверждён',disputed:'оспорен'}[x.status]})</option>`).join('')}</select></div></div>`;
   let body='';
-  if(r==='judge'){
-    const j=S.judge,acts=(j.touched?1:0)+(j.rd?1:0);
-    body=m.status==='wait'?`<div class="phone"><div class="msg info" style="margin-bottom:8px"><b>Судейский протокол</b> · шагов: ${acts}/3</div>
-      <div class="card"><h3>1. Счёт матча</h3><div class="score"><div class="tm">${esc(m.a)}<div class="row"><button onclick="A.jInc('a',-1)">−</button><button onclick="A.jInc('a',1)">+</button></div></div><div class="num">${j.a} : ${j.b}</div>
-        <div class="tm">${esc(m.b)}<div class="row"><button onclick="A.jInc('b',-1)">−</button><button onclick="A.jInc('b',1)">+</button></div></div></div></div>
-      <div class="card"><h3>2. Замечания</h3><div class="row">${['Без замечаний','Жёлтая карточка','Удаление'].map(x=>`<button class="btn sm ${j.rem===x?'':'l'}" onclick="A.jRem('${x}')">${x}</button>`).join('')}</div>
-        <input type="text" id="jnote" value="${esc(j.note||'')}" oninput="S.judge.note=this.value" placeholder="Комментарий (опционально)" style="width:100%;margin-top:8px;padding:8px 10px;font-size:13px"></div>
-      ${btn('3. Сохранить и отправить капитанам','A.jSend()','g','style="width:100%"')}</div>`
+if(r==='judge'){
+    const j=S.judge,tr=S.tournaments.find(x=>x.id===m.t);
+    const noDraw=Boolean(tr&&(tr.format==='playoff'||m.fin));
+    const vn=m.slot&&venue(m.slot.k.split('|')[0]);
+    const place=m.slot?(fmtDT(m.slot.at)+(vn?' · '+vn.name:'')):'время и площадка уточняются';
+    const step=n=>{
+      const done=(n===1&&j.touched)||(n===2&&j.rd);
+      const cur=(n===1&&!j.touched)||(n===2&&j.touched&&!j.rd)||(n===3&&j.touched&&j.rd);
+      const lbl=['','Счёт матча','Замечания','Отправка протокола'][n];
+      return `<div class="st ${done?'done':cur?'cur':''}"><i>${done?'✓':n}</i><div>${cur?'<small>текущий шаг</small>':''}${lbl}</div></div>`;
+    };
+    const drawWarn=noDraw&&j.a===j.b
+      ?`<span style="color:#FCD34D;font-weight:600">⚠ В плей-офф и финале ничья невозможна</span>`
+      :`<span>${j.a>j.b?'Лидирует: '+esc(m.a):j.b>j.a?'Лидирует: '+esc(m.b):'Равный счёт'}</span>`;
+    body=m.status==='wait'?`
+      <div class="stepper">${step(1)}${step(2)}${step(3)}</div>
+      <div class="j-grid">
+        <div class="j-board">
+          <div class="j-meta">
+            <span>${tr?esc(tr.name)+' · ':''}${esc(m.round||'Матч')}</span>
+            <span class="j-pill">${noDraw?'Плей-офф · без ничьей':'Круговой / групповой этап'}</span>
+          </div>
+          <div class="j-score">
+            <div class="j-team">
+              <small>Команда А</small>
+              <b>${esc(m.a)}</b>
+              <div class="j-ctrl">
+                <button onclick="A.jInc('a',-1)" title="Уменьшить">−</button>
+                <button onclick="A.jInc('a',1)" title="Увеличить">+</button>
+              </div>
+            </div>
+            <div class="j-num">${j.a} : ${j.b}</div>
+            <div class="j-team">
+              <small>Команда Б</small>
+              <b>${esc(m.b)}</b>
+              <div class="j-ctrl">
+                <button onclick="A.jInc('b',-1)" title="Уменьшить">−</button>
+                <button onclick="A.jInc('b',1)" title="Увеличить">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="j-foot">
+            <span>📍 ${esc(place)}</span>
+            ${drawWarn}
+          </div>
+        </div>
+        <div class="card">
+          <h3>Протокол и замечания</h3>
+          <label style="margin-top:0">Статус замечаний</label>
+          <div class="j-rems">${['Без замечаний','Жёлтая карточка','Удаление'].map(x=>`<button class="btn ${j.rem===x?'':'l'}" onclick="A.jRem('${x}')">${x}</button>`).join('')}</div>
+          <label>Комментарий судьи (опционально)</label>
+          <textarea id="jnote" rows="3" oninput="S.judge.note=this.value" placeholder="Номера игроков, минуты нарушений или особые пометки..." style="width:100%;resize:vertical">${esc(j.note||'')}</textarea>
+          <div class="j-sum">
+            <span>Итог протокола:</span>
+            <b>${esc(m.a)} ${j.a}:${j.b} ${esc(m.b)}${j.rem?' · '+esc(j.rem):''}</b>
+          </div>
+          ${btn('Сохранить и отправить капитанам','A.jSend()','g','style="width:100%;padding:12px 18px"')}
+        </div>
+      </div>`
       :`<div class="msg info">Результат уже зафиксирован: ${m.sa}:${m.sb} · статус «${stc}». Корректировка подтверждённого счёта доступна организатору.</div>`;
   }else if(r==='captain'){
     body=m.status==='pending'?`<div class="card"><h3>Подтверждение результата</h3><p>${esc(m.a)} <b>${m.sa}:${m.sb}</b> ${esc(m.b)}</p>
