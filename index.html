@@ -46,7 +46,6 @@ h2{margin:0;font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.12}
 .datep{color:var(--mut);font-weight:600;font-size:14px;padding-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .live-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--ok-soft);color:#166534}
 .live-dot.off{background:var(--err-soft);color:#991B1B}
-.live-dot.cloud{background:var(--blue-soft);color:#1E40AF}
 .live-dot i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px;box-shadow:var(--sh)}
 .card h3{margin:0 0 12px;font-size:18px;letter-spacing:-.2px}
@@ -68,7 +67,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--pri);box
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;letter-spacing:.04em;color:var(--mut);font-weight:600;background:#F8FAFC}
 th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line)}th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
-tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2){color:var(--pri);font-weight:700}
+tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2),tr.me td:first-child b{color:var(--pri);font-weight:700}
 .tag{font-size:13px;color:var(--mut);font-weight:400}
 .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
 /* stepper */
@@ -83,7 +82,7 @@ tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2){color:var(--pri);font-
 .pill:hover{background:#E2E8F0}.pill.on{background:var(--pri);color:#fff}
 /* venue card */
 .vgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(460px,1fr))}
-.vc{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.vc{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s}
 .vart{height:170px;position:relative;overflow:hidden}.vart svg{width:100%;height:100%;display:block}
 .vbadge{position:absolute;right:14px;top:14px;background:#fff;color:var(--pri);border-radius:99px;padding:5px 13px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .vdist{position:absolute;left:14px;top:14px;background:rgba(15,23,42,.78);color:#fff;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:600;backdrop-filter:blur(4px)}
@@ -103,13 +102,9 @@ tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2){color:var(--pri);font-
 .s-hold{border-color:#FCD34D;background:#FFFBEB;color:#78350F}
 .s-block{border-color:#FCA5A5;background:#FEF2F2;color:#7F1D1D}.s-sel{outline:3px solid var(--pri)}
 /* interactive map */
-.map-box{position:relative;height:360px;background:linear-gradient(135deg,#E0F2FE 0%,#F1F5F9 50%,#DCFCE7 100%);border-radius:16px;border:1px solid var(--line);overflow:hidden;margin-bottom:16px}
-.map-box svg.bg{width:100%;height:100%;display:block;opacity:.65}
-.mpin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;z-index:2;transition:.15s}
-.mpin:hover{z-index:5;transform:translate(-50%,-105%) scale(1.05)}
-.mpin-b{background:var(--pri);color:#fff;padding:6px 11px;border-radius:12px;font-size:12.5px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(37,99,235,.35);border:2px solid #fff}
-.mpin.me .mpin-b{background:var(--ok);box-shadow:0 4px 14px rgba(21,128,61,.35)}
-.mpin-pop{position:absolute;right:14px;bottom:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;width:290px;max-width:calc(100% - 28px);box-shadow:0 12px 32px rgba(15,23,42,.18);z-index:6}
+.map-box{position:relative;isolation:isolate;z-index:1;height:420px;background:#E2E8F0;border-radius:16px;border:1px solid var(--line);overflow:hidden;margin-bottom:16px}
+.lm-pin{position:relative;transform:translate(-50%,-100%);width:max-content;background:var(--pri);color:#fff;padding:5px 10px;border-radius:11px;font:700 12.5px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(37,99,235,.4);border:2px solid #fff;cursor:pointer}
+.lm-pin.me{background:var(--ok);box-shadow:0 4px 14px rgba(21,128,61,.4)}
 /* team hero */
 .thero{background:var(--navy);color:#fff;border-radius:26px;padding:30px 34px;margin-bottom:20px;display:grid;gap:20px}
 .thero .top{display:flex;gap:20px;align-items:center}
@@ -121,6 +116,7 @@ tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2){color:var(--pri);font-
 .thero .rank{margin-left:auto;text-align:right}.thero .rank b{display:block;font-size:48px;line-height:1;font-weight:800}.thero .rank span{color:#CBD5E1;font-size:13.5px}
 .thero .acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .thero .btn{background:#0E7490}.thero .btn:hover{background:#0891B2}.thero .btn.w{background:#fff;color:#0E7490}.thero .btn.w:hover{background:#F0F9FF}
+.thero .btn.danger{background:rgba(220,38,38,.88);color:#fff}.thero .btn.danger:hover{background:#B91C1C}
 /* chat */
 .chat-box{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#F8FAFC;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
 .cmsg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;max-width:85%;align-self:flex-start}
@@ -187,62 +183,96 @@ tr.me td{background:var(--pri-soft)}tr.me td:nth-child(2){color:var(--pri);font-
 <div id="app"></div><div id="toasts"></div>
 <script>
 'use strict';
-// ======================== I18N (НФТ-10) ========================
+
+// ======================== LOCALIZATION ========================
 const I18N={
  ru:{
   nav:{catalog:'Каталог',open:'Открытые матчи',my:'Мои брони',team:'Команды',tournaments:'Турниры',table:'Таблица',results:'Матчи',owner:'Площадка',admin:'Админ',customer:'Заказчик'},
-  roles:{guest:'Гость',player:'Игрок',captain:'Капитан команды',owner:'Владелец площадки',organizer:'Организатор турнира',judge:'Судья матча',admin:'Администратор системы',customer:'Заказчик (владелец бизнеса)'},
-  loginBtn:'Войти / Профиль',denied:'Отказ в доступе',deniedTxt:'У роли «{r}» нет прав на этот раздел. Попытка записана в журнал аудита.',
-  catTitle:'Ваше поле. Ваше время.',catSub:'ВИ-02 «Найти и отфильтровать площадку» (доступен без регистрации) → ВИ-03 «Забронировать слот».',
-  free:'свободен',booked:'занят',hold:'закреплён',block:'тех. блок',all:'Все',nearby:'Рядом со мной',map:'Карта площадок',list:'Список',
-  offline:'Нет подключения к интернету: режим только для просмотра (последнее обновление: {t}).'
+  roles:{guest:'Гость',player:'Игрок',captain:'Капитан команды',owner:'Владелец площадки',organizer:'Организатор турнира',judge:'Судья матча',admin:'Администратор',customer:'Владелец сервиса'},
+  loginBtn:'Войти / Профиль',denied:'Доступ ограничен',deniedTxt:'У роли «{r}» нет прав для просмотра этого раздела. Переключите аккаунт или обратитесь к администратору.',
+  catTitle:'Ваше поле. Ваше время.',catSub:'Выбирайте спортивные площадки Минска по виду спорта, району и времени — свободные слоты обновляются в реальном времени.',
+  free:'свободен',booked:'занят',hold:'удержан',block:'тех. пауза',all:'Все',nearby:'Рядом со мной',map:'Карта площадок',list:'Список',
+  online:'Онлайн',offlinePill:'Офлайн',
+  offline:'Нет подключения к интернету: включён режим просмотра сохранённого расписания (обновлено {t}).'
  },
  by:{
   nav:{catalog:'Каталог',open:'Адкрытыя матчы',my:'Мае броні',team:'Каманды',tournaments:'Турніры',table:'Табліца',results:'Матчы',owner:'Пляцоўка',admin:'Адмін',customer:'Заказчык'},
-  roles:{guest:'Госць',player:'Гулец',captain:'Капітан каманды',owner:'Уладальнік пляцоўкі',organizer:'Арганізатар турніру',judge:'Суддзя матча',admin:'Адміністратар сістэмы',customer:'Заказчык (уладальнік бізнесу)'},
-  loginBtn:'Увайсці / Профіль',denied:'Адмова ў доступе',deniedTxt:'У ролі «{r}» няма правоў на гэты раздзел. Спроба запісана ў журнал аўдыту.',
-  catTitle:'Ваша поле. Ваш час.',catSub:'ВІ-02 «Знайсці і адфільтраваць пляцоўку» (без рэгістрацыі) → ВІ-03 «Забраніраваць слот».',
-  free:'вольны',booked:'заняты',hold:'замацаваны',block:'тэх. блок',all:'Усе',nearby:'Побач са мной',map:'Карта пляцовак',list:'Спіс',
-  offline:'Няма падключэння да інтэрнэту: рэжым толькі для прагляду (апошняе абнаўленне: {t}).'
+  roles:{guest:'Госць',player:'Гулец',captain:'Капітан каманды',owner:'Уладальнік пляцоўкі',organizer:'Арганізатар турніру',judge:'Суддзя матча',admin:'Адміністратар',customer:'Уладальнік сэрвісу'},
+  loginBtn:'Увайсці / Профіль',denied:'Доступ абмежаваны',deniedTxt:'У ролі «{r}» няма правоў для прагляду гэтага раздзела. Змяніце акаўнт або звярніцеся да адміністратара.',
+  catTitle:'Ваша поле. Ваш час.',catSub:'Выбірайце спартыўныя пляцоўкі Мінска па відзе спорту, раёне і часе — вольныя слоты абнаўляюцца ў рэальным часе.',
+  free:'вольны',booked:'заняты',hold:'утрыманы',block:'тэх. паўза',all:'Усе',nearby:'Побач са мной',map:'Карта пляцовак',list:'Спіс',
+  online:'Анлайн',offlinePill:'Афлайн',
+  offline:'Няма падключэння да інтэрнэту: рэжым прагляду захаванага раскладу (абноўлена {t}).'
  },
  en:{
   nav:{catalog:'Venues',open:'Open Matches',my:'My Bookings',team:'Teams',tournaments:'Tournaments',table:'Standings',results:'Matches',owner:'Venue Panel',admin:'Admin',customer:'Business'},
-  roles:{guest:'Guest',player:'Player',captain:'Team Captain',owner:'Venue Owner',organizer:'Organizer',judge:'Match Referee',admin:'System Admin',customer:'Business Owner'},
-  loginBtn:'Sign In / Profile',denied:'Access Denied',deniedTxt:'Role "{r}" has no permission for this section. Attempt logged to audit trail.',
-  catTitle:'Your Court. Your Time.',catSub:'UC-02 Browse & filter venues (no login required) → UC-03 Book a time slot in ≤ 5 steps.',
-  free:'free',booked:'booked',hold:'on hold',block:'blocked',all:'All',nearby:'Near Me',map:'Venue Map',list:'List View',
-  offline:'Offline mode: read-only view of cached schedule (last updated: {t}).'
+  roles:{guest:'Guest',player:'Player',captain:'Team Captain',owner:'Venue Owner',organizer:'Organizer',judge:'Match Referee',admin:'Administrator',customer:'Business Owner'},
+  loginBtn:'Sign In / Profile',denied:'Access Restricted',deniedTxt:'The "{r}" role does not have permission to view this section. Please switch accounts or contact an administrator.',
+  catTitle:'Your Court. Your Time.',catSub:'Find and book Minsk sports venues by sport, district, and time — live slot availability without registration required to browse.',
+  free:'free',booked:'booked',hold:'on hold',block:'closed',all:'All',nearby:'Near Me',map:'Venue Map',list:'List View',
+  online:'Online',offlinePill:'Offline',
+  offline:'Offline mode: read-only view of cached schedule (last updated {t}).'
  }
 };
+
 const t=(k,vars={})=>{
-  const lang=S.lang||'ru',parts=k.split('.');
-  let v=I18N[lang];for(const p of parts)v=v&&v[p];
+  const lang=(typeof S!=='undefined'&&S&&S.lang)||'ru';
+  const parts=k.split('.');
+  let v=I18N[lang];
+  for(const p of parts)v=v&&v[p];
   if(v==null){v=I18N.ru;for(const p of parts)v=v&&v[p];}
   let s=String(v==null?k:v);
   for(const [a,b]of Object.entries(vars))s=s.replace('{'+a+'}',b);
   return s;
 };
 
-// ======================== UTILS ========================
-const H=3600e3,D=864e5,LS_KEY='sportslot_v2_state',CLOUD_KEY='sportslot_v2_cloud';
+// ======================== CONFIGURATION & UTILS ========================
+const H=3600e3,D=864e5;
+const LS_KEY='sportslot_v2_state';
+const SESSION_KEY='sportslot_v2_session';
+const CLOUD_URL='https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app';
+const YMAPS_API_KEY=''; // Вставьте API-ключ Яндекс Карт 2.1 для переключения на Яндекс Карты
+const EMAILJS={
+  serviceId:'service_r66i7cu',
+  templateId:'template_1l4z4ag',
+  publicKey:'p_PFQOnXicQcFQFKB'
+};
+
 const pad=n=>String(n).padStart(2,'0');
-const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const now=()=>Date.now()+(S?S.skew:0);
-const fmtT=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return pad(Math.floor(s/60))+':'+pad(s%60)};
-const fmtDT=ts=>{const d=new Date(ts);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':00'};
-const fmtFull=ts=>{const d=new Date(ts);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
-const hashS=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const now=()=>Date.now()+(typeof S!=='undefined'&&S?S.skew:0);
+const fmtT=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return pad(Math.floor(s/60))+':'+pad(s%60);};
+const fmtDT=ts=>{const d=new Date(ts);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':00';};
+const fmtFull=ts=>{const d=new Date(ts);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());};
+const hashS=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
 const hashPw=s=>'sha256$'+hashS('ss_salt_'+s).toString(16)+hashS(s+'_minsk').toString(16);
 const rid=p=>p+'-'+Math.floor(1000+Math.random()*9000);
 const $=(s,r=document)=>r.querySelector(s);
-const val=id=>{const e=document.getElementById(id);return e?e.value:''};
-const distKm=(a,b)=>{const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lng-a.lng)*Math.PI/180;
+const val=id=>{const e=document.getElementById(id);return e?e.value:'';};
+const distKm=(a,b)=>{
+  const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lng-a.lng)*Math.PI/180;
   const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
-  return +(R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))).toFixed(1)};
-const maskPII=s=>{if(!s)return'—';if(s.includes('@')){const[u,d]=s.split('@');return u[0]+'***@'+d}return s.slice(0,4)+'***'+s.slice(-2)};
-const copyTxt=txt=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();};
-const dlFile=(name,content,mime='text/plain;charset=utf-8')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);};
+  return +(R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))).toFixed(1);
+};
+const maskContact=s=>{
+  if(!s)return '—';
+  if(s.includes('@')){const[u,d]=s.split('@');return u[0]+'***@'+d;}
+  return s.slice(0,4)+'***'+s.slice(-2);
+};
+const copyTxt=txt=>{
+  const ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');}catch(e){}
+  ta.remove();
+};
+const dlFile=(name,content,mime='text/plain;charset=utf-8')=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+};
 
 const NAV=[
  ['catalog',null],['open',null],['book',['player','captain']],['my',['player','captain']],
@@ -253,16 +283,18 @@ const SPORTS=['Футбол','Баскетбол','Волейбол','Тенни
 const DISTR=['Центральный','Советский','Первомайский','Заводской','Московский','Ленинский'];
 const LEVELS=['Новичок','Средний','Продвинутый'];
 const EMO={'Футбол':'⚽','Баскетбол':'🏀','Волейбол':'🏐','Теннис':'🎾'};
+const PRESET_TEAMS=['Столичные Соколы','Волат Минск','ФК Немига','Гродненские Рыси','Брестские Зубры'];
+const CAT_LABELS={auth:'Авторизация',security:'Безопасность',booking:'Бронирования',tournament:'Турниры',owner:'Площадки',business:'Бизнес',notify:'Уведомления',team:'Команды',general:'Общее',system:'Система'};
 
-// ======================== STATE & SEED ========================
+// ======================== INITIAL DATA SEED & MIGRATION ========================
 function initState(){
   const base=Date.now();
-  const S={
+  const st={
     ver:2,updatedAt:base,skew:0,lang:'ru',
     user:null,page:'catalog',msg:null,modal:null,demoMin:false,
     commission:5,audit:[],notes:[],unread:0,
     failed:0,lockUntil:0,reg:null,pendingSlot:null,at:'in',
-    geo:null,showMap:false,mapPin:null,
+    geo:null,showMap:false,
     accounts:{
       'player@example.by':{pw:hashPw('pass'),role:'player',name:'Иван Жолуд',phone:'+375291112233',level:3,avatar:'',blocked:false},
       'captain@example.by':{pw:hashPw('pass'),role:'captain',name:'Алексей Барковский',phone:'+375292223344',level:4,avatar:'',blocked:false},
@@ -273,18 +305,18 @@ function initState(){
       'customer@example.by':{pw:hashPw('pass'),role:'customer',name:'Заказчик проекта',phone:'+375297778899',level:3,avatar:'',blocked:false}
     },
     venues:[
-      {id:1,name:'Арена Немига',sport:'Футбол',district:'Центральный',addr:'пр. Победителей 20',price:75,from:9,to:22,owner:'owner@example.by',lat:53.9168,lng:27.5476,x:42,y:40},
-      {id:2,name:'СК «Олимп»',sport:'Баскетбол',district:'Центральный',addr:'пр. Независимости 65',price:60,from:9,to:22,owner:'owner@example.by',lat:53.9214,lng:27.5992,x:62,y:34},
-      {id:3,name:'Манеж «Динамо»',sport:'Футбол',district:'Заводской',addr:'ул. Тимирязева 9',price:50,from:8,to:23,owner:'other',lat:53.9085,lng:27.5305,x:34,y:52},
-      {id:4,name:'Теннис-центр «Ракета»',sport:'Теннис',district:'Московский',addr:'ул. Притыцкого 62',price:90,from:9,to:21,owner:'other',lat:53.9062,lng:27.4545,x:18,y:56},
-      {id:5,name:'ФОК «Восток»',sport:'Волейбол',district:'Первомайский',addr:'ул. Калиновского 111',price:55,from:9,to:22,owner:'owner@example.by',lat:53.9412,lng:27.6485,x:78,y:24},
-      {id:6,name:'СОК «Олимпийский»',sport:'Футбол',district:'Советский',addr:'ул. Сурганова 2а',price:70,from:8,to:22,owner:'owner@example.by',lat:53.9235,lng:27.6062,x:65,y:31},
-      {id:7,name:'СК «Уручье»',sport:'Волейбол',district:'Первомайский',addr:'пр. Независимости 196',price:50,from:9,to:22,owner:'other',lat:53.9467,lng:27.7058,x:86,y:20},
-      {id:8,name:'«Чижовка-Арена»',sport:'Баскетбол',district:'Заводской',addr:'ул. Ташкентская 19',price:65,from:9,to:23,owner:'other',lat:53.8442,lng:27.6290,x:68,y:84},
-      {id:9,name:'Дворец тенниса',sport:'Теннис',district:'Центральный',addr:'пр. Победителей 63',price:85,from:8,to:22,owner:'other',lat:53.9255,lng:27.5210,x:36,y:32},
-      {id:10,name:'ФОК «Серебрянка»',sport:'Баскетбол',district:'Ленинский',addr:'пр. Рокоссовского 44',price:48,from:9,to:21,owner:'other',lat:53.8665,lng:27.6032,x:62,y:74}
+      {id:1,name:'Арена Немига',sport:'Футбол',district:'Центральный',addr:'пр. Победителей 20',price:75,from:9,to:22,owner:'owner@example.by',lat:53.9168,lng:27.5476},
+      {id:2,name:'СК «Олимп»',sport:'Баскетбол',district:'Центральный',addr:'пр. Независимости 65',price:60,from:9,to:22,owner:'owner@example.by',lat:53.9214,lng:27.5992},
+      {id:3,name:'Манеж «Динамо»',sport:'Футбол',district:'Заводской',addr:'ул. Тимирязева 9',price:50,from:8,to:23,owner:'other',lat:53.9085,lng:27.5305},
+      {id:4,name:'Теннис-центр «Ракета»',sport:'Теннис',district:'Московский',addr:'ул. Притыцкого 62',price:90,from:9,to:21,owner:'other',lat:53.9062,lng:27.4545},
+      {id:5,name:'ФОК «Восток»',sport:'Волейбол',district:'Первомайский',addr:'ул. Калиновского 111',price:55,from:9,to:22,owner:'owner@example.by',lat:53.9412,lng:27.6485},
+      {id:6,name:'СОК «Олимпийский»',sport:'Футбол',district:'Советский',addr:'ул. Сурганова 2а',price:70,from:8,to:22,owner:'owner@example.by',lat:53.9235,lng:27.6062},
+      {id:7,name:'СК «Уручье»',sport:'Волейбол',district:'Первомайский',addr:'пр. Независимости 196',price:50,from:9,to:22,owner:'other',lat:53.9467,lng:27.7058},
+      {id:8,name:'«Чижовка-Арена»',sport:'Баскетбол',district:'Заводской',addr:'ул. Ташкентская 19',price:65,from:9,to:23,owner:'other',lat:53.8442,lng:27.6290},
+      {id:9,name:'Дворец тенниса',sport:'Теннис',district:'Центральный',addr:'пр. Победителей 63',price:85,from:8,to:22,owner:'other',lat:53.9255,lng:27.5210},
+      {id:10,name:'ФОК «Серебрянка»',sport:'Баскетбол',district:'Ленинский',addr:'пр. Рокоссовского 44',price:48,from:9,to:21,owner:'other',lat:53.8665,lng:27.6032}
     ],
-   reviews:{
+    reviews:{
       1:[{u:'captain@example.by',r:5,txt:'Отличный газон и яркое освещение вечером!',t:base-2*D},{u:'player@example.by',r:5,txt:'Удобные раздевалки, рядом парковка.',t:base-D}],
       2:[{u:'player@example.by',r:4,txt:'Хороший паркет, кольца в порядке.',t:base-3*D}],
       5:[{u:'captain@example.by',r:5,txt:'Высокие потолки, идеальная сетка для волейбола.',t:base-D}],
@@ -292,47 +324,99 @@ function initState(){
       8:[{u:'player@example.by',r:5,txt:'Просторный зал, крутое табло и вентиляция.',t:base-D}],
       9:[{u:'captain@example.by',r:4,txt:'Профессиональный хард, но вечером слоты разбирают быстро.',t:base-3*D}]
     },
-    waitlist:{}, // key -> [login]
+    waitlist:{},
     slots:{},hold:null,draft:null,bookings:[],
     f:{sport:'',district:'',date:ymd(base+3*D),from:0,max:0,q:'',radius:20},sel:null,
     openMatches:[
       {id:'OM-101',vid:1,date:ymd(base+2*D),hour:19,sport:'Футбол',level:'Средний',max:10,players:['captain@example.by','player@example.by','ivan@example.by'],creator:'captain@example.by'},
       {id:'OM-102',vid:5,date:ymd(base+3*D),hour:18,sport:'Волейбол',level:'Новичок',max:12,players:['player@example.by'],creator:'player@example.by'}
     ],
-    team:{
-      name:'Минские Орлы',sport:'Футбол',rating:1240,
-      members:[{login:'captain@example.by',st:'капитан'},{login:'player@example.by',st:'в составе'},{login:'ivan@example.by',st:'приглашён'}],
-      poll:{'captain@example.by':'yes','player@example.by':'yes'},
-      chat:[{u:'captain@example.by',txt:'Ребята, в четверг тренировка на Арене Немига в 19:00!',t:base-4*H},{u:'player@example.by',txt:'Буду обязательно 👍',t:base-3*H}]
-    },
+    teams:[
+      {
+        id:'TM-1',
+        name:'Минские Орлы',
+        sport:'Футбол',
+        rating:1240,
+        members:[
+          {login:'captain@example.by',st:'капитан'},
+          {login:'player@example.by',st:'в составе'},
+          {login:'ivan@example.by',name:'Иван Смирнов',st:'приглашён'}
+        ],
+        poll:{'captain@example.by':'yes','player@example.by':'yes'},
+        chat:[
+          {u:'captain@example.by',txt:'Ребята, в четверг тренировка на Арене Немига в 19:00!',t:base-4*H},
+          {u:'player@example.by',txt:'Буду обязательно 👍',t:base-3*H}
+        ]
+      }
+    ],
     tournaments:[
       {id:'T1',name:'Кубок Минска',sport:'Футбол',format:'playoff',max:8,deadline:base+5*D,reg:'2 тайма по 20 мин, формат 5х5.',teams:['Столичные Соколы','Волат Минск','ФК Немига','Минские Орлы'],status:'open'},
       {id:'T2',name:'Осенняя лига',sport:'Футбол',format:'round',max:6,deadline:base-D,reg:'Круговой турнир, 3 очка за победу.',teams:['Столичные Соколы','Волат Минск','ФК Немига','Гродненские Рыси'],status:'open'},
       {id:'T3',name:'Кубок выходного дня',sport:'Футбол',format:'groups',max:8,deadline:base+6*D,reg:'2 группы, победители выходят в финал.',teams:['Столичные Соколы','Волат Минск','ФК Немига','Гродненские Рыси','Брестские Зубры'],status:'open'}
     ],
     matches:[],curT:'T1',curM:null,judge:{a:0,b:0,rem:'',note:'',touched:false,rd:false},
-    auditF:{q:'',cat:'',from:'',to:''},auditN:8,adminTab:'audit',revealPII:{},
+    auditF:{q:'',cat:''},auditN:8,adminTab:'audit',revealPII:{},
     owner:{vid:1,date:ymd(base+3*D)},lastBuild:null,profEdit:false,profOtp:null,
     omF:{sport:'',level:''}
   };
-  // Seed 2 bookings for player@example.by
+  // Seed two bookings for player@example.by (+18h and +5h)
   [[18,1],[5,2]].forEach(([h,vid],i)=>{
     const dt=new Date(base+h*H);dt.setMinutes(0,0,0);dt.setHours(dt.getHours()+1);
     const key=vid+'|'+ymd(dt)+'|'+dt.getHours();
-    const v=S.venues.find(x=>x.id===vid),id='SL-'+(8842+i);
-    S.bookings.push({id,vid,key,start:dt.getTime(),price:v.price,fee:+(v.price*0.05).toFixed(2),total:+(v.price*1.05).toFixed(2),status:'Подтверждена',user:'player@example.by',split:1,seed:true});
-    S.slots[key]={status:'booked',by:'player@example.by',bid:id};
+    const v=st.venues.find(x=>x.id===vid),id='SL-'+(8842+i);
+    st.bookings.push({id,vid,key,start:dt.getTime(),price:v.price,fee:+(v.price*0.05).toFixed(2),total:+(v.price*1.05).toFixed(2),status:'Подтверждена',user:'player@example.by',split:1,seed:true});
+    st.slots[key]={status:'booked',by:'player@example.by',bid:id};
   });
-  S.audit.push({t:base-2*H,u:'system',cat:'system',ev:'Система SportSlot Minsk инициализирована (v2.0)'});
-  return S;
+  st.audit.push({t:base-2*H,u:'system',cat:'system',ev:'Сервис SportSlot Minsk запущен'});
+  return st;
 }
 
-const SESSION_KEY='sportslot_v2_session';
+// Automatically migrates legacy single S.team format into S.teams array
+function normalizeState(st){
+  if(!st||typeof st!=='object')return initState();
+  if(!Array.isArray(st.teams)){
+    if(st.team&&typeof st.team==='object'){
+      st.teams=[Object.assign({id:'TM-1',name:'Команда',sport:'Футбол',rating:1200,members:[],poll:{},chat:[]},st.team)];
+    }else{
+      st.teams=[];
+    }
+  }
+  delete st.team;
+  st.teams=st.teams.filter(Boolean).map((tm,idx)=>({
+    id:tm.id||('TM-'+(idx+1)),
+    name:tm.name||('Команда '+(idx+1)),
+    sport:tm.sport||'Футбол',
+    rating:typeof tm.rating==='number'?tm.rating:1200,
+    members:Array.isArray(tm.members)?tm.members:[],
+    poll:tm.poll&&typeof tm.poll==='object'?tm.poll:{},
+    chat:Array.isArray(tm.chat)?tm.chat:[]
+  }));
+  if(!st.accounts||typeof st.accounts!=='object')st.accounts=initState().accounts;
+  if(!Array.isArray(st.venues))st.venues=initState().venues;
+  if(!Array.isArray(st.bookings))st.bookings=[];
+  if(!Array.isArray(st.openMatches))st.openMatches=[];
+  if(!Array.isArray(st.tournaments))st.tournaments=[];
+  if(!Array.isArray(st.matches))st.matches=[];
+  if(!Array.isArray(st.audit))st.audit=[];
+  if(!Array.isArray(st.notes))st.notes=[];
+  if(!st.reviews||typeof st.reviews!=='object')st.reviews={};
+  if(!st.waitlist||typeof st.waitlist!=='object')st.waitlist={};
+  if(!st.slots||typeof st.slots!=='object')st.slots={};
+  // Keep current session user synced with account role/name updates
+  if(st.user&&st.accounts[st.user.login]){
+    st.user.role=st.accounts[st.user.login].role;
+    st.user.name=st.accounts[st.user.login].name;
+  }
+  return st;
+}
+
+// ======================== SESSION & BACKGROUND SYNC ========================
 function saveSession(){
   const data=JSON.stringify({user:S.user,page:S.page,lang:S.lang});
   try{sessionStorage.setItem(SESSION_KEY,data);}catch(e){}
   try{localStorage.setItem(SESSION_KEY,data);}catch(e){}
 }
+
 function loadState(){
   let st=initState();
   try{
@@ -348,11 +432,10 @@ function loadState(){
       if(ss.lang)st.lang=ss.lang;
     }
   }catch(e){}
-  return st;
+  return normalizeState(st);
 }
-const DEFAULT_CLOUD_URL = 'https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app';
+
 let S=loadState();
-let cloudUrl = localStorage.getItem(CLOUD_KEY) || DEFAULT_CLOUD_URL;
 let isOnline=navigator.onLine;
 let lastCloudRev='';
 let pushInFlight=0;
@@ -363,9 +446,10 @@ function saveState(broadcast=true){
   try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
   if(broadcast){
     if(bc)try{bc.postMessage({type:'sync',ts:S.updatedAt});}catch(e){}
-    if(cloudUrl&&isOnline)pushCloud();
+    if(CLOUD_URL&&isOnline)pushCloud();
   }
 }
+
 function pullFromLS(){
   try{
     const raw=localStorage.getItem(LS_KEY);
@@ -373,81 +457,118 @@ function pullFromLS(){
     const incoming=JSON.parse(raw);
     if(incoming&&incoming.updatedAt>(S.updatedAt||0)){
       const keep={user:S.user,page:S.page,modal:S.modal,lang:S.lang,demoMin:S.demoMin};
-      S=Object.assign(incoming,keep);
+      S=normalizeState(Object.assign(incoming,keep));
+      saveSession();
       render();
     }
   }catch(e){}
 }
+
 if(bc)bc.onmessage=e=>{if(e.data&&e.data.type==='sync')pullFromLS();};
 window.addEventListener('storage',e=>{if(e.key===LS_KEY)pullFromLS();});
-window.addEventListener('online',()=>{isOnline=true;toast('ok','Подключение восстановлено');pullCloud();render();});
-window.addEventListener('offline',()=>{isOnline=false;toast('warn','Нет сети: включён режим только для просмотра');render();});
+window.addEventListener('online',()=>{isOnline=true;toast('ok','Подключение к интернету восстановлено.');pullCloud();render();});
+window.addEventListener('offline',()=>{isOnline=false;toast('warn','Нет подключения к сети: доступен только просмотр.');render();});
 
 async function pushCloud(){
-  if(!cloudUrl||!isOnline)return;
+  if(!CLOUD_URL||!isOnline)return;
   const rev=Date.now()+'_'+Math.random().toString(36).slice(2,7);
   lastCloudRev=rev;
   pushInFlight++;
   try{
-    const payload={accounts:S.accounts,venues:S.venues,slots:S.slots,bookings:S.bookings,openMatches:S.openMatches,team:S.team,tournaments:S.tournaments,matches:S.matches,reviews:S.reviews,waitlist:S.waitlist,commission:S.commission,audit:S.audit.slice(0,120),notes:S.notes.slice(0,60)};
-    const r=await fetch(cloudUrl.replace(/\/$/,'')+'/sportslot_state.json',{
+    const payload={
+      accounts:S.accounts,venues:S.venues,slots:S.slots,bookings:S.bookings,
+      openMatches:S.openMatches,teams:S.teams,tournaments:S.tournaments,matches:S.matches,
+      reviews:S.reviews,waitlist:S.waitlist,commission:S.commission,
+      audit:S.audit.slice(0,120),notes:S.notes.slice(0,60)
+    };
+    await fetch(CLOUD_URL.replace(/\/$/,'')+'/sportslot_state.json',{
       method:'PUT',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({rev,updatedAt:S.updatedAt,data:JSON.stringify(payload)})
     });
-    if(!r.ok)toast('err','Ошибка записи в Firebase: HTTP '+r.status);
   }catch(e){
-    toast('err','Нет связи с Firebase');
+    // Silent retry on next sync cycle
   }finally{
     pushInFlight--;
   }
 }
+
 async function pullCloud(){
-  if(!cloudUrl||!isOnline||pushInFlight>0)return;
+  if(!CLOUD_URL||!isOnline||pushInFlight>0)return;
   try{
-    const r=await fetch(cloudUrl.replace(/\/$/,'')+'/sportslot_state.json?t='+Date.now());
+    const r=await fetch(CLOUD_URL.replace(/\/$/,'')+'/sportslot_state.json?t='+Date.now());
     if(!r.ok)return;
     const d=await r.json();
     if(d&&d.data&&d.rev&&d.rev!==lastCloudRev){
       lastCloudRev=d.rev;
       const p=JSON.parse(d.data);
-      ['accounts','venues','slots','bookings','openMatches','team','tournaments','matches','reviews','waitlist','commission','audit','notes'].forEach(k=>{if(p[k]!==undefined)S[k]=p[k];});
+      ['accounts','venues','slots','bookings','openMatches','teams','tournaments','matches','reviews','waitlist','commission','audit','notes'].forEach(k=>{
+        if(p[k]!==undefined)S[k]=p[k];
+      });
+      // Migrate legacy cloud snapshots that only had `team`
+      if(p.teams===undefined&&p.team!==undefined){
+        S.team=p.team;
+        delete S.teams;
+      }
       S.updatedAt=d.updatedAt||Date.now();
+      S=normalizeState(S);
+      saveSession();
       try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
       render();
     }
   }catch(e){}
 }
 pullCloud();
-setInterval(()=>{if(cloudUrl&&isOnline)pullCloud();},2500);
+setInterval(()=>{if(CLOUD_URL&&isOnline)pullCloud();},2500);
 
-// ======================== CORE HELPERS ========================
+// ======================== CORE & TEAM HELPERS ========================
 const keyOf=(vid,date,h)=>vid+'|'+date+'|'+h;
-const keyLabel=k=>{const[v,d,h]=k.split('|');const x=S.venues.find(a=>a.id==v);return(x?x.name:'?')+', '+d.split('-').reverse().slice(0,2).join('.')+' '+pad(h)+':00'};
-function slotSt(k){const o=S.slots[k];if(o)return o;return{status:hashS(k)%6===0?'booked':'free',by:'other'}}
+const keyLabel=k=>{
+  const[v,d,h]=k.split('|');
+  const x=S.venues.find(a=>a.id==v);
+  return (x?x.name:'Площадка')+', '+d.split('-').reverse().slice(0,2).join('.')+' '+pad(h)+':00';
+};
+function slotSt(k){const o=S.slots[k];if(o)return o;return {status:hashS(k)%6===0?'booked':'free',by:'other'};}
 const venue=id=>S.venues.find(v=>v.id==id);
 const uName=()=>S.user?S.user.login:'гость';
 const role=()=>S.user?S.user.role:'guest';
-const can=p=>{const n=NAV.find(x=>x[0]===p);return !n||!n[1]||(S.user&&n[1].includes(S.user.role))};
-function guardOnline(){if(!isOnline){toast('err','Нет подключения к интернету: изменения недоступны (режим просмотра).');return false;}return true;}
-function log(ev,cat='general'){S.audit.unshift({t:now(),u:uName(),cat,ev});if(S.audit.length>400)S.audit.length=400;}
-function toast(kind,text,ms=4600){
-  const el=document.createElement('div');el.className='toast '+kind;el.textContent=text;
-  const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();box.appendChild(el);setTimeout(()=>el.remove(),ms);
+const displayName=login=>(S.accounts[login]&&S.accounts[login].name)||login;
+const can=p=>{const n=NAV.find(x=>x[0]===p);return !n||!n[1]||(S.user&&n[1].includes(S.user.role));};
+
+// Multi-team lookup helpers
+const teamById=id=>S.teams.find(tm=>tm.id===id);
+const myTeam=(login=S.user&&S.user.login)=>login?S.teams.find(tm=>tm.members.some(m=>m.login===login&&(m.st==='капитан'||m.st==='в составе'))):null;
+const myCaptainTeam=(login=S.user&&S.user.login)=>login?S.teams.find(tm=>tm.members.some(m=>m.login===login&&m.st==='капитан')):null;
+const myInvites=(login=S.user&&S.user.login)=>login?S.teams.filter(tm=>tm.members.some(m=>m.login===login&&m.st==='приглашён')):[];
+const isCaptainOf=(tm,login=S.user&&S.user.login)=>Boolean(tm&&login&&tm.members.some(m=>m.login===login&&m.st==='капитан'));
+const teamCaptain=tm=>{const m=tm.members.find(x=>x.st==='капитан');return m?((S.accounts[m.login]&&S.accounts[m.login].name)||m.name||m.login):'—';};
+const activeMembersCount=tm=>tm.members.filter(m=>m.st==='в составе'||m.st==='капитан').length;
+
+function guardOnline(){
+  if(!isOnline){toast('err','Нет подключения к интернету: сохранение изменений временно недоступно.');return false;}
+  return true;
 }
- const EMAILJS={
-  serviceId:'service_r66i7cu',
-  templateId:'template_1l4z4ag',
-  publicKey:'p_PFQOnXicQcFQFKB'
-};
+function log(ev,cat='general'){
+  S.audit.unshift({t:now(),u:uName(),cat,ev});
+  if(S.audit.length>400)S.audit.length=400;
+}
+function toast(kind,text,ms=4400){
+  const el=document.createElement('div');
+  el.className='toast '+kind;el.textContent=text;
+  const box=$('#toasts');
+  while(box.children.length>=3)box.firstChild.remove();
+  box.appendChild(el);
+  setTimeout(()=>el.remove(),ms);
+}
+
+// Real EmailJS confirmation with seamless fallback for demo/phone contacts
 async function sendEmailCode(to,title,code){
   const isRealEmail=/^\S+@\S+\.\S+$/.test(to)&&!to.endsWith('@example.by');
-  const ready=EMAILJS.serviceId&&!EMAILJS.serviceId.startsWith('YOUR_')&&EMAILJS.templateId&&!EMAILJS.templateId.startsWith('YOUR_')&&EMAILJS.publicKey&&!EMAILJS.publicKey.startsWith('YOUR_');
-  if(!isRealEmail||!ready){
+  if(!isRealEmail){
     notify(to,title+': '+code+' (действует 10 минут)');
     return;
   }
-  toast('info','✉️ Отправляем код на '+to+'…',2500);
+  toast('info','Отправляем код подтверждения на '+to+'…',2400);
   try{
     const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
       method:'POST',
@@ -460,50 +581,84 @@ async function sendEmailCode(to,title,code){
       })
     });
     if(!r.ok)throw new Error('HTTP '+r.status);
-    S.notes.unshift({t:now(),to,text:title+' отправлен на почту',ch:'email (SMTP)'});
-    log('отправлено письмо с кодом на '+to,'notify');
+    S.notes.unshift({t:now(),to,text:title+' отправлен на электронную почту',ch:'email'});
+    log('отправлен код подтверждения на почту '+to,'notify');
     saveState();
-    toast('ok','✉️ Письмо с кодом отправлено на '+to+' (проверьте «Входящие» и «Спам»).');
+    toast('ok','Письмо с кодом отправлено на '+to+'. Проверьте «Входящие» и «Спам».');
   }catch(e){
-    log('ошибка отправки email на '+to+': '+e.message,'notify');
-    toast('warn','Сбой отправки email — код продублирован в колокольчике.');
-    notify(to,title+': '+code+' (резервная доставка)');
+    log('резервная доставка кода для '+to,'notify');
+    toast('warn','Не удалось отправить письмо — код доставлен в центр уведомлений.');
+    notify(to,title+': '+code+' (действует 10 минут)');
     saveState();
   }
 }
+
 function notify(to,text){
-  S.notes.unshift({t:now(),to,text,ch:'email + push'});if(S.notes.length>100)S.notes.length=100;
-  S.unread++;log('уведомление → '+to+': '+text,'notify');
-  toast('info','🔔 '+to+': '+text,3800);
+  S.notes.unshift({t:now(),to,text,ch:'email и push'});
+  if(S.notes.length>100)S.notes.length=100;
+  S.unread++;
+  log('уведомление → '+to+': '+text,'notify');
+  toast('info','🔔 '+displayName(to)+': '+text,3800);
 }
+
 function freeSlotAndNotifyWaitlist(key){
   S.slots[key]={status:'free'};
   const wl=S.waitlist[key];
   if(wl&&wl.length){
-    wl.forEach(u=>notify(u,'освободился слот '+keyLabel(key)+'! Успейте забронировать.'));
+    wl.forEach(u=>notify(u,'освободился слот '+keyLabel(key)+'. Можно бронировать!'));
     delete S.waitlist[key];
   }
 }
+
 function go(p){
-  S.page=p;S.msg=S.msg&&S.msg.keep?S.msg:null;
+  S.page=p;
+  S.msg=S.msg&&S.msg.keep?S.msg:null;
   saveSession();
-  if(!can(p)){log('отказ в доступе (ВИ-14): роль «'+t('roles.'+role())+'» → раздел «'+p+'»','security');saveState();}
-  if(p==='admin'&&can(p)){log('администратор открыл журнал аудита (СТ-5)','security');saveState();}
-  render();window.scrollTo(0,0);
+  if(!can(p)){
+    log('попытка доступа без прав: роль «'+t('roles.'+role())+'» → раздел «'+p+'»','security');
+    saveState();
+  }
+  if(p==='admin'&&can(p)){
+    log('открыт журнал событий администратором','security');
+    saveState();
+  }
+  render();
+  window.scrollTo(0,0);
 }
+
 function setUser(login,acc){
-  S.user={login,role:acc.role,name:acc.name};S.failed=0;
+  S.user={login,role:acc.role,name:acc.name};
+  S.failed=0;
   saveSession();
-  log('вход в систему, роль «'+t('roles.'+acc.role)+'»','auth');saveState();
+  log('вход в аккаунт, роль «'+t('roles.'+acc.role)+'»','auth');
+  saveState();
 }
-function releaseHold(){if(S.hold){freeSlotAndNotifyWaitlist(S.hold.key);S.hold=null;S.draft=null;}}
+
+function releaseHold(){
+  if(S.hold){freeSlotAndNotifyWaitlist(S.hold.key);S.hold=null;S.draft=null;}
+}
+
 function tick(){
-  if(S.hold){const s=S.slots[S.hold.key];
-    if(s&&s.holdUntil<=now()){const k=S.hold.key;releaseHold();S.modal=null;log('слот '+keyLabel(k)+' автоматически освобождён (10 мин без оплаты)','booking');
-      toast('warn','Время блокировки истекло: слот освобождён автоматически (АП-3.2).');
-      if(S.page==='book')S.page='catalog';saveState();render();return;}}
-  if(S.lockUntil&&S.lockUntil<=now()){S.lockUntil=0;S.failed=0;log('блокировка учётной записи снята автоматически (15 мин)','security');toast('ok','Блокировка входа снята (АП-16.2).');saveState();if(S.page==='login')render();return;}
-  const set=(id,tx)=>{const e=document.getElementById(id);if(e)e.textContent=tx};
+  if(S.hold){
+    const s=S.slots[S.hold.key];
+    if(s&&s.holdUntil<=now()){
+      const k=S.hold.key;
+      releaseHold();S.modal=null;
+      log('время удержания слота '+keyLabel(k)+' истекло, слот освобождён','booking');
+      toast('warn','Время удержания слота истекло — он снова доступен в каталоге.');
+      if(S.page==='book')S.page='catalog';
+      saveState();render();return;
+    }
+  }
+  if(S.lockUntil&&S.lockUntil<=now()){
+    S.lockUntil=0;S.failed=0;
+    log('временная блокировка входа снята автоматически','security');
+    toast('ok','Блокировка входа снята — можете повторить попытку.');
+    saveState();
+    if(S.page==='login')render();
+    return;
+  }
+  const set=(id,tx)=>{const e=document.getElementById(id);if(e)e.textContent=tx;};
   if(S.hold&&S.slots[S.hold.key])set('holdT',fmtT(S.slots[S.hold.key].holdUntil-now()));
   if(S.lockUntil)set('lockT',fmtT(S.lockUntil-now()));
   if(S.reg)set('codeT',fmtT(S.reg.exp-now()));
@@ -511,85 +666,230 @@ function tick(){
 }
 setInterval(tick,500);
 
+// ======================== INTERACTIVE MAP ENGINE ========================
+let lastMapList=[],ymapInst=null,lmapInst=null,mapLoader=null;
+
+function destroyMap(){
+  if(ymapInst){try{ymapInst.destroy();}catch(e){}ymapInst=null;}
+  if(lmapInst){try{lmapInst.remove();}catch(e){}lmapInst=null;}
+}
+
+function loadYMaps(){
+  if(window.ymaps)return Promise.resolve();
+  if(mapLoader)return mapLoader;
+  mapLoader=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://api-maps.yandex.ru/2.1/?apikey='+encodeURIComponent(YMAPS_API_KEY)+'&lang=ru_RU';
+    s.onload=()=>window.ymaps?window.ymaps.ready(res):rej();
+    s.onerror=rej;
+    document.head.appendChild(s);
+  });
+  return mapLoader;
+}
+
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  if(mapLoader)return mapLoader;
+  mapLoader=new Promise((res,rej)=>{
+    const l=document.createElement('link');
+    l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';
+    document.head.appendChild(l);
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js';
+    s.onload=res;s.onerror=rej;
+    document.head.appendChild(s);
+  });
+  return mapLoader;
+}
+
+async function mountMap(){
+  destroyMap();
+  const el=document.getElementById('realMap');
+  if(!el)return;
+  if(YMAPS_API_KEY){
+    try{
+      await loadYMaps();
+      if(document.getElementById('realMap')!==el)return;
+      ymapInst=new ymaps.Map(el,{center:[53.915,27.56],zoom:11,controls:['zoomControl','fullscreenControl','typeSelector']});
+      lastMapList.forEach(({v,free,dist})=>{
+        const pm=new ymaps.Placemark([v.lat,v.lng],{
+          iconContent:EMO[v.sport]+' '+v.price+' BYN',
+          hintContent:v.name+' · '+v.price+' BYN/ч',
+          balloonContentHeader:EMO[v.sport]+' '+esc(v.name),
+          balloonContentBody:`<div style="font-size:13px;line-height:1.5">${esc(v.addr)}<br>★ ${avgRating(v.id)} · <b>${v.price} BYN/ч</b> · свободно: <b>${free}</b>${dist!=null?'<br>Расстояние: '+dist+' км':''}</div>`,
+          balloonContentFooter:`<div style="margin-top:6px;display:flex;gap:10px"><a href="#" onclick="A.focusVenue(${v.id});return false" style="color:#2563EB;font-weight:600">Слоты ↓</a><a target="_blank" rel="noopener" href="https://yandex.by/maps/?rtext=~${v.lat},${v.lng}&rtt=auto" style="color:#0E7490;font-weight:600">Яндекс Маршрут ↗</a></div>`
+        },{preset:'islands#blueStretchyIcon'});
+        ymapInst.geoObjects.add(pm);
+      });
+      if(S.geo){
+        ymapInst.geoObjects.add(new ymaps.Placemark([S.geo.lat,S.geo.lng],{iconContent:'Вы здесь'},{preset:'islands#greenStretchyIcon'}));
+        ymapInst.geoObjects.add(new ymaps.Circle([[S.geo.lat,S.geo.lng],S.f.radius*1000],{},{fillColor:'#2563EB18',strokeColor:'#2563EB',strokeOpacity:0.6,strokeWidth:2}));
+      }
+      if(lastMapList.length>1)ymapInst.setBounds(ymapInst.geoObjects.getBounds(),{checkZoomRange:true,zoomMargin:36});
+      else if(lastMapList.length===1)ymapInst.setCenter([lastMapList[0].v.lat,lastMapList[0].v.lng],14);
+      return;
+    }catch(e){mapLoader=null;}
+  }
+  try{
+    await loadLeaflet();
+    if(document.getElementById('realMap')!==el)return;
+    lmapInst=L.map(el,{scrollWheelZoom:true}).setView([53.915,27.56],12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lmapInst);
+    const pts=[];
+    lastMapList.forEach(({v,free,dist})=>{
+      pts.push([v.lat,v.lng]);
+      const icon=L.divIcon({className:'',html:`<div class="lm-pin">${EMO[v.sport]} ${v.price} BYN</div>`,iconSize:[0,0],iconAnchor:[0,0]});
+      const pop=`<div style="min-width:200px;font:13px/1.45 Inter,system-ui,sans-serif"><b style="font-size:14px">${EMO[v.sport]} ${esc(v.name)}</b><div style="color:#64748B;margin:3px 0">${esc(v.addr)}</div><div>★ ${avgRating(v.id)} · <b>${v.price} BYN/ч</b> · свободно: <b>${free}</b>${dist!=null?' · '+dist+' км':''}</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="A.focusVenue(${v.id})">Слоты ↓</button><a class="btn l sm" target="_blank" rel="noopener" href="https://yandex.by/maps/?rtext=~${v.lat},${v.lng}&rtt=auto">Яндекс Маршрут ↗</a></div></div>`;
+      L.marker([v.lat,v.lng],{icon}).addTo(lmapInst).bindPopup(pop);
+    });
+    if(S.geo){
+      pts.push([S.geo.lat,S.geo.lng]);
+      const meIcon=L.divIcon({className:'',html:`<div class="lm-pin me">📍 Вы здесь</div>`,iconSize:[0,0],iconAnchor:[0,0]});
+      L.marker([S.geo.lat,S.geo.lng],{icon:meIcon}).addTo(lmapInst);
+      L.circle([S.geo.lat,S.geo.lng],{radius:S.f.radius*1000,color:'#2563EB',fillColor:'#2563EB',fillOpacity:0.08,weight:2}).addTo(lmapInst);
+    }
+    if(pts.length>1)lmapInst.fitBounds(pts,{padding:[42,42],maxZoom:14});
+    else if(pts.length===1)lmapInst.setView(pts[0],14);
+  }catch(e){
+    el.innerHTML='<div class="msg warn" style="margin:16px">Не удалось загрузить карту. Проверьте подключение к интернету.</div>';
+  }
+}
+
 // ======================== ACTIONS ========================
 const A={};
-A.lang=l=>{S.lang=l;saveState(false);render();};
+A.lang=l=>{S.lang=l;saveSession();saveState(false);render();};
 A.toggleDemo=()=>{S.demoMin=!S.demoMin;saveState(false);render();};
+
 A.demoRole=r=>{
-  if(r==='guest'){if(S.user)log('выход из системы','auth');S.user=null;releaseHold();S.msg=null;saveState();return go('catalog');}
+  if(r==='guest'){
+    if(S.user)log('выход из аккаунта','auth');
+    S.user=null;releaseHold();S.msg=null;
+    saveSession();saveState();
+    return go('catalog');
+  }
   const login=Object.keys(S.accounts).find(k=>S.accounts[k].role===r);
-  setUser(login,S.accounts[login]);toast('ok','Демо: вы вошли как «'+t('roles.'+r)+'»');
+  if(!login)return;
+  setUser(login,S.accounts[login]);
+  toast('ok','Вы вошли как «'+t('roles.'+r)+'»');
   const first={player:'catalog',captain:'team',owner:'owner',organizer:'tournaments',judge:'results',admin:'admin',customer:'customer'}[r];
-  go(first);
+  go(first||'catalog');
 };
-A.authTab=tb=>{S.at=tb;S.reg=null;render();};
+
+A.authTab=tb=>{S.at=tb;S.reg=null;S.msg=null;render();};
+
 A.login=()=>{
   if(!guardOnline())return;
   const c=val('lg').trim().toLowerCase(),p=val('lp');
-  if(S.lockUntil>now()){S.msg={t:'err',x:'Вход заблокирован. Осталось '+fmtT(S.lockUntil-now())+' (АП-16.1).'};log('попытка входа во время блокировки: '+c,'security');saveState();return render();}
+  if(S.lockUntil>now()){
+    S.msg={t:'err',x:'Вход временно заблокирован. Повторите через '+fmtT(S.lockUntil-now())+'.'};
+    log('попытка входа во время блокировки: '+c,'security');saveState();return render();
+  }
   const acc=S.accounts[c];
-  if(acc&&acc.blocked){S.msg={t:'err',x:'Учётная запись заблокирована администратором.'};return render();}
+  if(acc&&acc.blocked){
+    S.msg={t:'err',x:'Учётная запись заблокирована администратором.'};return render();
+  }
   if(acc&&(acc.pw===hashPw(p)||acc.pw===p)){
-    setUser(c,acc);toast('ok','Добро пожаловать, '+acc.name);
-    if(S.pendingSlot&&['player','captain'].includes(acc.role)){const k=S.pendingSlot;S.pendingSlot=null;return A.pick(k);}
+    setUser(c,acc);toast('ok','Добро пожаловать, '+acc.name+'!');
+    if(S.pendingSlot&&['player','captain'].includes(acc.role)){
+      const k=S.pendingSlot;S.pendingSlot=null;return A.pick(k);
+    }
     return go(acc.role==='owner'?'owner':acc.role==='admin'?'admin':acc.role==='customer'?'customer':'catalog');
   }
-  S.failed++;log('неудачная попытка входа ('+S.failed+' из 5): '+c,'security');
-  if(S.failed>=5){S.lockUntil=now()+15*60e3;log('ВИ-16: учётная запись '+c+' заблокирована на 15 минут','security');S.msg={t:'err',x:'5 неудачных попыток подряд. Вход заблокирован на 15 минут (ВИ-16, НФТ-5).'};}
-  else S.msg={t:'warn',x:'Неверный логин или пароль. Осталось попыток: '+(5-S.failed)+' (АП-1.4).'};
+  S.failed++;
+  log('неудачная попытка входа ('+S.failed+' из 5): '+c,'security');
+  if(S.failed>=5){
+    S.lockUntil=now()+15*60e3;
+    log('учётная запись '+c+' временно заблокирована на 15 минут','security');
+    S.msg={t:'err',x:'Превышено число попыток входа. Доступ приостановлен на 15 минут.'};
+  }else{
+    S.msg={t:'warn',x:'Неверный логин или пароль. Осталось попыток: '+(5-S.failed)+'.'};
+  }
   saveState();render();
 };
+
 A.regStart=()=>{
   if(!guardOnline())return;
   const c=val('rc').trim().toLowerCase(),p=val('rp');
   if(!/^(\S+@\S+\.\S+|\+?\d{9,15})$/.test(c)){S.msg={t:'err',x:'Укажите корректный email или номер телефона.'};return render();}
-  if(p.length<6){S.msg={t:'err',x:'Пароль должен быть не короче 6 символов.'};return render();}
-  if(S.accounts[c]){S.msg={t:'warn',x:'Этот контакт уже зарегистрирован: войдите или восстановите доступ (АП-1.2).'};return render();}
+  if(p.length<6){S.msg={t:'err',x:'Пароль должен содержать не менее 6 символов.'};return render();}
+  if(S.accounts[c]){S.msg={t:'warn',x:'Этот контакт уже зарегистрирован. Войдите в существующий аккаунт.'};return render();}
   S.reg={c,p:hashPw(p),code:String(Math.floor(100000+Math.random()*900000)),exp:now()+600e3};
-  sendEmailCode(c,'Код подтверждения регистрации',S.reg.code);S.msg=null;saveState();render();
+  sendEmailCode(c,'Код подтверждения регистрации',S.reg.code);
+  S.msg=null;saveState();render();
 };
+
 A.regCode=()=>{
   if(!S.reg)return;
-  if(S.reg.exp<=now()){S.msg={t:'warn',x:'Срок действия кода (10 минут) истёк. Отправьте новый (АП-1.3).'};return render();}
-  if(val('rcode').trim()!==S.reg.code){S.msg={t:'err',x:'Неверный код подтверждения (АП-1.3).'};return render();}
+  if(S.reg.exp<=now()){S.msg={t:'warn',x:'Срок действия кода истёк. Запросите новый код.'};return render();}
+  if(val('rcode').trim()!==S.reg.code){S.msg={t:'err',x:'Неверный код подтверждения. Проверьте и попробуйте ещё раз.'};return render();}
   S.accounts[S.reg.c]={pw:S.reg.p,role:'player',name:S.reg.c.split('@')[0],phone:'',level:2,avatar:'',blocked:false};
-  log('регистрация учётной записи '+S.reg.c+' (роль «Игрок»)','auth');
-  const c=S.reg.c;S.reg=null;setUser(c,S.accounts[c]);toast('ok','Регистрация завершена, вы вошли как «Игрок».');
-  if(S.pendingSlot){const k=S.pendingSlot;S.pendingSlot=null;return A.pick(k);}go('catalog');
+  log('зарегистрирован новый пользователь '+S.reg.c,'auth');
+  const c=S.reg.c;S.reg=null;
+  setUser(c,S.accounts[c]);
+  toast('ok','Регистрация завершена! Добро пожаловать в SportSlot Minsk.');
+  if(S.pendingSlot){const k=S.pendingSlot;S.pendingSlot=null;return A.pick(k);}
+  go('catalog');
 };
-A.regResend=()=>{if(!S.reg)return;S.reg.code=String(Math.floor(100000+Math.random()*900000));S.reg.exp=now()+600e3;sendEmailCode(S.reg.c,'Повторный код регистрации',S.reg.code);saveState();render();};
+
+A.regResend=()=>{
+  if(!S.reg)return;
+  S.reg.code=String(Math.floor(100000+Math.random()*900000));
+  S.reg.exp=now()+600e3;
+  sendEmailCode(S.reg.c,'Повторный код регистрации',S.reg.code);
+  saveState();render();
+};
+
 A.unlock=()=>{S.lockUntil=0;S.failed=0;S.msg=null;S.skew+=15*60e3;saveState();render();};
 
-// --- Profile Editing (Lab 2 Req 7) ---
+// --- Profile Editing ---
 A.profToggle=()=>{S.profEdit=!S.profEdit;S.profOtp=null;render();};
 A.profAvatar=inp=>{
   const f=inp.files&&inp.files[0];if(!f)return;
-  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('err','Допустимы только форматы JPG, PNG и WEBP (Треб. 15).');
-  if(f.size>5*1024*1024)return toast('err','Размер фото не должен превышать 5 МБ (Треб. 15).');
-  const r=new FileReader();r.onload=()=>{S.accounts[S.user.login].avatar=r.result;saveState();toast('ok','Фото профиля обновлено');render();};r.readAsDataURL(f);
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('err','Поддерживаются только изображения JPG, PNG и WEBP.');
+  if(f.size>5*1024*1024)return toast('err','Размер файла не должен превышать 5 МБ.');
+  const r=new FileReader();
+  r.onload=()=>{S.accounts[S.user.login].avatar=r.result;saveState();toast('ok','Фотография профиля обновлена.');render();};
+  r.readAsDataURL(f);
 };
 A.profSave=()=>{
   if(!guardOnline())return;
-  const acc=S.accounts[S.user.login],nm=val('pnm').trim(),ph=val('pph').trim(),lv=+val('plv'),em=val('pem').trim().toLowerCase(),npw=val('ppw');
-  if(!nm)return toast('err','Имя не может быть пустым.');
+  const acc=S.accounts[S.user.login];
+  const nm=val('pnm').trim(),ph=val('pph').trim(),lv=+val('plv'),em=val('pem').trim().toLowerCase(),npw=val('ppw');
+  if(!nm)return toast('err','Укажите имя.');
   const sensitive=(em&&em!==S.user.login)||(npw&&npw.length>0);
   if(sensitive){
-    if(npw&&npw.length<6)return toast('err','Новый пароль должен быть не короче 6 символов.');
+    if(npw&&npw.length<6)return toast('err','Новый пароль должен содержать не менее 6 символов.');
     const code=String(Math.floor(100000+Math.random()*900000));
     S.profOtp={code,nm,ph,lv,em:em||S.user.login,npw};
-    sendEmailCode(S.user.login,'Подтверждение изменения профиля',code);saveState();render();return;
+    sendEmailCode(S.user.login,'Подтверждение изменения профиля',code);
+    saveState();render();return;
   }
-  acc.name=nm;acc.phone=ph;acc.level=lv;S.user.name=nm;S.profEdit=false;
-  log('обновлён профиль пользователя '+S.user.login,'auth');saveState();toast('ok','Данные профиля сохранены.');render();
+  acc.name=nm;acc.phone=ph;acc.level=Math.max(1,Math.min(5,lv||3));
+  S.user.name=nm;S.profEdit=false;
+  saveSession();
+  log('обновлены данные профиля '+S.user.login,'auth');
+  saveState();toast('ok','Данные профиля сохранены.');render();
 };
 A.profConfirmOtp=()=>{
   if(!S.profOtp)return;
   if(val('potp').trim()!==S.profOtp.code)return toast('err','Неверный код подтверждения.');
   const o=S.profOtp,oldL=S.user.login,acc=S.accounts[oldL];
-  acc.name=o.nm;acc.phone=o.ph;acc.level=o.lv;if(o.npw)acc.pw=hashPw(o.npw);
-  if(o.em!==oldL&&!S.accounts[o.em]){S.accounts[o.em]=acc;delete S.accounts[oldL];S.user.login=o.em;}
+  acc.name=o.nm;acc.phone=o.ph;acc.level=Math.max(1,Math.min(5,o.lv||3));
+  if(o.npw)acc.pw=hashPw(o.npw);
+  if(o.em!==oldL&&!S.accounts[o.em]){
+    S.accounts[o.em]=acc;delete S.accounts[oldL];
+    // Update user login references inside teams
+    S.teams.forEach(tm=>{
+      tm.members.forEach(m=>{if(m.login===oldL)m.login=o.em;});
+      if(tm.poll&&tm.poll[oldL]){tm.poll[o.em]=tm.poll[oldL];delete tm.poll[oldL];}
+      tm.chat.forEach(c=>{if(c.u===oldL)c.u=o.em;});
+    });
+    S.user.login=o.em;
+  }
   S.user.name=o.nm;S.profOtp=null;S.profEdit=false;
-  log('подтверждено изменение email/пароля профиля','security');saveState();toast('ok','Профиль и данные безопасности обновлены.');render();
+  saveSession();
+  log('подтверждено изменение контактных данных или пароля','security');
+  saveState();toast('ok','Профиль и параметры безопасности обновлены.');render();
 };
 
 // --- Catalog, Geolocation, Map, Reviews, Waitlist ---
@@ -598,77 +898,122 @@ A.geo=()=>{
   const apply=(lat,lng,note)=>{S.geo={lat,lng};toast('ok',note);render();};
   if(navigator.geolocation){
     navigator.geolocation.getCurrentPosition(
-      p=>apply(p.coords.latitude,p.coords.longitude,'Геопозиция определена: площадки отсортированы по расстоянию.'),
-      ()=>apply(53.9045,27.5615,'Демо-геопозиция: центр Минска (пл. Октябрьская). Площадки отсортированы по расстоянию.'),
+      p=>apply(p.coords.latitude,p.coords.longitude,'Геопозиция определена — площадки отсортированы по расстоянию.'),
+      ()=>apply(53.9045,27.5615,'Показаны площадки рядом с центром Минска (пл. Октябрьская).'),
       {timeout:3000}
     );
-  }else apply(53.9045,27.5615,'Демо-геопозиция: центр Минска.');
+  }else apply(53.9045,27.5615,'Показаны площадки рядом с центром Минска.');
 };
 A.geoClear=()=>{S.geo=null;render();};
-A.toggleMap=()=>{S.showMap=!S.showMap;S.mapPin=null;render();};
-A.mapPin=id=>{S.mapPin=id;render();};
+A.toggleMap=()=>{S.showMap=!S.showMap;render();};
+A.focusVenue=id=>{
+  const el=document.getElementById('vc-'+id);if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.style.boxShadow='0 0 0 3px var(--pri), var(--sh)';
+  setTimeout(()=>{el.style.boxShadow='';},1800);
+};
 A.openReviews=vid=>{S.modal={type:'reviews',vid};render();};
 A.addReview=vid=>{
   if(!guardOnline())return;
-  if(!S.user)return toast('warn','Войдите, чтобы оставить отзыв.');
+  if(!S.user)return toast('warn','Войдите в аккаунт, чтобы оставить отзыв.');
   const r=+val('rvr'),txt=val('rvt').trim();
   if(!txt)return toast('err','Напишите текст отзыва.');
   (S.reviews[vid]=S.reviews[vid]||[]).unshift({u:S.user.login,r,txt,t:now()});
-  log('добавлен отзыв о площадке «'+venue(vid).name+'» ('+r+'★)','general');saveState();toast('ok','Спасибо! Отзыв опубликован.');render();
+  log('добавлен отзыв о площадке «'+venue(vid).name+'» ('+r+'★)','general');
+  saveState();toast('ok','Спасибо! Ваш отзыв опубликован.');render();
 };
 A.delReview=(vid,i)=>{
   if(!guardOnline()||!S.user)return;
   const list=S.reviews[vid];if(!list||!list[i])return;
-  if(list[i].u!==S.user.login&&role()!=='admin')return toast('err','Удалить отзыв может только его автор или администратор (НФТ-6).');
+  if(list[i].u!==S.user.login&&role()!=='admin')return toast('err','Удалить отзыв может только его автор или администратор.');
   const author=list[i].u;
   list.splice(i,1);
-  log('удалён отзыв пользователя '+author+' о площадке «'+venue(vid).name+'»','general');
+  log('удалён отзыв пользователя '+displayName(author)+' о площадке «'+venue(vid).name+'»','general');
   saveState();toast('info','Отзыв удалён.');render();
 };
 A.waitlist=key=>{
   if(!guardOnline())return;
-  if(!S.user)return toast('warn','Войдите, чтобы подписаться на уведомление.');
+  if(!S.user)return toast('warn','Войдите в аккаунт, чтобы подписаться на уведомление.');
   const arr=S.waitlist[key]=S.waitlist[key]||[];
   if(!arr.includes(S.user.login))arr.push(S.user.login);
-  S.modal=null;log('подписка на освобождение слота '+keyLabel(key),'booking');saveState();
-  toast('ok','Вы подписаны! Как только слот освободится, придёт уведомление (ВИ-15).');render();
+  S.modal=null;
+  log('оформлена подписка на освобождение слота '+keyLabel(key),'booking');
+  saveState();toast('ok','Готово! Мы сообщим, как только этот слот освободится.');render();
 };
 
-// --- Booking, Split Payment, Payment Modal ---
+// --- Booking & Payment ---
 const feeOf=p=>+(p*S.commission/100).toFixed(2);
 A.pick=key=>{
   if(!guardOnline())return;
-  if(!S.user){S.pendingSlot=key;S.msg={t:'info',keep:1,x:'Чтобы забронировать слот, войдите или зарегистрируйтесь (АП-2.2). После входа вы вернётесь к выбранному слоту.'};return go('login');}
-  if(!['player','captain'].includes(S.user.role)){log('отказ в доступе (ВИ-14): бронирование доступно только Игроку и Капитану','security');saveState();toast('err','Отказ в доступе: бронировать слоты могут Игрок и Капитан.');return render();}
+  if(!S.user){
+    S.pendingSlot=key;
+    S.msg={t:'info',keep:1,x:'Войдите или зарегистрируйтесь, чтобы завершить бронирование выбранного слота.'};
+    return go('login');
+  }
+  if(!['player','captain'].includes(S.user.role)){
+    log('попытка бронирования с неподходящей ролью «'+t('roles.'+role())+'»','security');
+    saveState();toast('err','Бронировать площадки могут только игроки и капитаны команд.');return render();
+  }
   const st=slotSt(key);
   if(st.status!=='free'){
     if(st.status==='booked'){S.modal={type:'waitlist',key};render();return;}
-    toast('warn','Слот недоступен. Выберите другой свободный слот (АП-3.1).');return render();
+    toast('warn','Этот слот сейчас недоступен. Выберите другое свободное время.');return render();
   }
   releaseHold();
   S.slots[key]={status:'hold',by:S.user.login,holdUntil:now()+600e3};
   S.hold={key};S.draft={key,retries:0,op:null,split:1};
-  log('слот '+keyLabel(key)+' закреплён за игроком на 10 минут','booking');saveState();go('book');
+  log('слот '+keyLabel(key)+' удержан на 10 минут для оплаты','booking');
+  saveState();go('book');
 };
 A.setSplit=n=>{if(S.draft){S.draft.split=Math.max(1,Math.min(10,+n||1));render();}};
-A.copySplit=()=>{copyTxt('https://sportslot.by/split/'+(S.draft.op||rid('SP')));toast('ok','Ссылка на разделение оплаты скопирована!');};
-A.leaveHold=()=>{const k=S.hold&&S.hold.key;releaseHold();S.modal=null;if(k)log('игрок отказался от слота '+keyLabel(k),'booking');saveState();go('catalog');};
-A.pay=m=>{if(!guardOnline()||!S.hold)return;S.draft.method=m;S.draft.op=S.draft.op||rid('OP');S.modal={type:'pay',m};render();};
+A.copySplit=()=>{
+  copyTxt('https://sportslot.by/split/'+(S.draft.op||rid('SP')));
+  toast('ok','Ссылка на разделение оплаты скопирована!');
+};
+A.leaveHold=()=>{
+  const k=S.hold&&S.hold.key;
+  releaseHold();S.modal=null;
+  if(k)log('пользователь отменил удержание слота '+keyLabel(k),'booking');
+  saveState();go('catalog');
+};
+A.pay=m=>{
+  if(!guardOnline()||!S.hold)return;
+  S.draft.method=m;S.draft.op=S.draft.op||rid('OP');
+  S.modal={type:'pay',m};render();
+};
 A.payClose=()=>{S.modal=null;render();};
 A.payOk=()=>{
   if(!S.hold||S.slots[S.hold.key].holdUntil<=now()){S.modal=null;return tick();}
   const k=S.hold.key,v=venue(k.split('|')[0]),fee=feeOf(v.price),tot=+(v.price+fee).toFixed(2);
-  const b={id:'SL-'+(8842+S.bookings.length),vid:v.id,key:k,start:new Date(k.split('|')[1]+'T'+pad(k.split('|')[2])+':00').getTime(),price:v.price,fee,total:tot,status:'Подтверждена',user:S.user.login,op:S.draft.op,method:S.draft.method,split:S.draft.split||1};
-  S.bookings.push(b);S.slots[k]={status:'booked',by:S.user.login,bid:b.id};S.hold=null;S.draft=null;S.modal=null;
-  log('платёж '+b.op+' получен, бронь '+b.id+' подтверждена ('+keyLabel(k)+')','booking');
-  notify(S.user.login,'бронь '+b.id+' подтверждена: '+keyLabel(k));notify(v.owner,'новая бронь '+b.id+': '+keyLabel(k));
+  const b={
+    id:'SL-'+(8842+S.bookings.length),vid:v.id,key:k,
+    start:new Date(k.split('|')[1]+'T'+pad(k.split('|')[2])+':00').getTime(),
+    price:v.price,fee,total:tot,status:'Подтверждена',user:S.user.login,
+    op:S.draft.op,method:S.draft.method,split:S.draft.split||1
+  };
+  S.bookings.push(b);
+  S.slots[k]={status:'booked',by:S.user.login,bid:b.id};
+  S.hold=null;S.draft=null;S.modal=null;
+  log('оплата '+b.op+' прошла успешно, бронь '+b.id+' подтверждена ('+keyLabel(k)+')','booking');
+  notify(S.user.login,'бронь '+b.id+' подтверждена: '+keyLabel(k));
+  notify(v.owner,'новая бронь '+b.id+': '+keyLabel(k));
   saveState();go('my');
 };
-A.payFail=()=>{S.modal=null;toast('err','Платёж отклонён. Выберите другой способ — слот пока закреплён (АП-13.1).');log('платёж '+S.draft.op+' отклонён','booking');saveState();render();};
+A.payFail=()=>{
+  S.modal=null;
+  toast('err','Платёж отклонён банком. Выберите другой способ — слот остаётся за вами.');
+  log('платёж '+S.draft.op+' отклонён','booking');
+  saveState();render();
+};
 A.payNo=()=>{
   S.draft.retries++;
-  if(S.draft.retries>3){S.modal=null;toast('err','Провайдер не ответил после 3 повторов (АП-3.3). Слот закреплён до окончания 10 минут.');log('платёж '+S.draft.op+': нет ответа после 3 повторов','booking');}
-  else toast('warn','Нет ответа провайдера. Повтор '+S.draft.retries+' из 3 с тем же ID '+S.draft.op+' (СТ-3).');
+  if(S.draft.retries>3){
+    S.modal=null;
+    toast('err','Платёжный шлюз не ответил после 3 попыток. Попробуйте чуть позже, пока слот удержан.');
+    log('нет ответа от платёжного шлюза по операции '+S.draft.op,'booking');
+  }else{
+    toast('warn','Нет ответа от шлюза. Повторная попытка '+S.draft.retries+' из 3 (операция '+S.draft.op+').');
+  }
   saveState();render();
 };
 
@@ -676,151 +1021,344 @@ A.payNo=()=>{
 A.cancel=id=>{
   if(!guardOnline())return;
   const b=S.bookings.find(x=>x.id===id),h=(b.start-now())/H;
-  if(h<12){log('отмена '+id+' отклонена: до начала '+h.toFixed(1)+' ч (< 12 ч)','booking');saveState();toast('err','До начала слота меньше 12 часов — отмена недоступна (АП-4.1).');return render();}
+  if(h<12){
+    log('отмена брони '+id+' недоступна: до начала '+h.toFixed(1)+' ч','booking');
+    saveState();toast('err','Отмена с возвратом доступна не позднее чем за 12 часов до начала игры.');
+    return render();
+  }
   S.modal={type:'refund',id};render();
 };
 A.refundOk=()=>{
-  const b=S.bookings.find(x=>x.id===S.modal.id);b.status='Отменена, возврат 100 %';freeSlotAndNotifyWaitlist(b.key);S.modal=null;
-  log('бронь '+b.id+' отменена, возврат оформлен','booking');notify(b.user,'бронь '+b.id+' отменена, средства возвращены');notify(venue(b.vid).owner,'бронь '+b.id+' отменена игроком');
-  saveState();render();
+  const b=S.bookings.find(x=>x.id===S.modal.id);
+  b.status='Отменена, возврат 100 %';
+  freeSlotAndNotifyWaitlist(b.key);
+  S.modal=null;
+  log('бронь '+b.id+' отменена, оформлен полный возврат средств','booking');
+  notify(b.user,'бронь '+b.id+' отменена, средства возвращены');
+  notify(venue(b.vid).owner,'бронь '+b.id+' отменена игроком');
+  saveState();toast('ok','Бронирование отменено, средства возвращены.');render();
 };
 A.refundFail=()=>{
-  const b=S.bookings.find(x=>x.id===S.modal.id);b.status='Возврат в обработке';b.rr=(b.rr||0)+1;S.modal=null;
-  log('возврат по '+b.id+': провайдер не подтвердил (попытка '+b.rr+')','booking');notify(b.user,'возврат по брони '+b.id+' задерживается');saveState();render();
+  const b=S.bookings.find(x=>x.id===S.modal.id);
+  b.status='Возврат в обработке';b.rr=(b.rr||0)+1;
+  S.modal=null;
+  log('задержка возврата по брони '+b.id+' (попытка '+b.rr+')','booking');
+  notify(b.user,'возврат по брони '+b.id+' обрабатывается банком');
+  saveState();render();
 };
 A.refundRetry=id=>{
   const b=S.bookings.find(x=>x.id===id);
-  if(b.rr>=3){toast('err','Исчерпаны 3 повтора: заявка передана на ручную обработку (СТ-3).');b.status='Возврат: ручная обработка';saveState();return render();}
+  if(b.rr>=3){
+    toast('err','Автоматические попытки исчерпаны — заявка передана в службу поддержки.');
+    b.status='Возврат: проверка поддержкой';saveState();return render();
+  }
   S.modal={type:'refund',id};render();
 };
-A.rescheduleOpen=id=>{if(!guardOnline())return;const b=S.bookings.find(x=>x.id===id);S.modal={type:'resched',id,date:b.key.split('|')[1]};render();};
+A.rescheduleOpen=id=>{
+  if(!guardOnline())return;
+  const b=S.bookings.find(x=>x.id===id);
+  S.modal={type:'resched',id,date:b.key.split('|')[1]};render();
+};
 A.reschedDate=d=>{if(S.modal)S.modal.date=d;render();};
 A.reschedApply=(id,newKey)=>{
   const b=S.bookings.find(x=>x.id===id),oldKey=b.key;
   if(slotSt(newKey).status!=='free')return toast('err','Выбранный слот уже занят.');
   freeSlotAndNotifyWaitlist(oldKey);
-  b.key=newKey;b.start=new Date(newKey.split('|')[1]+'T'+pad(newKey.split('|')[2])+':00').getTime();
-  S.slots[newKey]={status:'booked',by:b.user,bid:b.id};S.modal=null;
+  b.key=newKey;
+  b.start=new Date(newKey.split('|')[1]+'T'+pad(newKey.split('|')[2])+':00').getTime();
+  S.slots[newKey]={status:'booked',by:b.user,bid:b.id};
+  S.modal=null;
   log('бронь '+b.id+' перенесена: '+keyLabel(oldKey)+' → '+keyLabel(newKey),'booking');
-  notify(b.user,'бронь '+b.id+' перенесена на '+keyLabel(newKey));saveState();toast('ok','Бронирование перенесено!');render();
+  notify(b.user,'бронь '+b.id+' перенесена на '+keyLabel(newKey));
+  saveState();toast('ok','Бронирование успешно перенесено!');render();
 };
 A.icsBooking=id=>{
   const b=S.bookings.find(x=>x.id===id),v=venue(b.vid);
-  const dt=ts=>{const d=new Date(ts);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+'00Z'};
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SportSlot Minsk//RU','BEGIN:VEVENT','UID:'+b.id+'@sportslot.by','DTSTAMP:'+dt(Date.now()),'DTSTART:'+dt(b.start),'DTEND:'+dt(b.start+H),'SUMMARY:Игра: '+v.name+' ('+v.sport+')','LOCATION:'+v.addr+', Минск','DESCRIPTION:Бронь '+b.id+' · Оплачено '+b.total.toFixed(2)+' BYN','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  dlFile('SportSlot_'+b.id+'.ics',ics,'text/calendar;charset=utf-8');toast('ok','Файл календаря .ics скачан');
+  const dt=ts=>{const d=new Date(ts);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+'00Z';};
+  const ics=[
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SportSlot Minsk//RU','BEGIN:VEVENT',
+    'UID:'+b.id+'@sportslot.by','DTSTAMP:'+dt(Date.now()),'DTSTART:'+dt(b.start),'DTEND:'+dt(b.start+H),
+    'SUMMARY:Игра: '+v.name+' ('+v.sport+')','LOCATION:'+v.addr+', Минск',
+    'DESCRIPTION:Бронь '+b.id+' · Оплачено '+b.total.toFixed(2)+' BYN','END:VEVENT','END:VCALENDAR'
+  ].join('\r\n');
+  dlFile('SportSlot_'+b.id+'.ics',ics,'text/calendar;charset=utf-8');
+  toast('ok','Событие календаря (.ics) скачано.');
 };
 
 // --- Open Matches ---
 A.omF=(k,v)=>{S.omF[k]=v;render();};
 A.omCreate=()=>{
   if(!guardOnline())return;
-  if(!S.user||!['player','captain'].includes(S.user.role))return toast('err','Создавать открытые матчи могут Игрок и Капитан.');
+  if(!S.user||!['player','captain'].includes(S.user.role))return toast('err','Создавать открытые матчи могут игроки и капитаны команд.');
   const vid=+val('omv'),date=val('omd'),hour=+val('omh'),lvl=val('oml'),mx=+val('omm');
-  if(!date||mx<2)return toast('err','Проверьте дату и число игроков.');
+  if(!date||mx<2)return toast('err','Укажите дату и корректное число участников.');
   const v=venue(vid),m={id:rid('OM'),vid,date,hour,sport:v.sport,level:lvl,max:mx,players:[S.user.login],creator:S.user.login};
-  S.openMatches.unshift(m);log('создан открытый матч '+m.id+' ('+v.name+')','booking');saveState();toast('ok','Открытый матч опубликован!');render();
+  S.openMatches.unshift(m);
+  log('создан открытый матч '+m.id+' ('+v.name+')','booking');
+  saveState();toast('ok','Открытый матч опубликован!');render();
 };
 A.omToggle=id=>{
   if(!guardOnline())return;
   if(!S.user)return go('login');
   const m=S.openMatches.find(x=>x.id===id),i=m.players.indexOf(S.user.login);
-  if(i>=0){m.players.splice(i,1);toast('info','Вы вышли из открытого матча.');}
-  else{if(m.players.length>=m.max)return toast('warn','Все места уже заняты.');m.players.push(S.user.login);notify(m.creator,S.user.login+' присоединился к матчу '+m.id);toast('ok','Вы записаны на открытый матч!');}
+  if(i>=0){
+    m.players.splice(i,1);toast('info','Вы вышли из состава открытого матча.');
+  }else{
+    if(m.players.length>=m.max)return toast('warn','Все места в этом матче уже заняты.');
+    m.players.push(S.user.login);
+    notify(m.creator,displayName(S.user.login)+' присоединился к матчу '+m.id);
+    toast('ok','Вы записаны на открытый матч!');
+  }
   saveState();render();
 };
 
-// --- Teams, Poll, Chat, CSV Import/Export ---
-const TAKEN=['Столичные Соколы','Волат Минск','ФК Немига','Гродненские Рыси','Минские Зубры'];
+// ======================== MULTI-TEAM ACTIONS ========================
 A.teamNew=()=>{
-  if(!guardOnline())return;
-  const n=val('tn').trim();if(!n)return toast('err','Укажите название команды.');
-  if(TAKEN.map(x=>x.toLowerCase()).includes(n.toLowerCase()))return toast('warn','Название уже занято: выберите другое (АП-6.3).');
-  S.team={name:n,sport:val('ts'),rating:1200,members:[{login:S.user.login,st:'капитан'}],poll:{},chat:[]};
-  log('создана команда «'+n+'»','team');saveState();toast('ok','Команда создана, вы назначены капитаном.');render();
-};
-A.invite=()=>{
-  if(!guardOnline())return;
-  const l=val('il').trim().toLowerCase(),nm=val('inm').trim();if(!l)return;
-  if(S.team.members.some(m=>m.login===l))return toast('warn','Игрок уже в списке.');
-  S.team.members.push({login:l,name:nm,st:'приглашён'});notify(l,'приглашение в команду «'+S.team.name+'»');saveState();render();
-};
-A.invRes=(i,ok)=>{
-  const m=S.team.members[i],cap=S.team.members.find(x=>x.st==='капитан'),capL=cap?cap.login:S.user.login;
-  if(ok){m.st='в составе';notify(capL,m.login+' принял приглашение');log('в состав команды добавлен '+m.login,'team');}
-  else{S.team.members.splice(i,1);notify(capL,m.login+' отклонил приглашение (АП-6.1)');}
-  saveState();render();
-};
-A.kick=i=>{const m=S.team.members[i];S.team.members.splice(i,1);notify(m.login,'вы исключены из команды «'+S.team.name+'»');log('из команды исключён '+m.login,'team');saveState();render();};
-A.pollVote=v=>{if(!S.team||!S.user)return;S.team.poll=S.team.poll||{};S.team.poll[S.user.login]=v;saveState();render();};
-A.chatSend=()=>{
-  if(!guardOnline()||!S.team)return;
-  const txt=val('chtxt').trim();if(!txt)return;
-  (S.team.chat=S.team.chat||[]).push({u:S.user.login,txt,t:now()});saveState();render();
-};
-A.csvExport=()=>{
-  if(!S.team)return;
-  const rows=['login,status',...S.team.members.map(m=>m.login+','+m.st)].join('\n');
-  dlFile('roster_'+S.team.name+'.csv',rows,'text/csv;charset=utf-8');toast('ok','Состав экспортирован в CSV');
-};
-A.csvImport=inp=>{
-  const f=inp.files&&inp.files[0];if(!f||!S.team)return;
-  const r=new FileReader();r.onload=()=>{
-    const lines=String(r.result).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let add=0;
-    lines.forEach((ln,i)=>{if(i===0&&/login/i.test(ln))return;const l=ln.split(/[,;]/)[0].trim();if(l&&!S.team.members.some(m=>m.login===l)){S.team.members.push({login:l,st:'приглашён'});add++;}});
-    log('импорт состава из CSV: добавлено '+add,'team');saveState();toast('ok','Импортировано игроков: '+add);render();
-  };r.readAsText(f);
+  if(!guardOnline()||!S.user)return;
+  if(!['player','captain'].includes(S.user.role))return toast('err','Создавать команды могут игроки и капитаны.');
+  if(myTeam())return toast('warn','Вы уже состоите в команде «'+myTeam().name+'». Сначала покиньте её.');
+  const n=val('tn').trim();
+  if(!n)return toast('err','Введите название команды.');
+  const lower=n.toLowerCase();
+  const existsInPreset=PRESET_TEAMS.some(x=>x.toLowerCase()===lower);
+  const existsInTeams=S.teams.some(tm=>tm.name.toLowerCase()===lower);
+  if(existsInPreset||existsInTeams)return toast('warn','Команда с таким названием уже существует — выберите другое.');
+  const tid=rid('TM');
+  const newTeam={
+    id:tid,name:n,sport:val('ts')||'Футбол',rating:1200,
+    members:[{login:S.user.login,st:'капитан'}],
+    poll:{[S.user.login]:'yes'},
+    chat:[{u:S.user.login,txt:'Команда «'+n+'» создана! Приглашаем участников в состав.',t:now()}]
+  };
+  S.teams.push(newTeam);
+  // Automatic captain promotion for regular players
+  const wasPlayer=S.user.role==='player';
+  if(wasPlayer&&S.accounts[S.user.login]){
+    S.accounts[S.user.login].role='captain';
+    S.user.role='captain';
+    saveSession();
+  }
+  log('создана команда «'+n+'» (капитан: '+S.user.login+')','team');
+  saveState();
+  toast('ok',wasPlayer?'Команда «'+n+'» создана! Вам автоматически присвоена роль капитана.':'Команда «'+n+'» создана!');
+  render();
 };
 
-// --- Tournaments & Auto-Bracket (ВИ-07, ВИ-08, ФТ-8) ---
+A.invite=tid=>{
+  if(!guardOnline())return;
+  const tm=teamById(tid);
+  if(!tm||!isCaptainOf(tm))return toast('err','Приглашать игроков может только капитан этой команды.');
+  const l=val('il').trim().toLowerCase(),nm=val('inm').trim();
+  if(!l)return toast('warn','Укажите email игрока для приглашения.');
+  if(tm.members.some(m=>m.login===l))return toast('warn','Этот игрок уже есть в списке команды.');
+  tm.members.push({login:l,name:nm,st:'приглашён'});
+  notify(l,'приглашение в команду «'+tm.name+'»');
+  log('отправлено приглашение '+l+' в команду «'+tm.name+'»','team');
+  saveState();render();
+};
+
+A.invRes=(tid,i,ok)=>{
+  if(!guardOnline())return;
+  const tm=teamById(tid);if(!tm)return;
+  const m=tm.members[i];if(!m)return;
+  const canRespond=isCaptainOf(tm)||(S.user&&S.user.login===m.login);
+  if(!canRespond)return toast('err','Недостаточно прав для этого действия.');
+  const cap=tm.members.find(x=>x.st==='капитан'),capL=cap?cap.login:uName();
+  if(ok){
+    const existing=myTeam(m.login);
+    if(existing&&existing.id!==tm.id){
+      return toast('warn','Пользователь уже состоит в команде «'+existing.name+'». Сначала нужно покинуть текущую команду.');
+    }
+    m.st='в составе';
+    notify(capL,displayName(m.login)+' принял приглашение в команду «'+tm.name+'»');
+    log('в состав команды «'+tm.name+'» добавлен '+m.login,'team');
+    toast('ok','Игрок присоединился к команде «'+tm.name+'»!');
+  }else{
+    tm.members.splice(i,1);
+    notify(capL,displayName(m.login)+' отклонил приглашение в команду «'+tm.name+'»');
+    log('приглашение '+m.login+' в команду «'+tm.name+'» отклонено','team');
+    toast('info','Приглашение отклонено.');
+  }
+  saveState();render();
+};
+
+A.kick=(tid,i)=>{
+  if(!guardOnline())return;
+  const tm=teamById(tid);
+  if(!tm||!isCaptainOf(tm))return toast('err','Исключать игроков может только капитан этой команды.');
+  const m=tm.members[i];if(!m||m.st==='капитан')return;
+  tm.members.splice(i,1);
+  if(tm.poll)delete tm.poll[m.login];
+  notify(m.login,'вы исключены из состава команды «'+tm.name+'»');
+  log('из команды «'+tm.name+'» исключён '+m.login,'team');
+  saveState();toast('info','Игрок исключён из состава.');render();
+};
+
+A.leaveTeam=tid=>{
+  if(!guardOnline()||!S.user)return;
+  const tm=teamById(tid);if(!tm)return;
+  const idx=tm.members.findIndex(m=>m.login===S.user.login);
+  if(idx<0)return;
+  if(tm.members[idx].st==='капитан')return toast('warn','Капитан не может покинуть команду — вы можете распустить её.');
+  const cap=tm.members.find(x=>x.st==='капитан');
+  tm.members.splice(idx,1);
+  if(tm.poll)delete tm.poll[S.user.login];
+  if(cap)notify(cap.login,displayName(S.user.login)+' покинул команду «'+tm.name+'»');
+  log(S.user.login+' покинул команду «'+tm.name+'»','team');
+  saveState();toast('info','Вы покинули команду «'+tm.name+'».');render();
+};
+
+A.disbandOpen=tid=>{
+  if(!guardOnline())return;
+  const tm=teamById(tid);
+  if(!tm||!isCaptainOf(tm))return toast('err','Распустить команду может только её капитан.');
+  S.modal={type:'disbandTeam',tid};render();
+};
+
+A.disbandConfirm=tid=>{
+  if(!guardOnline())return;
+  const idx=S.teams.findIndex(x=>x.id===tid);
+  if(idx<0){S.modal=null;return render();}
+  const tm=S.teams[idx];
+  if(!isCaptainOf(tm)){S.modal=null;return toast('err','Недостаточно прав.');}
+  const others=tm.members.filter(m=>m.login!==S.user.login);
+  S.teams.splice(idx,1);
+  S.modal=null;
+  others.forEach(m=>notify(m.login,'команда «'+tm.name+'» распущена капитаном'));
+  log('команда «'+tm.name+'» распущена капитаном '+S.user.login,'team');
+  saveState();toast('info','Команда «'+tm.name+'» распущена.');render();
+};
+
+A.pollVote=(tid,v)=>{
+  if(!guardOnline()||!S.user)return;
+  const tm=teamById(tid);if(!tm)return;
+  if(!tm.members.some(m=>m.login===S.user.login&&(m.st==='капитан'||m.st==='в составе')))return;
+  tm.poll=tm.poll||{};
+  tm.poll[S.user.login]=v;
+  saveState();render();
+};
+
+A.chatSend=tid=>{
+  if(!guardOnline()||!S.user)return;
+  const tm=teamById(tid);if(!tm)return;
+  if(!tm.members.some(m=>m.login===S.user.login&&(m.st==='капитан'||m.st==='в составе')))return;
+  const txt=val('chtxt').trim();if(!txt)return;
+  (tm.chat=tm.chat||[]).push({u:S.user.login,txt,t:now()});
+  saveState();render();
+};
+
+A.csvExport=tid=>{
+  const tm=teamById(tid);
+  if(!tm||!isCaptainOf(tm))return toast('err','Экспорт состава доступен капитану команды.');
+  const rows=['login,name,status',...tm.members.map(m=>[m.login,(S.accounts[m.login]&&S.accounts[m.login].name)||m.name||'',m.st].join(','))].join('\n');
+  dlFile('roster_'+tm.name+'.csv',rows,'text/csv;charset=utf-8');
+  toast('ok','Список состава экспортирован в CSV.');
+};
+
+A.csvImport=(tid,inp)=>{
+  const tm=teamById(tid);
+  if(!tm||!isCaptainOf(tm))return toast('err','Импорт состава доступен капитану команды.');
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const lines=String(r.result).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    let add=0;
+    lines.forEach((ln,i)=>{
+      if(i===0&&/login|email/i.test(ln))return;
+      const parts=ln.split(/[,;]/);
+      const l=(parts[0]||'').trim().toLowerCase(),nm=(parts[1]||'').trim();
+      if(l&&!tm.members.some(m=>m.login===l)){tm.members.push({login:l,name:nm,st:'приглашён'});add++;}
+    });
+    log('импорт состава из CSV в «'+tm.name+'»: добавлено '+add,'team');
+    saveState();toast('ok','Приглашено игроков из файла: '+add);render();
+  };
+  r.readAsText(f);
+};
+
+// ======================== TOURNAMENTS & BRACKET ========================
 A.tNew=()=>{
   if(!guardOnline())return;
   const n=val('tnm').trim(),mx=+val('tmx'),dl=val('tdl'),reg=val('trg').trim();
-  if(!n||!(mx>=2)||!dl)return toast('err','Заполните название, макс. команд (≥ 2) и срок заявок.');
-  const tr={id:'T'+(S.tournaments.length+1),name:n,sport:val('tsp'),format:val('tfm'),max:mx,deadline:new Date(dl+'T23:59:00').getTime(),reg:reg||'Стандартный регламент SportSlot Minsk.',teams:[],status:'open'};
-  S.tournaments.push(tr);S.curT=tr.id;log('создан турнир «'+n+'»','tournament');saveState();toast('ok','Турнир создан, приём заявок открыт.');render();
+  if(!n||!(mx>=2)||!dl)return toast('err','Заполните название, число команд (не менее 2) и дату окончания заявок.');
+  const tr={
+    id:'T'+(S.tournaments.length+1),name:n,sport:val('tsp'),format:val('tfm'),max:mx,
+    deadline:new Date(dl+'T23:59:00').getTime(),reg:reg||'Стандартный регламент SportSlot Minsk.',
+    teams:[],status:'open'
+  };
+  S.tournaments.push(tr);S.curT=tr.id;
+  log('создан турнир «'+n+'»','tournament');
+  saveState();toast('ok','Турнир создан, приём заявок открыт.');render();
 };
+
 A.apply=tid=>{
   if(!guardOnline())return;
-  const tr=S.tournaments.find(x=>x.id===tid);
-  if(!S.team)return toast('warn','Сначала создайте команду (раздел «Команда»).');
-  if(tr.deadline<now()||tr.status!=='open'){log('заявка команды «'+S.team.name+'» отклонена: срок окончен','tournament');saveState();return toast('err','Срок приёма заявок истёк (АП-7.1).');}
-  if(tr.teams.includes(S.team.name))return toast('warn','Заявка этой команды уже подана (АП-7.3).');
-  if(tr.teams.length>=tr.max)return toast('err','Лимит команд исчерпан (АП-7.2).');
-  tr.teams.push(S.team.name);log('заявка команды «'+S.team.name+'» на «'+tr.name+'» принята','tournament');
-  notify('organizer@example.by','заявка команды «'+S.team.name+'» на «'+tr.name+'»');notify(S.user.login,'заявка на «'+tr.name+'» принята');saveState();render();
+  const tr=S.tournaments.find(x=>x.id===tid);if(!tr)return;
+  const capT=myCaptainTeam();
+  if(!capT)return toast('warn','Сначала создайте свою команду в разделе «Команды».');
+  if(tr.deadline<now()||tr.status!=='open'){
+    log('заявка команды «'+capT.name+'» отклонена: срок приёма завершён','tournament');
+    saveState();return toast('err','Срок приёма заявок на этот турнир уже истёк.');
+  }
+  if(tr.teams.includes(capT.name))return toast('warn','Команда «'+capT.name+'» уже заявлена на этот турнир.');
+  if(tr.teams.length>=tr.max)return toast('err','Достигнуто максимальное количество команд.');
+  tr.teams.push(capT.name);
+  log('заявка команды «'+capT.name+'» на турнир «'+tr.name+'» принята','tournament');
+  notify('organizer@example.by','новая заявка от команды «'+capT.name+'» на «'+tr.name+'»');
+  notify(S.user.login,'заявка команды «'+capT.name+'» на турнир «'+tr.name+'» принята');
+  saveState();toast('ok','Заявка команды «'+capT.name+'» принята!');render();
 };
-A.demoTeams=tid=>{
+
+A.addOpponents=tid=>{
   const tr=S.tournaments.find(x=>x.id===tid);if(!tr||tr.status!=='open')return;
-  const pool=['Столичные Соколы','Волат Минск','ФК Немига','Гродненские Рыси','Брестские Зубры','Гомельские Ястребы','Витебские Лоси','Могилёвские Бобры'];
+  const pool=[...PRESET_TEAMS,'Гомельские Ястребы','Витебские Лоси','Могилёвские Бобры'];
   const goal=Math.min(tr.max,6);let add=0;
   for(const n of pool){if(tr.teams.length>=goal)break;if(!tr.teams.includes(n)){tr.teams.push(n);add++;}}
-  saveState();toast('ok','Добавлено команд-соперников: '+add);render();
+  if(!add)return toast('info','Состав участников уже укомплектован.');
+  saveState();toast('ok','Добавлено команд-участниц: '+add);render();
 };
-A.test32=()=>{
-  const tr={id:'T'+Date.now().toString().slice(-3),name:'Кубок 32 команд (ТК-06)',sport:'Футбол',format:'playoff',max:32,deadline:now()+D,reg:'Тест производительности ФТ-8 (≤ 30 с).',teams:Array.from({length:32},(_,i)=>'Команда '+(i+1)),status:'open'};
+
+A.quick32=()=>{
+  const tr={
+    id:'T'+Date.now().toString().slice(-3),name:'Большой Кубок Минска (32 команды)',sport:'Футбол',
+    format:'playoff',max:32,deadline:now()+D,reg:'Олимпийская система на выбывание, 32 команды.',
+    teams:Array.from({length:32},(_,i)=>'Команда '+(i+1)),status:'open'
+  };
   S.tournaments.unshift(tr);A.build(tr.id);
 };
+
 A.pickT=id=>{S.curT=id;render();};
 const stageName=n=>n===2?'Финал':n===4?'1/2 финала':n===8?'1/4 финала':n===16?'1/8 финала':'1/'+(n/2)+' финала';
+
 function buildMatches(tr){
   const teams=[...tr.teams],M=[];let n=1;
-  const mk=o=>{const m=Object.assign({id:tr.id+'-'+(n++),t:tr.id,a:null,b:null,sa:null,sb:null,status:'wait',hist:[],conf:{a:false,b:false},stage:'rr'},o);M.push(m);return m};
-  if(tr.format==='round'){for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++)mk({a:teams[i],b:teams[j],round:'Круг'});}
-  else if(tr.format==='groups'){
+  const mk=o=>{const m=Object.assign({id:tr.id+'-'+(n++),t:tr.id,a:null,b:null,sa:null,sb:null,status:'wait',hist:[],conf:{a:false,b:false},stage:'rr',rated:null},o);M.push(m);return m;};
+  if(tr.format==='round'){
+    for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++)mk({a:teams[i],b:teams[j],round:'Круговой этап'});
+  }else if(tr.format==='groups'){
     const g={A:[],B:[]};teams.forEach((x,i)=>g[i%2?'B':'A'].push(x));
-    ['A','B'].forEach(k=>{for(let i=0;i<g[k].length;i++)for(let j=i+1;j<g[k].length;j++)mk({a:g[k][i],b:g[k][j],round:'Группа '+(k==='A'?'А':'Б'),g:k,stage:'g'})});
+    ['A','B'].forEach(k=>{for(let i=0;i<g[k].length;i++)for(let j=i+1;j<g[k].length;j++)mk({a:g[k][i],b:g[k][j],round:'Группа '+(k==='A'?'А':'Б'),g:k,stage:'g'});});
     mk({round:'Финал',fin:true,stage:'fin'});
   }else{
     let size=1;while(size<teams.length)size*=2;
     const sl=teams.concat(Array(size-teams.length).fill(null));let cur=[];
-    for(let i=0;i<size/2;i++){const a=sl[i],b=sl[size-1-i];cur.push(a&&b?mk({a,b,round:stageName(size),stage:stageName(size)}):{bye:a||b});}
+    for(let i=0;i<size/2;i++){
+      const a=sl[i],b=sl[size-1-i];
+      cur.push(a&&b?mk({a,b,round:stageName(size),stage:stageName(size)}):{bye:a||b});
+    }
     let r=size/2;
-    while(cur.length>1){const nx=[];for(let i=0;i<cur.length;i+=2){const m=mk({round:stageName(r),stage:stageName(r)});
-      [cur[i],cur[i+1]].forEach((c,k)=>{if(c.bye)m[k?'b':'a']=c.bye;else c.next={id:m.id,side:k?'b':'a'}});nx.push(m)}cur=nx;r/=2;}
+    while(cur.length>1){
+      const nx=[];
+      for(let i=0;i<cur.length;i+=2){
+        const m=mk({round:stageName(r),stage:stageName(r)});
+        [cur[i],cur[i+1]].forEach((c,k)=>{if(c.bye)m[k?'b':'a']=c.bye;else c.next={id:m.id,side:k?'b':'a'};});
+        nx.push(m);
+      }
+      cur=nx;r/=2;
+    }
   }
   return M;
 }
+
 function schedule(tr,M){
   const vs=S.venues.filter(v=>v.sport===tr.sport);const V=vs.length?vs:[S.venues[0]];
   const d0=new Date(Math.max(now(),tr.deadline)+D);d0.setHours(0,0,0,0);
@@ -831,34 +1369,40 @@ function schedule(tr,M){
     for(let idx=minIdx;idx<minIdx+30*12&&!ok;idx++){
       const day=Math.floor(idx/12),h=9+idx%12,date=ymd(d0.getTime()+day*D),tk=date+'|'+h;
       const ts=[m.a,m.b].filter(Boolean);
-      for(const v of V){const k=keyOf(v.id,date,h);if(slotSt(k).status!=='free')continue;
-        if(ts.some(x=>busy[x]&&busy[x].has(tk))){moved++;continue}
-        S.slots[k]={status:'booked',by:'match:'+m.id};m.slot={k,at:new Date(date+'T'+pad(h)+':00').getTime()};
-        ts.forEach(x=>{(busy[x]=busy[x]||new Set()).add(tk)});ok=true;maxIdx=Math.max(maxIdx,idx);break;}
+      for(const v of V){
+        const k=keyOf(v.id,date,h);if(slotSt(k).status!=='free')continue;
+        if(ts.some(x=>busy[x]&&busy[x].has(tk))){moved++;continue;}
+        S.slots[k]={status:'booked',by:'match:'+m.id};
+        m.slot={k,at:new Date(date+'T'+pad(h)+':00').getTime()};
+        ts.forEach(x=>{(busy[x]=busy[x]||new Set()).add(tk);});
+        ok=true;maxIdx=Math.max(maxIdx,idx);break;
+      }
     }
     if(!ok)un.push(m);
   }
-  return{moved,un};
+  return {moved,un};
 }
+
 A.build=tid=>{
   if(!guardOnline())return;
   const tr=S.tournaments.find(x=>x.id===tid);
-  if(tr.teams.length<2)return toast('err','Принято менее двух заявок: построить сетку нельзя (АП-8.3).');
+  if(tr.teams.length<2)return toast('err','Для построения сетки нужно не менее двух команд.');
   const t0=performance.now();tr.status='closed';
   const M=buildMatches(tr),r=schedule(tr,M);
   S.matches=S.matches.filter(m=>m.t!==tr.id).concat(M);tr.status='built';
   const dt=(performance.now()-t0)/1000;
   S.lastBuild={tid,sec:dt,moved:r.moved,un:r.un.length};
-  log('построена сетка «'+tr.name+'» ('+M.length+' матчей за '+dt.toFixed(3)+' с, переносов: '+r.moved+')','tournament');
-  notify('участники «'+tr.name+'»','опубликован календарь турнира ('+M.length+' матчей)');
+  log('построена сетка турнира «'+tr.name+'» ('+M.length+' матчей за '+dt.toFixed(3)+' с)','tournament');
+  notify('участники «'+tr.name+'»','опубликованы сетка и расписание турнира ('+M.length+' матчей)');
   S.curT=tid;saveState();go('table');
 };
+
 A.icsTournament=tid=>{
   const tr=S.tournaments.find(x=>x.id===tid),M=S.matches.filter(m=>m.t===tid&&m.slot);
-  const dt=ts=>{const d=new Date(ts);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+'0000Z'};
+  const dt=ts=>{const d=new Date(ts);return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+'0000Z';};
   const evs=M.map(m=>['BEGIN:VEVENT','UID:'+m.id+'@sportslot.by','DTSTART:'+dt(m.slot.at),'DTEND:'+dt(m.slot.at+H),'SUMMARY:'+tr.name+': '+(m.a||'TBD')+' vs '+(m.b||'TBD'),'LOCATION:'+venue(m.slot.k.split('|')[0]).name,'END:VEVENT'].join('\r\n'));
   dlFile('Tournament_'+tr.id+'.ics',['BEGIN:VCALENDAR','VERSION:2.0',...evs,'END:VCALENDAR'].join('\r\n'),'text/calendar;charset=utf-8');
-  toast('ok','Календарь турнира (.ics) скачан');
+  toast('ok','Календарь турнира (.ics) скачан.');
 };
 
 function standings(tid,g){
@@ -866,161 +1410,241 @@ function standings(tid,g){
   const set=(g?tr.teams.filter((x,i)=>(i%2?'B':'A')===g):tr.teams);
   set.forEach(x=>R[x]={n:x,g:0,w:0,d:0,l:0,gf:0,ga:0,p:0});
   S.matches.filter(m=>m.t===tid&&m.status==='confirmed'&&m.a&&m.b&&(!g||m.g===g)).forEach(m=>{
-    const a=R[m.a],b=R[m.b];if(!a||!b)return;a.g++;b.g++;a.gf+=m.sa;a.ga+=m.sb;b.gf+=m.sb;b.ga+=m.sa;
-    if(m.sa>m.sb){a.w++;b.l++;a.p+=3}else if(m.sa<m.sb){b.w++;a.l++;b.p+=3}else{a.d++;b.d++;a.p++;b.p++}});
+    const a=R[m.a],b=R[m.b];if(!a||!b)return;
+    a.g++;b.g++;a.gf+=m.sa;a.ga+=m.sb;b.gf+=m.sb;b.ga+=m.sa;
+    if(m.sa>m.sb){a.w++;b.l++;a.p+=3;}else if(m.sa<m.sb){b.w++;a.l++;b.p+=3;}else{a.d++;b.d++;a.p++;b.p++;}
+  });
   return Object.values(R).sort((x,y)=>y.p-x.p||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf);
 }
+
+// Updates rating for ALL user-created teams in S.teams (+25 win, +5 draw, -10 loss), safely reverting prior rating on score fix
+function applyTeamRatings(m){
+  const calcDelta=(sa,sb)=>sa>sb?[25,-10]:sa<sb?[-10,25]:[5,5];
+  const tmA=S.teams.find(x=>x.name===m.a);
+  const tmB=S.teams.find(x=>x.name===m.b);
+  if(m.rated){
+    const[oldDa,oldDb]=calcDelta(m.rated.sa,m.rated.sb);
+    if(tmA)tmA.rating=(tmA.rating||1200)-oldDa;
+    if(tmB)tmB.rating=(tmB.rating||1200)-oldDb;
+  }
+  const[da,db]=calcDelta(m.sa,m.sb);
+  if(tmA)tmA.rating=Math.max(100,(tmA.rating||1200)+da);
+  if(tmB)tmB.rating=Math.max(100,(tmB.rating||1200)+db);
+  m.rated={sa:m.sa,sb:m.sb};
+}
+
 function afterConfirm(m){
   const tr=S.tournaments.find(x=>x.id===m.t);
-  if(S.team&&(m.a===S.team.name||m.b===S.team.name)){
-    const won=(m.a===S.team.name&&m.sa>m.sb)||(m.b===S.team.name&&m.sb>m.sa);
-    S.team.rating=(S.team.rating||1200)+(won?25:-10);
+  applyTeamRatings(m);
+  if(tr.format==='playoff'&&m.next){
+    const nx=S.matches.find(x=>x.id===m.next.id);
+    if(nx)nx[m.next.side]=m.sa>m.sb?m.a:m.b;
   }
-  if(tr.format==='playoff'&&m.next){const nx=S.matches.find(x=>x.id===m.next.id);nx[m.next.side]=m.sa>m.sb?m.a:m.b;}
   if(tr.format==='groups'){
     const gm=S.matches.filter(x=>x.t===tr.id&&x.g),fin=S.matches.find(x=>x.t===tr.id&&x.fin);
-    if(gm.every(x=>x.status==='confirmed')){fin.a=standings(tr.id,'A')[0].n;fin.b=standings(tr.id,'B')[0].n;}
+    if(fin&&gm.every(x=>x.status==='confirmed')){fin.a=standings(tr.id,'A')[0].n;fin.b=standings(tr.id,'B')[0].n;}
   }
 }
 
-// --- Match Results (ВИ-10, ВИ-11) ---
+// --- Match Results ---
 A.pickM=id=>{S.curM=id;S.judge={a:0,b:0,rem:'',note:'',touched:false,rd:false};render();};
 A.jInc=(s,d)=>{S.judge[s]=Math.max(0,S.judge[s]+d);S.judge.touched=true;render();};
 A.jRem=r=>{S.judge.rem=r;S.judge.rd=true;render();};
 A.jSend=()=>{
   if(!guardOnline())return;
   const m=S.matches.find(x=>x.id===S.curM),tr=S.tournaments.find(x=>x.id===m.t);
-  if(!S.judge.touched||!S.judge.rd)return toast('warn','Сначала введите счёт и выберите замечания.');
-  if(tr.format==='playoff'&&S.judge.a===S.judge.b)return toast('err','В плей-офф ничья невозможна.');
+  if(!S.judge.touched||!S.judge.rd)return toast('warn','Укажите счёт и выберите статус замечаний.');
+  if(tr.format==='playoff'&&S.judge.a===S.judge.b)return toast('err','В матчах на выбывание ничья невозможна.');
   const note=val('jnote').trim(),remTxt=S.judge.rem+(note?': '+note:'');
   m.sa=S.judge.a;m.sb=S.judge.b;m.rem=remTxt;m.status='pending';m.conf={a:false,b:false};
-  m.hist.push({t:now(),who:uName(),x:'судья ввёл счёт '+m.sa+':'+m.sb+' ('+remTxt+')'});
-  log('судья ввёл результат '+m.a+' '+m.sa+':'+m.sb+' '+m.b,'tournament');
+  m.hist.push({t:now(),who:displayName(uName()),x:'судья зафиксировал счёт '+m.sa+':'+m.sb+' ('+remTxt+')'});
+  log('судья внёс результат '+m.a+' '+m.sa+':'+m.sb+' '+m.b,'tournament');
   notify('капитан «'+m.a+'»','внесён счёт '+m.sa+':'+m.sb+', подтвердите результат');
   notify('капитан «'+m.b+'»','внесён счёт '+m.sa+':'+m.sb+', подтвердите результат');
-  saveState();toast('ok','Протокол отправлен капитанам (3 действия).');render();
+  saveState();toast('ok','Протокол матча отправлен капитанам на подтверждение.');render();
 };
 A.confirm=(id,side)=>{
   if(!guardOnline())return;
   const m=S.matches.find(x=>x.id===id);m.conf[side]=true;
-  m.hist.push({t:now(),who:'капитан «'+(side==='a'?m.a:m.b)+'»',x:'подтвердил'});
-  if(m.conf.a&&m.conf.b){m.status='confirmed';m.confAt=now();afterConfirm(m);log('результат подтверждён: '+m.a+' '+m.sa+':'+m.sb+' '+m.b,'tournament');toast('ok','Оба капитана подтвердили. Таблица обновлена (≤ 1 мин, ФТ-10).');}
+  m.hist.push({t:now(),who:'капитан «'+(side==='a'?m.a:m.b)+'»',x:'подтвердил счёт'});
+  if(m.conf.a&&m.conf.b){
+    m.status='confirmed';m.confAt=now();afterConfirm(m);
+    log('результат матча подтверждён: '+m.a+' '+m.sa+':'+m.sb+' '+m.b,'tournament');
+    toast('ok','Результат подтверждён обеими командами — таблица и рейтинги обновлены.');
+  }
   saveState();render();
 };
 A.disputeOpen=id=>{if(!guardOnline())return;S.modal={type:'dispute',id};render();};
 A.disputeSave=id=>{
   const c=val('dwhy').trim();if(!c)return toast('err','Укажите причину оспаривания.');
-  const m=S.matches.find(x=>x.id===id);m.status='disputed';m.hist.push({t:now(),who:uName(),x:'оспорил: '+c});
-  S.modal=null;log('результат матча '+m.id+' оспорен: '+c,'tournament');
-  notify('organizer@example.by','матч «'+m.a+' — '+m.b+'» оспорен: '+c);notify('judge@example.by','матч «'+m.a+' — '+m.b+'» оспорен');
-  saveState();render();
+  const m=S.matches.find(x=>x.id===id);
+  m.status='disputed';m.hist.push({t:now(),who:displayName(uName()),x:'оспорил результат: '+c});
+  S.modal=null;
+  log('результат матча '+m.id+' оспорен: '+c,'tournament');
+  notify('organizer@example.by','матч «'+m.a+' — '+m.b+'» оспорен: '+c);
+  notify('judge@example.by','матч «'+m.a+' — '+m.b+'» оспорен');
+  saveState();toast('info','Обращение отправлено организатору турнира.');render();
 };
 A.fix=id=>{
   if(!guardOnline())return;
   const m=S.matches.find(x=>x.id===id),a=+val('fa'),b=+val('fb'),why=val('fr').trim();
   if(isNaN(a)||isNaN(b)||a<0||b<0)return toast('err','Введите корректный счёт.');
-  if(!why)return toast('err','Причина исправления обязательна (АП-11.1).');
-  const tr=S.tournaments.find(x=>x.id===m.t);if(tr.format==='playoff'&&a===b)return toast('err','В плей-офф ничья невозможна.');
-  m.hist.push({t:now(),who:uName(),x:'исправлено '+m.sa+':'+m.sb+' → '+a+':'+b+', причина: '+why});
-  log('исправлен результат '+m.id+': '+m.sa+':'+m.sb+' → '+a+':'+b+' ('+why+')','tournament');
+  if(!why)return toast('err','Укажите причину корректировки результата.');
+  const tr=S.tournaments.find(x=>x.id===m.t);
+  if(tr.format==='playoff'&&a===b)return toast('err','В плей-офф ничья невозможна.');
+  m.hist.push({t:now(),who:displayName(uName()),x:'счёт изменён '+m.sa+':'+m.sb+' → '+a+':'+b+' (причина: '+why+')'});
+  log('организатор скорректировал счёт '+m.id+': '+m.sa+':'+m.sb+' → '+a+':'+b,'tournament');
   m.sa=a;m.sb=b;m.status='confirmed';m.conf={a:true,b:true};afterConfirm(m);
-  notify('judge@example.by','результат исправлен организатором: '+a+':'+b);saveState();toast('ok','Исправление сохранено, таблица пересчитана.');render();
+  notify('judge@example.by','счёт матча скорректирован организатором: '+a+':'+b);
+  saveState();toast('ok','Исправление сохранено, таблица и рейтинги пересчитаны.');render();
 };
 
-// --- Owner Panel (ВИ-05) ---
+// --- Venue Owner Panel ---
 A.ownVenue=v=>{S.owner.vid=+v;render();};
 A.ownDate=d=>{S.owner.date=d;render();};
 A.tariff=()=>{
   if(!guardOnline())return;
   const v=venue(S.owner.vid),p=+val('tf'),f=+val('wf'),to=+val('wt');
-  if(!(p>0)||!(f<to))return toast('err','Проверьте тариф (> 0) и часы работы.');
-  v.price=p;v.from=f;v.to=to;log('владелец обновил «'+v.name+'»: '+p+' BYN, '+f+'–'+to,'owner');
-  S.bookings.filter(b=>b.vid===v.id&&/Подтверждена/.test(b.status)).forEach(b=>notify(b.user,'изменено расписание площадки «'+v.name+'»'));
+  if(!(p>0)||!(f<to))return toast('err','Проверьте тариф и часы работы площадки.');
+  v.price=p;v.from=f;v.to=to;
+  log('обновлены тариф и график площадки «'+v.name+'»: '+p+' BYN, '+f+'–'+to,'owner');
+  S.bookings.filter(b=>b.vid===v.id&&/Подтверждена/.test(b.status)).forEach(b=>notify(b.user,'обновлено расписание площадки «'+v.name+'»'));
   saveState();toast('ok','Расписание и тариф сохранены.');render();
 };
 A.addVenueOpen=()=>{S.modal={type:'addVenue'};render();};
 A.addVenueSave=()=>{
   const n=val('vn').trim(),sp=val('vsp'),ds=val('vds'),ad=val('vad').trim(),pr=+val('vpr');
-  if(!n||!ad||!(pr>0))return toast('err','Заполните название, адрес и цену.');
+  if(!n||!ad||!(pr>0))return toast('err','Заполните название, адрес и стоимость часа.');
   const id=Math.max(...S.venues.map(v=>v.id))+1;
-  S.venues.push({id,name:n,sport:sp,district:ds,addr:ad,price:pr,from:9,to:22,owner:S.user.login,lat:53.9+Math.random()*0.04,lng:27.5+Math.random()*0.1,x:25+Math.random()*50,y:25+Math.random()*50});
-  S.owner.vid=id;S.modal=null;log('владелец добавил площадку «'+n+'»','owner');saveState();toast('ok','Площадка добавлена в каталог!');render();
+  S.venues.push({id,name:n,sport:sp,district:ds,addr:ad,price:pr,from:9,to:22,owner:S.user.login,lat:53.89+Math.random()*0.05,lng:27.51+Math.random()*0.12});
+  S.owner.vid=id;S.modal=null;
+  log('добавлена новая площадка «'+n+'»','owner');
+  saveState();toast('ok','Площадка опубликована в каталоге и на карте!');render();
 };
 A.block=k=>{
   if(!guardOnline())return;
   const st=slotSt(k);
   if(st.status==='booked'&&st.bid){S.modal={type:'blockBooked',key:k,bid:st.bid};render();return;}
-  S.slots[k]={status:'block'};log('слот '+keyLabel(k)+' заблокирован для тех. нужд','owner');saveState();render();
+  S.slots[k]={status:'block'};
+  log('слот '+keyLabel(k)+' закрыт для технических работ','owner');
+  saveState();render();
 };
 A.blockConfirm=(k,bid)=>{
   const b=S.bookings.find(x=>x.id===bid);
-  if(b){b.status='Отменена владельцем, возврат 100 %';notify(b.user,'бронь '+b.id+' отменена владельцем (тех. работы), возврат 100 %');}
-  S.slots[k]={status:'block'};S.modal=null;log('слот '+keyLabel(k)+' заблокирован с отменой брони '+bid,'owner');saveState();render();
+  if(b){
+    b.status='Отменена владельцем, возврат 100 %';
+    notify(b.user,'бронь '+b.id+' отменена площадкой из-за технических работ, оформлен полный возврат');
+  }
+  S.slots[k]={status:'block'};S.modal=null;
+  log('слот '+keyLabel(k)+' закрыт на тех. работы с отменой брони '+bid,'owner');
+  saveState();toast('info','Слот закрыт, игроку отправлен полный возврат.');render();
 };
-A.unblock=k=>{freeSlotAndNotifyWaitlist(k);log('слот '+keyLabel(k)+' разблокирован','owner');saveState();render();};
-A.ownConfirm=id=>{const b=S.bookings.find(x=>x.id===id);b.status='Подтверждена владельцем';log('владелец подтвердил бронь '+id,'owner');notify(b.user,'бронь '+id+' подтверждена владельцем');saveState();render();};
-A.ownCancel=id=>{const b=S.bookings.find(x=>x.id===id);b.status='Отменена владельцем, возврат 100 %';freeSlotAndNotifyWaitlist(b.key);log('владелец отменил бронь '+id,'owner');notify(b.user,'бронь '+id+' отменена владельцем, возврат 100 %');saveState();render();};
+A.unblock=k=>{
+  freeSlotAndNotifyWaitlist(k);
+  log('слот '+keyLabel(k)+' снова открыт для бронирования','owner');
+  saveState();render();
+};
+A.ownConfirm=id=>{
+  const b=S.bookings.find(x=>x.id===id);
+  b.status='Подтверждена владельцем';
+  log('владелец подтвердил бронь '+id,'owner');
+  notify(b.user,'бронь '+id+' подтверждена администрацией площадки');
+  saveState();render();
+};
+A.ownCancel=id=>{
+  const b=S.bookings.find(x=>x.id===id);
+  b.status='Отменена владельцем, возврат 100 %';
+  freeSlotAndNotifyWaitlist(b.key);
+  log('владелец отменил бронь '+id,'owner');
+  notify(b.user,'бронь '+id+' отменена площадкой, оформлен возврат средств');
+  saveState();toast('info','Бронирование отменено.');render();
+};
 A.ownerCsv=()=>{
-  const v=venue(S.owner.vid),bks=S.bookings.filter(b=>b.vid===v.id);
-  const rows=['ID,Slot,User,Price,Status',...bks.map(b=>[b.id,'"'+keyLabel(b.key)+'"',b.user,b.price,b.status].join(','))].join('\n');
-  dlFile('report_'+v.id+'.csv',rows,'text/csv;charset=utf-8');toast('ok','Отчёт по площадке (CSV) скачан');
+  const v=venue(S.owner.vid),bks=S.bookings.filter(b=>b.vid===v.id&&!/Отменена/.test(b.status));
+  const rows=['ID,Площадка и время,Игрок,Сумма (BYN),Статус',...bks.map(b=>[b.id,'"'+keyLabel(b.key)+'"',displayName(b.user),b.price,b.status].join(','))].join('\n');
+  dlFile('report_'+v.id+'.csv',rows,'text/csv;charset=utf-8');
+  toast('ok','Отчёт по площадке (CSV) скачан.');
 };
 
-// --- Admin & Customer ---
+// --- Admin & Business Owner ---
 A.adminTab=tb=>{S.adminTab=tb;render();};
 A.auditF=(k,v)=>{S.auditF[k]=v;render();};
 A.more=()=>{S.auditN=(S.auditN||8)+20;render();};
 A.auditCsv=()=>{
-  const rows=['Time,User,Category,Event',...S.audit.map(a=>[fmtFull(a.t),a.u,a.cat||'general','"'+a.ev.replace(/"/g,'""')+'"'].join(','))].join('\n');
-  dlFile('audit_log.csv',rows,'text/csv;charset=utf-8');toast('ok','Журнал аудита экспортирован в CSV');
+  const rows=['Время,Пользователь,Категория,Событие',...S.audit.map(a=>[fmtFull(a.t),a.u,CAT_LABELS[a.cat]||a.cat||'Общее','"'+a.ev.replace(/"/g,'""')+'"'].join(','))].join('\n');
+  dlFile('audit_log.csv',rows,'text/csv;charset=utf-8');
+  toast('ok','Журнал событий экспортирован в CSV.');
 };
 A.revealPII=login=>{
   S.revealPII[login]=!S.revealPII[login];
-  if(S.revealPII[login]){log('администратор запросил просмотр ПДн пользователя '+login+' (Треб. 12, СТ-5)','security');saveState();}
+  if(S.revealPII[login]){
+    log('администратор открыл контактные данные пользователя '+login,'security');
+    saveState();
+  }
   render();
 };
-A.setRole=(login,r)=>{S.accounts[login].role=r;log('администратор сменил роль '+login+' → '+r,'security');saveState();toast('ok','Роль обновлена');render();};
-A.toggleBlock=login=>{const a=S.accounts[login];a.blocked=!a.blocked;log('администратор '+(a.blocked?'заблокировал':'разблокировал')+' '+login,'security');saveState();render();};
+A.setRole=(login,r)=>{
+  S.accounts[login].role=r;
+  if(S.user&&S.user.login===login){S.user.role=r;saveSession();}
+  log('администратор назначил пользователю '+login+' роль «'+t('roles.'+r)+'»','security');
+  saveState();toast('ok','Роль пользователя обновлена.');render();
+};
+A.toggleBlock=login=>{
+  const a=S.accounts[login];a.blocked=!a.blocked;
+  log('администратор '+(a.blocked?'заблокировал':'разблокировал')+' аккаунт '+login,'security');
+  saveState();render();
+};
 A.setComm=()=>{
-  if(role()!=='customer'){log('попытка изменить комиссию без прав отклонена','security');saveState();toast('err','Комиссию меняет только заказчик (АП-17.2).');return;}
+  if(role()!=='customer'){
+    log('попытка изменить комиссию без соответствующих прав','security');
+    saveState();toast('err','Изменять комиссию может только владелец сервиса.');return;
+  }
   const raw=val('cm').replace(',','.'),x=+raw;
-  if(raw.trim()===''||isNaN(x)||x<0||x>100)return toast('err','Недопустимое значение: укажите число от 0 до 100 % (АП-17.1).');
-  log('комиссия изменена: '+S.commission+' % → '+x+' %','business');S.commission=x;saveState();toast('ok','Комиссия сохранена и действует для новых бронирований.');render();
+  if(raw.trim()===''||isNaN(x)||x<0||x>100)return toast('err','Введите корректное число от 0 до 100 %.');
+  log('комиссия сервиса изменена: '+S.commission+' % → '+x+' %','business');
+  S.commission=x;saveState();
+  toast('ok','Новая ставка комиссии сохранена и применяется к новым бронированиям.');render();
 };
 
-// --- Cloud Sync, Bell, Time, Reset ---
-A.cloudOpen=()=>{S.modal={type:'cloud'};render();};
-A.cloudSave=()=>{
-  const u=val('clurl').trim();
-  cloudUrl=u;localStorage.setItem(CLOUD_KEY,u);S.modal=null;
-  if(u){pushCloud();toast('ok','Облачная синхронизация включена!');}else toast('info','Облачная синхронизация отключена (локальный режим).');
-  render();
-};
+// --- Bell, Time & Reset ---
 A.bell=()=>{S.modal={type:'notes'};S.unread=0;saveState(false);render();};
 A.close=()=>{S.modal=null;render();};
-A.time=m=>{S.skew+=m*60e3;toast('info','Демо: время сдвинуто на '+m+' мин.',2200);saveState();tick();render();};
-A.reset=()=>{try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY);}catch(e){}S=initState();saveState();render();toast('info','Демо-данные сброшены.',2200);};
+A.time=m=>{
+  S.skew+=m*60e3;
+  toast('info','Время сдвинуто на +'+m+' мин.',2200);
+  saveState();tick();render();
+};
+A.reset=()=>{
+  try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY);}catch(e){}
+  S=initState();saveState();render();
+  toast('info','Данные сброшены к начальному состоянию.',2200);
+};
 
 // ======================== RENDER HELPERS ========================
 const btn=(tx,a,c='',x='')=>`<button class="btn ${c}" onclick="${a}" ${x}>${tx}</button>`;
 const msgBox=()=>S.msg?`<div class="msg ${S.msg.t}">${esc(S.msg.x)}</div>`:'';
 const opts=(arr,cur,all)=>(all!==undefined?`<option value="">${all}</option>`:'')+arr.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('');
-const stChip=s=>{const c=/Отменена|Возврат/.test(s)?'e':/Подтверждена/.test(s)?'ok':'w';return `<span class="chip ${c}">${esc(s)}</span>`};
-const EYE={customer:'Заказчик / бизнес',profile:'Личный кабинет',catalog:'Игра начинается здесь',open:'Поиск партнёров',book:'Бронирование · шаг за шагом',my:'Личный кабинет',team:'Команды',tournaments:'Турниры',table:'Публичная таблица',results:'Матчи',owner:'Площадка / администрирование',admin:'Платформа / безопасность',login:'Аккаунт'};
-const head=(tx,s,extra='')=>`<div class="ph"><div><div class="eyebrow">${EYE[S.page]||''}</div><h2>${tx}</h2></div>${extra}</div><p class="sub">${s}</p>`;
-const dateRu=()=>{const d=new Date(now());return d.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][d.getMonth()]+' '+d.getFullYear()};
-const syncBadge=()=>{
-  if(!isOnline)return `<span class="live-dot off"><i></i>Офлайн</span>`;
-  if(cloudUrl)return `<span class="live-dot cloud"><i></i>Облако LIVE</span>`;
-  return `<span class="live-dot"><i></i>Вкладки LIVE</span>`;
+const stChip=s=>{const c=/Отменена|Возврат/.test(s)?'e':/Подтверждена/.test(s)?'ok':'w';return `<span class="chip ${c}">${esc(s)}</span>`;};
+const EYE={
+  customer:'Управление сервисом',profile:'Личный кабинет',catalog:'Спортивные площадки Минска',
+  open:'Поиск партнёров',book:'Онлайн-бронирование',my:'Личный кабинет',team:'Команды',
+  tournaments:'Любительские соревнования',table:'Публичные результаты',results:'Судейство и протоколы',
+  owner:'Кабинет площадки',admin:'Администрирование',login:'Аккаунт'
 };
+const head=(tx,s,extra='')=>`<div class="ph"><div><div class="eyebrow">${EYE[S.page]||''}</div><h2>${tx}</h2></div>${extra}</div><p class="sub">${s}</p>`;
+const dateRu=()=>{const d=new Date(now());return d.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][d.getMonth()]+' '+d.getFullYear();};
+const syncBadge=()=>isOnline?`<span class="live-dot"><i></i>${t('online')}</span>`:`<span class="live-dot off"><i></i>${t('offlinePill')}</span>`;
+
 const ART={
  'Футбол':['#16A34A','#15803D','<rect x="40" y="30" width="520" height="120" rx="4" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><path d="M300 30v120" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><circle cx="300" cy="90" r="26" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><rect x="40" y="62" width="34" height="56" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><rect x="526" y="62" width="34" height="56" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>'],
  'Баскетбол':['#D97706','#B45309','<rect x="40" y="30" width="520" height="120" rx="4" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><path d="M300 30v120" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><circle cx="300" cy="90" r="24" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><path d="M40 62h60a28 28 0 0 1 0 56H40M560 62h-60a28 28 0 0 0 0 56h60" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>'],
  'Волейбол':['#0891B2','#0E7490','<rect x="60" y="34" width="480" height="112" rx="4" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><path d="M300 22v136" stroke="#fff" stroke-width="5"/><path d="M180 34v112M420 34v112" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>'],
  'Теннис':['#2563EB','#1D4ED8','<rect x="70" y="30" width="460" height="120" rx="3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3"/><path d="M300 22v136M150 30v120M450 30v120M150 90h300" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>']
 };
-const art=sp=>{const[a,b,d]=ART[sp]||ART['Футбол'],idx=SPORTS.indexOf(sp);return `<svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ag${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="600" height="180" fill="url(#ag${idx})"/>${d}</svg>`};
+const art=sp=>{
+  const[a,b,d]=ART[sp]||ART['Футбол'],idx=SPORTS.indexOf(sp);
+  return `<svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ag${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="600" height="180" fill="url(#ag${idx})"/>${d}</svg>`;
+};
 const IC={
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
  book:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -1029,33 +1653,33 @@ const IC={
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
  trend:'<path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
- check:'<path d="M5 12l5 5 9-10"/>',
- pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+ check:'<path d="M5 12l5 5 9-10"/>'
 };
 const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
-const avgRating=vid=>{const r=S.reviews[vid]||[];return r.length?(r.reduce((a,b)=>a+b.r,0)/r.length).toFixed(1):'5.0'};
+const avgRating=vid=>{const r=S.reviews[vid]||[];return r.length?(r.reduce((a,b)=>a+b.r,0)/r.length).toFixed(1):'5.0';};
 
 // ======================== PAGES ========================
 const P={};
+
 P.login=()=>{
   const locked=S.lockUntil>now(),tab=S.reg?'up':(S.at||'in');
   const form=tab==='in'?`
     <label>Email или телефон</label><div class="fi">${ic('mail')}<input type="text" id="lg" value="player@example.by"></div>
     <label>Пароль</label><div class="fi">${ic('lock')}<input type="password" id="lp" value="pass"></div>
-    ${locked?`<div class="lockbox"><b class="t">${ic('lock')}Аккаунт временно заблокирован</b><span class="tm2" id="lockT">${fmtT(S.lockUntil-now())}</span><div style="font-size:14px">5 неверных попыток ввода пароля подряд. Доступ заблокирован на 15 минут (ВИ-16).</div></div>`:''}
-    <div class="row" style="margin-top:16px">${btn('Войти','A.login()','')}${locked?btn('Демо: пропустить 15 минут','A.unlock()','x'):''}</div>
-    <p class="tag" style="margin-top:14px">Демо-аккаунты (пароль <b>pass</b>): player@, captain@, owner@, organizer@, judge@, admin@, customer@example.by. Неудачных попыток: ${S.failed} из 5.</p>`
-   :(!S.reg?`<label>Email или телефон</label><div class="fi">${ic('mail')}<input type="text" id="rc" placeholder="you@example.by"></div>
-      <label>Пароль (не короче 6 символов)</label><div class="fi">${ic('lock')}<input type="password" id="rp"></div>
+    ${locked?`<div class="lockbox"><b class="t">${ic('lock')}Вход временно ограничен</b><span class="tm2" id="lockT">${fmtT(S.lockUntil-now())}</span><div style="font-size:14px">После 5 неверных попыток доступ приостанавливается на 15 минут.</div></div>`:''}
+    <div class="row" style="margin-top:16px">${btn('Войти','A.login()','')}${locked?btn('Снять блокировку','A.unlock()','x'):''}</div>
+    <p class="tag" style="margin-top:14px">Тестовые аккаунты (пароль <b>pass</b>): player@, captain@, owner@, organizer@, judge@, admin@, customer@example.by.</p>`
+   :(!S.reg?`<label>Email или телефон</label><div class="fi">${ic('mail')}<input type="text" id="rc" placeholder="name@mail.ru"></div>
+      <label>Пароль (минимум 6 символов)</label><div class="fi">${ic('lock')}<input type="password" id="rp" placeholder="Придумайте пароль"></div>
       <div class="row" style="margin-top:16px">${btn('Получить код подтверждения','A.regStart()')}</div>
-      <p class="tag" style="margin-top:14px">Контакт <b>player@example.by</b> уже занят (проверка АП-1.2).</p>`
-     :`<div class="msg info">Код отправлен на <b>${esc(S.reg.c)}</b> (проверьте почту или колокольчик для SMS/демо). Действует <b id="codeT">${fmtT(S.reg.exp-now())}</b></div>
-      <label>Код из письма / SMS</label><input type="text" id="rcode" maxlength="6">
+      <p class="tag" style="margin-top:14px">На указанный email придёт 6-значный одноразовый код подтверждения.</p>`
+     :`<div class="msg info">Код подтверждения отправлен на <b>${esc(S.reg.c)}</b>. Срок действия: <b id="codeT">${fmtT(S.reg.exp-now())}</b></div>
+      <label>Код подтверждения</label><input type="text" id="rcode" maxlength="6" placeholder="Введите 6 цифр">
       <div class="row" style="margin-top:16px">${btn('Подтвердить и войти','A.regCode()','g')}${btn('Отправить повторно','A.regResend()','l')}</div>`);
-  return head('Вход и регистрация','ВИ-01 «Зарегистрироваться и авторизоваться», ВИ-16 «Заблокировать учётную запись на 15 минут»')+msgBox()+`
+  return head('Вход и регистрация','Единый аккаунт для бронирования площадок, участия в командах и любительских турнирах')+msgBox()+`
   <div class="auth"><div class="auth-l"><div class="logo" style="width:46px;height:46px"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
-   <h3>Ваша следующая игра — ближе</h3><div style="color:#BAE6FD;position:relative">Один аккаунт для площадок, команды и турниров.</div>
-   <ul><li>${ic('check')}Бронь слота за 5 действий, удержание 10 минут</li><li>${ic('check')}Карта или ЕРИП, разделение оплаты, возврат за 12 ч</li><li>${ic('check')}Турниры, автосетка и публичная таблица</li></ul></div>
+   <h3>Ваша следующая игра — ближе</h3><div style="color:#BAE6FD;position:relative">Удобная платформа для любительского спорта в Минске.</div>
+   <ul><li>${ic('check')}Быстрое онлайн-бронирование с удержанием слота на 10 минут</li><li>${ic('check')}Оплата картой или через ЕРИП, разделение счёта и бесплатная отмена за 12 часов</li><li>${ic('check')}Управление командой, открытые матчи и автоматические турнирные сетки</li></ul></div>
   <div class="auth-r"><div class="tabs"><button class="${tab==='in'?'on':''}" onclick="A.authTab('in')">Вход</button><button class="${tab==='up'?'on':''}" onclick="A.authTab('up')">Регистрация</button></div>${form}</div></div>`;
 };
 
@@ -1063,26 +1687,23 @@ P.catalog=()=>{
   const f=S.f,date=f.date;
   let list=S.venues.map(v=>{
     const dist=S.geo?distKm(S.geo,v):null;
-    const sl=[];for(let h=Math.max(v.from,f.from||0);h<v.to;h++){const k=keyOf(v.id,date,h);sl.push({h,k,st:slotSt(k).status})}
-    return{v,sl,free:sl.filter(s=>s.st==='free').length,dist};
+    const sl=[];for(let h=Math.max(v.from,f.from||0);h<v.to;h++){const k=keyOf(v.id,date,h);sl.push({h,k,st:slotSt(k).status});}
+    return {v,sl,free:sl.filter(s=>s.st==='free').length,dist};
   }).filter(({v,free,dist})=>
     (!f.sport||v.sport===f.sport)&&(!f.district||v.district===f.district)&&(!f.max||v.price<=f.max)&&
     (!f.q||(v.name+' '+v.addr).toLowerCase().includes(f.q.toLowerCase()))&&
     (!S.geo||dist<=f.radius)&&(free>0)
   );
   if(S.geo)list.sort((a,b)=>a.dist-b.dist);
-  const stp=(n,tx)=>{const cur=S.hold?(S.modal&&S.modal.type==='pay'?4:3):(S.sel?2:1);const c=n<cur?'done':n===cur?'cur':'';return `<div class="st ${c}"><i>${n<cur?'✓':n}</i><div>${n===cur?'<small>текущий шаг</small>':''}${tx}</div></div>`};
-  const mapHtml=S.showMap?(()=>{
-    const pinV=S.mapPin?list.find(x=>x.v.id===S.mapPin):null;
-    return `<div class="map-box"><svg class="bg" viewBox="0 0 800 360"><path d="M0 180 Q 250 120 450 200 T 800 160" stroke="#93C5FD" stroke-width="18" fill="none"/><path d="M120 0 L 420 360 M 600 0 L 350 360" stroke="#CBD5E1" stroke-width="6" fill="none"/><circle cx="400" cy="180" r="140" stroke="#94A3B8" stroke-dasharray="8 8" stroke-width="2" fill="none"/></svg>
-    ${S.geo?`<div class="mpin me" style="left:48%;top:48%"><div class="mpin-b">📍 Вы здесь</div></div>`:''}
-    ${list.map(({v,free})=>`<div class="mpin" style="left:${v.x||50}%;top:${v.y||50}%" onclick="A.mapPin(${v.id})"><div class="mpin-b">${EMO[v.sport]} ${esc(v.name)} · ${v.price} BYN</div></div>`).join('')}
-    ${pinV?`<div class="mpin-pop"><div class="row" style="justify-content:space-between"><b>${esc(pinV.v.name)}</b><button class="btn x sm" onclick="A.mapPin(null)">✕</button></div>
-      <div class="tag">${esc(pinV.v.addr)} · ${pinV.v.price} BYN/ч · свободно: ${pinV.free}</div>
-      <div class="row" style="margin-top:10px"><a class="btn sm" target="_blank" rel="noopener" href="https://yandex.by/maps/?rtext=~${pinV.v.lat},${pinV.v.lng}&rtt=auto">Построить маршрут ↗</a></div></div>`:''}</div>`;
-  })():'';
+  lastMapList=list;
+  const stp=(n,tx)=>{
+    const cur=S.hold?(S.modal&&S.modal.type==='pay'?4:3):(S.sel?2:1);
+    const c=n<cur?'done':n===cur?'cur':'';
+    return `<div class="st ${c}"><i>${n<cur?'✓':n}</i><div>${n===cur?'<small>текущий шаг</small>':''}${tx}</div></div>`;
+  };
+  const mapHtml=S.showMap?`<div class="map-box"><div id="realMap" style="width:100%;height:100%"></div></div>`:'';
   return head(t('catTitle'),t('catSub'),`<div class="datep">${syncBadge()} <span>Минск · ${dateRu()}</span></div>`)+msgBox()+
-  `<div class="stepper">${stp(1,'Выбор площадки')}${stp(2,'Выбор времени')}${stp(3,'Удержание 10 мин')}${stp(4,'Карта / ЕРИП')}${stp(5,'Оплата и подтверждение')}</div>
+  `<div class="stepper">${stp(1,'Выбор площадки')}${stp(2,'Выбор времени')}${stp(3,'Удержание 10 мин')}${stp(4,'Способ оплаты')}${stp(5,'Подтверждение')}</div>
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="pills" style="margin:0">${['',...SPORTS].map(x=>`<button class="pill ${f.sport===x?'on':''}" onclick="A.filt('sport','${x}')">${x||t('all')}</button>`).join('')}</div>
     <div class="row">${S.geo?btn('📍 Рядом (сброс)','A.geoClear()','g sm'):btn('📍 '+t('nearby'),'A.geo()','l sm')}${btn(S.showMap?'📋 '+t('list'):'🗺 '+t('map'),'A.toggleMap()','l sm')}</div></div>
    <div class="row" style="align-items:flex-end;gap:12px">
@@ -1093,23 +1714,22 @@ P.catalog=()=>{
     <div><label>До, BYN</label><select onchange="A.filt('max',this.value)">${[0,55,60,75,90].map(h=>`<option value="${h}" ${f.max===h?'selected':''}>${h||'Любая'}</option>`).join('')}</select></div>
     ${S.geo?`<div><label>Радиус: ${f.radius} км</label><input type="range" min="1" max="20" value="${f.radius}" oninput="A.filt('radius',this.value)" style="width:110px"></div>`:''}
   </div></div>${mapHtml}
-  ${!list.length?'<div class="msg warn">По заданным фильтрам свободных слотов нет (АП-2.1). Попробуйте изменить фильтры или дату.</div>':''}
-  <div class="vgrid">${list.map(({v,sl,free,dist})=>`<div class="vc"><div class="vart">${art(v.sport)}${dist!=null?`<span class="vdist">📍 ${dist} км</span>`:''}<span class="vbadge">${EMO[v.sport]} ${esc(v.sport)}</span></div><div class="vb"><div class="vt"><div><h3>${esc(v.name)}</h3>
+  ${!list.length?'<div class="msg warn">По выбранным фильтрам свободных слотов нет. Попробуйте изменить дату или параметры поиска.</div>':''}
+  <div class="vgrid">${list.map(({v,sl,free,dist})=>`<div class="vc" id="vc-${v.id}"><div class="vart">${art(v.sport)}${dist!=null?`<span class="vdist">📍 ${dist} км</span>`:''}<span class="vbadge">${EMO[v.sport]} ${esc(v.sport)}</span></div><div class="vb"><div class="vt"><div><h3>${esc(v.name)}</h3>
     <div class="tag">${esc(v.sport)} · ${esc(v.district)} р-н · ${esc(v.addr)}</div></div><div class="price">${v.price} BYN<small>за час</small></div></div>
     <div class="tags"><button class="star" onclick="A.openReviews(${v.id})">★ ${avgRating(v.id)} (${(S.reviews[v.id]||[]).length})</button><span>Онлайн-бронь</span><span class="g">${free} свободно</span></div>
-    <div class="slots">${sl.map(s=>{const lab=t(s.st);
-      return `<button class="slot s-${s.st}" onclick="A.pick('${s.k}')">${pad(s.h)}:00–${pad(s.h+1)}:00<br><span class="tag">${lab}</span></button>`}).join('')}</div></div></div>`).join('')}</div>
-  <p class="tag" style="margin-top:14px">Нажмите на свободный слот для бронирования или на занятый — чтобы подписаться на уведомление об освобождении.</p>`;
+    <div class="slots">${sl.map(s=>`<button class="slot s-${s.st}" onclick="A.pick('${s.k}')">${pad(s.h)}:00–${pad(s.h+1)}:00<br><span class="tag">${t(s.st)}</span></button>`).join('')}</div></div></div>`).join('')}</div>
+  <p class="tag" style="margin-top:14px">Нажмите на свободный слот для бронирования или на занятый — чтобы подписаться на уведомление, если он освободится.</p>`;
 };
 
 P.open=()=>{
   const list=S.openMatches.filter(m=>(!S.omF.sport||m.sport===S.omF.sport)&&(!S.omF.level||m.level===S.omF.level));
   const canCreate=S.user&&['player','captain'].includes(S.user.role);
-  return head('Открытые матчи','Поиск партнёров по уровню и разделение стоимости площадки (Playtomic-сценарий, ЛР № 2)')+msgBox()+
+  return head('Открытые матчи','Присоединяйтесь к любительским играм подходящего уровня и делите стоимость аренды поровну')+msgBox()+
   (canCreate?`<div class="card"><h3>Создать открытый матч</h3><div class="row" style="align-items:flex-end">
     <div><label>Площадка</label><select id="omv">${S.venues.map(v=>`<option value="${v.id}">${esc(v.name)} (${v.sport}, ${v.price} BYN)</option>`).join('')}</select></div>
     <div><label>Дата</label><input type="date" id="omd" value="${ymd(now()+2*D)}"></div>
-    <div><label>Час</label><select id="omh">${[10,12,15,18,19,20,21].map(h=>`<option value="${h}">${pad(h)}:00</option>`).join('')}</select></div>
+    <div><label>Время</label><select id="omh">${[10,12,15,18,19,20,21].map(h=>`<option value="${h}">${pad(h)}:00</option>`).join('')}</select></div>
     <div><label>Уровень</label><select id="oml">${opts(LEVELS,'Средний')}</select></div>
     <div><label>Игроков</label><input type="number" id="omm" value="10" min="2" max="22" style="width:80px"></div>
     <div>${btn('Опубликовать матч','A.omCreate()')}</div></div></div>`:'')+
@@ -1119,146 +1739,197 @@ P.open=()=>{
     return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${EMO[m.sport]} ${esc(v.name)}</h3><span class="chip b">${esc(m.level)}</span></div>
       <div class="tag" style="margin:6px 0">${m.date} · ${pad(m.hour)}:00 · ${esc(v.addr)}</div>
       <div class="row" style="justify-content:space-between;margin-top:12px"><div><b>${m.players.length} / ${m.max}</b> игроков · <span class="chip ok">${per} BYN / чел</span></div>
-      ${btn(joined?'Выйти':'Присоединиться','A.omToggle(\''+m.id+'\')',joined?'x sm':'g sm')}</div></div>`}).join('')}</div>`;
+      ${btn(joined?'Выйти':'Присоединиться','A.omToggle(\''+m.id+'\')',joined?'x sm':'g sm')}</div></div>`;}).join('')}</div>`;
 };
 
 P.book=()=>{
-  if(!S.hold)return head('Бронирование','ВИ-03')+`<div class="card">Нет закреплённого слота. Выберите слот в <a href="#" onclick="go('catalog');return false">каталоге</a>.</div>`;
+  if(!S.hold)return head('Бронирование слота','Выберите удобное время для игры')+`<div class="card">Сейчас нет выбранного слота. Перейдите в <a href="#" onclick="go('catalog');return false">каталог площадок</a>.</div>`;
   const k=S.hold.key,v=venue(k.split('|')[0]),fee=feeOf(v.price),tot=+(v.price+fee).toFixed(2),left=S.slots[k].holdUntil-now(),sp=S.draft.split||1;
-  return head('Бронирование слота','ВИ-03 «Забронировать свободный слот» · включает ВИ-13 «Онлайн-оплата», ВИ-14, ВИ-15')+msgBox()+
-  `<div class="stepper">${['Выбор площадки','Выбор времени','Удержание 10 мин','Карта / ЕРИП','Оплата и подтверждение'].map((x,i)=>{const n=i+1;return `<div class="st ${n<=3?'done':n===4?'cur':''}"><i>${n<=3?'✓':n}</i><div>${n===4?'<small>текущий шаг</small>':''}${x}</div></div>`}).join('')}</div>
+  return head('Оформление бронирования','Слот закреплён за вами на 10 минут — выберите удобный способ оплаты')+msgBox()+
+  `<div class="stepper">${['Выбор площадки','Выбор времени','Удержание 10 мин','Способ оплаты','Подтверждение'].map((x,i)=>{const n=i+1;return `<div class="st ${n<=3?'done':n===4?'cur':''}"><i>${n<=3?'✓':n}</i><div>${n===4?'<small>текущий шаг</small>':''}${x}</div></div>`;}).join('')}</div>
   <div class="grid"><div class="card"><h3>${esc(keyLabel(k))}</h3><div class="tag">${esc(v.sport)} · ${esc(v.addr)}</div>
-    <p class="msg warn" style="margin-top:10px">⏳ Слот закреплён за вами: осталось <b class="big" id="holdT" style="font-size:22px">${fmtT(left)}</b><br><span class="tag">Затем слот автоматически освободится (СТ-2).</span></p>
-    <table><tr><td>Слот</td><td>${v.price.toFixed(2)} BYN</td></tr><tr><td>Сервисный сбор (${S.commission} %)</td><td>${fee.toFixed(2)} BYN</td></tr><tr><td><b>Итого</b></td><td><b style="font-size:17px">${tot.toFixed(2)} BYN</b></td></tr></table>
+    <p class="msg warn" style="margin-top:10px">⏳ Слот закреплён за вами: осталось <b class="big" id="holdT" style="font-size:22px">${fmtT(left)}</b><br><span class="tag">Если оплата не поступит вовремя, слот освободится автоматически.</span></p>
+    <table><tr><td>Аренда площадки</td><td>${v.price.toFixed(2)} BYN</td></tr><tr><td>Сервисный сбор (${S.commission} %)</td><td>${fee.toFixed(2)} BYN</td></tr><tr><td><b>Итого к оплате</b></td><td><b style="font-size:17px">${tot.toFixed(2)} BYN</b></td></tr></table>
     <div class="card" style="background:#F8FAFC;margin:12px 0 0;padding:12px"><div class="row" style="justify-content:space-between"><b>Разделить оплату (игроков):</b><input type="number" min="1" max="10" value="${sp}" onchange="A.setSplit(this.value)" style="width:72px;padding:6px 10px"></div>
       ${sp>1?`<div class="row" style="justify-content:space-between;margin-top:8px"><span class="chip b">${(tot/sp).toFixed(2)} BYN с человека</span>${btn('Скопировать ссылку','A.copySplit()','l sm')}</div>`:''}</div>
     <div class="row" style="margin-top:12px">${btn('Отказаться','A.leaveHold()','x')}</div></div>
-   <div class="card"><h3>Способ оплаты (ВИ-13)</h3>
-    <div class="row">${btn('💳 Банковская карта (ВИ-13.1)',"A.pay('card')")}${btn('ЕРИП (ВИ-13.2)',"A.pay('erip')",'l')}</div>
-    <p class="tag" style="margin-top:10px">Платёж проходит на стороне провайдера, реквизиты карт в системе не хранятся (НФТ-7).</p></div></div>`;
+   <div class="card"><h3>Способ оплаты</h3>
+    <div class="row">${btn('💳 Банковская карта',"A.pay('card')")}${btn('ЕРИП',"A.pay('erip')",'l')}</div>
+    <p class="tag" style="margin-top:10px">Оплата проходит через защищённый платёжный шлюз. Данные банковской карты не сохраняются в сервисе.</p></div></div>`;
 };
 
 P.my=()=>{
   const mine=S.bookings.filter(b=>S.user&&b.user===S.user.login&&!/Отменена/.test(b.status));
-  return head('Мои брони','ВИ-04 «Отменить бронирование с возвратом средств» · Перенос слота · Экспорт в календарь (.ics)')+msgBox()+
-  (mine.length?mine.map(b=>{const h=(b.start-now())/H,ok=/Подтверждена/.test(b.status)&&h>=12,act=/Подтверждена/.test(b.status),ret=/Возврат в обработке/.test(b.status);
-   return `<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${b.id} · ${esc(keyLabel(b.key))} ${stChip(b.status)}</h3>
-   <div class="tag">Оплачено ${b.total.toFixed(2)} BYN (сбор ${b.fee.toFixed(2)})${b.split>1?' · разделено на '+b.split+' чел.':''}${b.op?' · '+b.op:''}</div>
-   <div class="tag">До начала слота: ${h>0?h.toFixed(1)+' ч':'слот начался'}</div></div>
-   <div class="row">${act?btn('📅 .ics','A.icsBooking(\''+b.id+'\')','l sm'):''}${ok?btn('Перенести','A.rescheduleOpen(\''+b.id+'\')','l sm'):''}${act?btn('Отменить с возвратом','A.cancel(\''+b.id+'\')','r sm'):''}${ret?btn('Повторить возврат','A.refundRetry(\''+b.id+'\')','o sm'):''}</div></div>
-   ${act&&!ok?'<div class="msg warn" style="margin:8px 0 0">До начала слота меньше 12 часов — отмена пользователем недоступна (АП-4.1).</div>':''}</div>`}).join(''):`<div class="card">У вас пока нет броней.</div>`);
+  return head('Мои брони','Управляйте предстоящими играми: перенос времени, экспорт в календарь и бесплатная отмена за 12 часов')+msgBox()+
+  (mine.length?mine.map(b=>{
+    const h=(b.start-now())/H,ok=/Подтверждена/.test(b.status)&&h>=12,act=/Подтверждена/.test(b.status),ret=/Возврат в обработке/.test(b.status);
+    return `<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${b.id} · ${esc(keyLabel(b.key))} ${stChip(b.status)}</h3>
+    <div class="tag">Оплачено ${b.total.toFixed(2)} BYN (сбор ${b.fee.toFixed(2)})${b.split>1?' · разделено на '+b.split+' чел.':''}${b.op?' · '+b.op:''}</div>
+    <div class="tag">До начала игры: ${h>0?h.toFixed(1)+' ч':'игра уже началась'}</div></div>
+    <div class="row">${act?btn('📅 В календарь','A.icsBooking(\''+b.id+'\')','l sm'):''}${ok?btn('Перенести','A.rescheduleOpen(\''+b.id+'\')','l sm'):''}${act?btn('Отменить с возвратом','A.cancel(\''+b.id+'\')','r sm'):''}${ret?btn('Повторить возврат','A.refundRetry(\''+b.id+'\')','o sm'):''}</div></div>
+    ${act&&!ok?'<div class="msg warn" style="margin:8px 0 0">До начала игры осталось меньше 12 часов — самостоятельная отмена уже недоступна.</div>':''}</div>`;
+  }).join(''):`<div class="card">У вас пока нет активных бронирований. ${btn('Выбрать площадку',"go('catalog')",'sm')}</div>`);
 };
 
 P.team=()=>{
-  if(!S.team)return head('Команда','ВИ-06 «Создать команду и управлять составом игроков»')+msgBox()+`<div class="card"><h3>Создать команду</h3>
-    <label>Название</label><input type="text" id="tn" placeholder="Например, Минские Орлы"><label>Вид спорта</label><select id="ts">${opts(SPORTS,'Футбол')}</select>
-    <div class="row" style="margin-top:12px">${btn('Создать','A.teamNew()')}</div><p class="tag">Занятые названия: ${TAKEN.join(', ')} (АП-6.3).</p></div>`;
-  const isCap=role()==='captain',myIdx=S.team.members.findIndex(m=>m.login===S.user.login),me=myIdx>=0?S.team.members[myIdx]:null;
-  if(!isCap&&!me)return head('Команды','ВИ-06: участие в команде')+msgBox()+`<div class="card"><h3>Вы пока не состоите в команде</h3><p class="tag">Попросите капитана пригласить вас по логину <b>${esc(S.user.login)}</b>.</p></div>`;
-  if(!isCap&&me.st==='приглашён')return head('Приглашение в команду','ВИ-06: подтверждение участия')+msgBox()+`<div class="card"><h3>Вас пригласили в команду «${esc(S.team.name)}»</h3>
-    <p class="tag">Вид спорта: ${esc(S.team.sport||'Футбол')} · Рейтинг: ${S.team.rating||1200}</p>
-    <div class="row" style="margin-top:12px">${btn('Принять приглашение','A.invRes('+myIdx+',true)','g')}${btn('Отклонить','A.invRes('+myIdx+',false)','x')}</div></div>`;
-  const capM=S.team.members.find(m=>m.st==='капитан'),capNm=capM?((S.accounts[capM.login]&&S.accounts[capM.login].name)||capM.login):'—';
-  const pl=S.team.members.filter(m=>m.st==='в составе'||m.st==='капитан').length;
-  const poll=S.team.poll||{},pYes=Object.values(poll).filter(x=>x==='yes').length,pMay=Object.values(poll).filter(x=>x==='maybe').length,pNo=Object.values(poll).filter(x=>x==='no').length;
-  return head('Команда «'+esc(S.team.name)+'»',isCap?'ВИ-06: состав, CSV импорт/экспорт, опрос посещаемости и командный чат':'Просмотр состава, посещаемость и чат команды (управление составом — только у капитана, НФТ-6)')+`
-  <div class="thero"><div class="top"><div class="tlogo">${EMO[S.team.sport||'Футбол']||'⚽'}</div><div><div class="eb">Любительский ${esc((S.team.sport||'футбол').toLowerCase())} · Минск</div><h1>${esc(S.team.name)}</h1>
-   <div class="meta">Капитан ${esc(capNm)} · Рейтинг команды: <b>${S.team.rating||1200}</b></div></div><div class="rank"><b>${pad(S.team.members.length)}</b><span>в списке · ${pl} в составе</span></div></div>
-   ${isCap?`<div class="acts"><button class="btn w" onclick="copyTxt('https://sportslot.by/join/'+Math.random().toString(36).slice(2,8));toast('ok','Ссылка-приглашение скопирована')">Пригласить по ссылке</button>
-   <button class="btn" onclick="A.csvExport()">Экспорт CSV</button>
-   <label class="btn" style="margin:0;cursor:pointer">Импорт CSV<input type="file" accept=".csv,.txt" onchange="A.csvImport(this)" style="display:none"></label>
-   <button class="btn" style="margin-left:auto" onclick="go('tournaments')">Подать заявку на турнир</button></div>`:''}</div>
-  <div class="grid"><div class="card"><h3>${isCap?'Состав и приглашения':'Состав команды'}</h3>${isCap?`<div class="row" style="margin-bottom:12px"><input type="text" id="il" placeholder="email игрока" style="flex:1;min-width:150px"><input type="text" id="inm" placeholder="имя (опционально)" style="flex:1;min-width:140px">${btn('Пригласить','A.invite()','sm')}</div>`:''}
-   <div class="tbl-wrap"><table><tr><th>Игрок</th><th>Статус</th>${isCap?'<th></th>':''}</tr>${S.team.members.map((m,i)=>{const nm=(S.accounts[m.login]&&S.accounts[m.login].name)||m.name;return `<tr><td>${nm?`<b>${esc(nm)}</b><div class="tag">${esc(m.login)}</div>`:esc(m.login)}</td><td>${m.st==='в составе'||m.st==='капитан'?'<span class="chip ok">'+m.st+'</span>':'<span class="chip w">'+m.st+'</span>'}</td>
-   ${isCap?`<td>${m.st==='приглашён'?btn('принял','A.invRes('+i+',true)','g sm')+' '+btn('отклонил','A.invRes('+i+',false)','x sm'):m.st==='капитан'?'':btn('Исключить','A.kick('+i+')','r sm')}</td>`:''}</tr>`;}).join('')}</table></div></div>
+  const curTeam=myTeam();
+  const invites=myInvites();
+  const allTeamsCard=`<div class="card" style="margin-top:16px"><h3>Все команды сервиса (${S.teams.length})</h3>${S.teams.length?`<div class="tbl-wrap"><table><tr><th>Команда</th><th>Вид спорта</th><th>Капитан</th><th>В составе</th><th>Рейтинг</th></tr>${S.teams.slice().sort((a,b)=>(b.rating||1200)-(a.rating||1200)).map(tm=>`<tr class="${curTeam&&curTeam.id===tm.id?'me':''}"><td><b>${esc(tm.name)}</b>${curTeam&&curTeam.id===tm.id?' <span class="chip b">ваша</span>':''}</td><td>${EMO[tm.sport]||'⚽'} ${esc(tm.sport)}</td><td>${esc(teamCaptain(tm))}</td><td>${activeMembersCount(tm)}</td><td><b>${tm.rating||1200}</b></td></tr>`).join('')}</table></div>`:'<p class="tag">Пока не создано ни одной пользовательской команды.</p>'}</div>`;
+
+  // User is not currently an active member or captain of any team
+  if(!curTeam){
+    const invHtml=invites.length?`<div class="card"><h3>Входящие приглашения (${invites.length})</h3>${invites.map(tm=>{
+      const idx=tm.members.findIndex(m=>m.login===S.user.login&&m.st==='приглашён');
+      return `<div class="msg info" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><div><b>${EMO[tm.sport]||'⚽'} Команда «${esc(tm.name)}»</b><div class="tag">${esc(tm.sport)} · Капитан: ${esc(teamCaptain(tm))} · Рейтинг: ${tm.rating||1200}</div></div><div class="row">${btn('Принять приглашение','A.invRes(\''+tm.id+'\','+idx+',true)','g sm')}${btn('Отклонить','A.invRes(\''+tm.id+'\','+idx+',false)','x sm')}</div></div></div>`;
+    }).join('')}</div>`:'';
+
+    const createCard=`<div class="card"><h3>Создать свою команду</h3>
+      <p class="tag" style="margin-top:0">Соберите состав для тренировок и участия в городских турнирах.${role()==='player'?' При создании команды вы автоматически станете её капитаном.':''}</p>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:1;min-width:220px"><label>Название команды</label><input type="text" id="tn" placeholder="Например, Минский Спартак" style="width:100%"></div>
+        <div><label>Вид спорта</label><select id="ts">${opts(SPORTS,'Футбол')}</select></div>
+        <div>${btn('Создать команду','A.teamNew()')}</div>
+      </div>
+      <p class="tag" style="margin-top:12px">Или сообщите свой email <b>${esc(S.user.login)}</b> капитану существующей команды, чтобы получить приглашение.</p></div>`;
+
+    return head('Команды','Создайте собственную команду или примите приглашение в существующий состав')+msgBox()+invHtml+createCard+allTeamsCard;
+  }
+
+  // User belongs to curTeam (either as captain or active player)
+  const isCap=isCaptainOf(curTeam);
+  const pl=activeMembersCount(curTeam);
+  const poll=curTeam.poll||{};
+  const pYes=Object.values(poll).filter(x=>x==='yes').length;
+  const pMay=Object.values(poll).filter(x=>x==='maybe').length;
+  const pNo=Object.values(poll).filter(x=>x==='no').length;
+
+  const invBanner=invites.length?`<div class="card"><h3>Другие приглашения</h3>${invites.map(tm=>{
+    const idx=tm.members.findIndex(m=>m.login===S.user.login&&m.st==='приглашён');
+    return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span>Вас также пригласили в <b>«${esc(tm.name)}»</b> (${esc(tm.sport)})</span>${btn('Отклонить','A.invRes(\''+tm.id+'\','+idx+',false)','x sm')}</div></div>`;
+  }).join('')}</div>`:'';
+
+  return head('Команда «'+esc(curTeam.name)+'»',isCap?'Управление составом, приглашения, опрос посещаемости и командный чат':'Состав команды, отметка посещаемости и общий чат')+msgBox()+`
+  <div class="thero"><div class="top"><div class="tlogo">${EMO[curTeam.sport||'Футбол']||'⚽'}</div><div><div class="eb">Любительский ${esc((curTeam.sport||'футбол').toLowerCase())} · Минск</div><h1>${esc(curTeam.name)}</h1>
+   <div class="meta">Капитан ${esc(teamCaptain(curTeam))} · Рейтинг команды: <b>${curTeam.rating||1200}</b></div></div><div class="rank"><b>${pad(curTeam.members.length)}</b><span>в списке · ${pl} в составе</span></div></div>
+   <div class="acts">${isCap
+     ?`<button class="btn w" onclick="copyTxt('https://sportslot.by/join/${esc(curTeam.id)}');toast('ok','Ссылка-приглашение скопирована')">Пригласить по ссылке</button>
+      <button class="btn" onclick="A.csvExport('${esc(curTeam.id)}')">Экспорт CSV</button>
+      <label class="btn" style="margin:0;cursor:pointer">Импорт CSV<input type="file" accept=".csv,.txt" onchange="A.csvImport('${esc(curTeam.id)}',this)" style="display:none"></label>
+      <button class="btn" onclick="go('tournaments')">Подать заявку на турнир</button>
+      <button class="btn danger" style="margin-left:auto" onclick="A.disbandOpen('${esc(curTeam.id)}')">Распустить команду</button>`
+     :`<button class="btn w" onclick="go('tournaments')">Турниры</button>
+      <button class="btn danger" style="margin-left:auto" onclick="A.leaveTeam('${esc(curTeam.id)}')">Покинуть команду</button>`}</div></div>
+  <div class="grid"><div class="card"><h3>${isCap?'Состав и приглашения':'Состав команды'}</h3>${isCap?`<div class="row" style="margin-bottom:12px"><input type="text" id="il" placeholder="email игрока" style="flex:1;min-width:150px"><input type="text" id="inm" placeholder="имя (опционально)" style="flex:1;min-width:140px">${btn('Пригласить','A.invite(\''+curTeam.id+'\')','sm')}</div>`:''}
+   <div class="tbl-wrap"><table><tr><th>Игрок</th><th>Статус</th>${isCap?'<th></th>':''}</tr>${curTeam.members.map((m,i)=>{
+     const nm=(S.accounts[m.login]&&S.accounts[m.login].name)||m.name;
+     return `<tr><td>${nm?`<b>${esc(nm)}</b><div class="tag">${esc(m.login)}</div>`:esc(m.login)}</td><td>${m.st==='в составе'||m.st==='капитан'?'<span class="chip ok">'+m.st+'</span>':'<span class="chip w">'+m.st+'</span>'}</td>
+     ${isCap?`<td>${m.st==='приглашён'?btn('принять','A.invRes(\''+curTeam.id+'\','+i+',true)','g sm')+' '+btn('отклонить','A.invRes(\''+curTeam.id+'\','+i+',false)','x sm'):m.st==='капитан'?'':btn('Исключить','A.kick(\''+curTeam.id+'\','+i+')','r sm')}</td>`:''}</tr>`;
+   }).join('')}</table></div></div>
   <div class="card"><h3>Посещаемость и чат команды</h3>
    <div class="msg info" style="margin-bottom:12px"><b>Ближайший матч / тренировка:</b> Придут: <b>${pYes}</b> · Вопрос: <b>${pMay}</b> · Нет: <b>${pNo}</b>
-    <div class="row" style="margin-top:8px">${btn('Приду ✓',"A.pollVote('yes')",'g sm')}${btn('Под вопросом',"A.pollVote('maybe')",'o sm')}${btn('Не смогу',"A.pollVote('no')",'x sm')}</div></div>
-   <div class="chat-box">${(S.team.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small>${esc((S.accounts[c.u]&&S.accounts[c.u].name)||c.u)} · ${fmtFull(c.t)}</small>${esc(c.txt)}</div>`).join('')}</div>
-   <div class="row"><input type="text" id="chtxt" placeholder="Сообщение команде..." style="flex:1" onkeydown="if(event.key==='Enter')A.chatSend()">${btn('Отправить','A.chatSend()','sm')}</div></div></div>`;
+    <div class="row" style="margin-top:8px">${btn('Приду ✓',"A.pollVote('"+curTeam.id+"','yes')",'g sm')}${btn('Под вопросом',"A.pollVote('"+curTeam.id+"','maybe')",'o sm')}${btn('Не смогу',"A.pollVote('"+curTeam.id+"','no')",'x sm')}</div></div>
+   <div class="chat-box">${(curTeam.chat||[]).map(c=>`<div class="cmsg ${S.user&&c.u===S.user.login?'me':''}"><small>${esc(displayName(c.u))} · ${fmtFull(c.t)}</small>${esc(c.txt)}</div>`).join('')}</div>
+   <div class="row"><input type="text" id="chtxt" placeholder="Сообщение команде..." style="flex:1" onkeydown="if(event.key==='Enter')A.chatSend('${curTeam.id}')">${btn('Отправить','A.chatSend(\''+curTeam.id+'\')','sm')}</div></div></div>`+invBanner+allTeamsCard;
 };
 
 P.tournaments=()=>{
   const org=role()==='organizer';
-  return head('Турниры','ВИ-07 «Создать турнир и подать заявку команды», ВИ-08 «Автоматически построить сетку и календарь»')+msgBox()+
-  (org?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Новый турнир (Организатор)</h3>${btn('⚡ Тест на 32 команды (ТК-06, ФТ-8)','A.test32()','l sm')}</div>
+  const capT=myCaptainTeam();
+  const userT=myTeam();
+  return head('Турниры','Участвуйте в городских соревнованиях или организуйте собственный турнир с автоматическим расписанием')+msgBox()+
+  (role()==='captain'&&!capT?`<div class="msg info"><div class="row" style="justify-content:space-between"><span>Чтобы заявить команду на турнир, сначала создайте свою команду.</span>${btn('Создать команду',"go('team')",'sm')}</div></div>`:'')+
+  (org?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Новый турнир</h3>${btn('⚡ Быстрый турнир (32 команды)','A.quick32()','l sm')}</div>
    <div class="row" style="margin-top:8px">
     <div><label>Название</label><input type="text" id="tnm" placeholder="Кубок осени"></div>
     <div><label>Вид спорта</label><select id="tsp">${opts(SPORTS,'Футбол')}</select></div>
     <div><label>Формат</label><select id="tfm"><option value="playoff">Плей-офф</option><option value="round">Круговая система</option><option value="groups">Группы с плей-офф</option></select></div>
     <div><label>Макс. команд</label><input type="number" id="tmx" value="8" min="2" max="32" style="width:85px"></div>
     <div><label>Заявки до</label><input type="date" id="tdl" value="${ymd(now()+7*D)}"></div></div>
-    <label>Регламент</label><input type="text" id="trg" placeholder="Например: 2 тайма по 20 мин" style="width:100%">
+    <label>Регламент</label><input type="text" id="trg" placeholder="Например: 2 тайма по 20 мин, формат 5х5" style="width:100%">
     <div class="row" style="margin-top:12px">${btn('Создать турнир и открыть приём заявок','A.tNew()')}</div></div>`:'')+
-  S.tournaments.map(tr=>{const exp=tr.deadline<now(),fm={playoff:'плей-офф',round:'круговая',groups:'группы с плей-офф'}[tr.format];
-   return `<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${esc(tr.name)} <span class="chip b">${fm}</span> ${tr.status==='built'?'<span class="chip ok">сетка построена</span>':exp?'<span class="chip e">приём окончен</span>':'<span class="chip w">приём заявок</span>'}</h3>
-   <div class="tag">${esc(tr.sport)} · заявок: ${tr.teams.length} из ${tr.max} · приём до ${fmtDT(tr.deadline).slice(0,5)} · ${esc(tr.reg||'')}</div>
-   <div class="tag">Команды: ${tr.teams.slice(0,10).map(n=>S.team&&n===S.team.name?'<b style="color:var(--ok)">'+esc(n)+' (ваша)</b>':esc(n)).join(', ')}${tr.teams.length>10?' и ещё '+(tr.teams.length-10):''}</div></div>
-   <div class="row">${role()==='captain'?(S.team&&tr.teams.includes(S.team.name)?'<span class="chip ok" style="padding:8px 14px">✓ Заявка подана</span>':tr.status==='built'?'<span class="chip">Приём закрыт</span>':btn('Подать заявку','A.apply(\''+tr.id+'\')','g sm')):''}
-   ${org&&tr.status==='open'&&!exp?btn('Демо: +соперники','A.demoTeams(\''+tr.id+'\')','l sm'):''}${org&&tr.status!=='built'?btn('Построить сетку','A.build(\''+tr.id+'\')','o sm'):''}${tr.status==='built'?btn('Таблица и сетка','A.pickT(\''+tr.id+'\');go(\'table\')','l sm'):''}</div></div></div>`}).join('');
+  S.tournaments.map(tr=>{
+    const exp=tr.deadline<now(),fm={playoff:'плей-офф',round:'круговая',groups:'группы с плей-офф'}[tr.format];
+    let capAction='';
+    if(capT){
+      if(tr.teams.includes(capT.name))capAction=`<span class="chip ok" style="padding:8px 14px">✓ Заявлена «${esc(capT.name)}»</span>`;
+      else if(tr.status==='built')capAction='<span class="chip">Приём закрыт</span>';
+      else capAction=btn('Подать заявку («'+esc(capT.name)+'»)','A.apply(\''+tr.id+'\')','g sm');
+    }else if(role()==='captain'&&tr.status==='open'&&!exp){
+      capAction=btn('Создать команду для заявки',"go('team')",'l sm');
+    }
+    return `<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${esc(tr.name)} <span class="chip b">${fm}</span> ${tr.status==='built'?'<span class="chip ok">сетка готова</span>':exp?'<span class="chip e">приём закрыт</span>':'<span class="chip w">приём заявок</span>'}</h3>
+    <div class="tag">${esc(tr.sport)} · заявок: ${tr.teams.length} из ${tr.max} · приём до ${fmtDT(tr.deadline).slice(0,5)} · ${esc(tr.reg||'')}</div>
+    <div class="tag">Команды: ${tr.teams.slice(0,10).map(n=>userT&&n===userT.name?'<b style="color:var(--ok)">'+esc(n)+' (ваша)</b>':esc(n)).join(', ')}${tr.teams.length>10?' и ещё '+(tr.teams.length-10):''}</div></div>
+    <div class="row">${capAction}${org&&tr.status==='open'&&!exp?btn('Добавить соперников','A.addOpponents(\''+tr.id+'\')','l sm'):''}${org&&tr.status!=='built'?btn('Построить сетку','A.build(\''+tr.id+'\')','o sm'):''}${tr.status==='built'?btn('Таблица и сетка','A.pickT(\''+tr.id+'\');go(\'table\')','l sm'):''}</div></div></div>`;
+  }).join('');
 };
 
 P.table=()=>{
   const built=S.tournaments.filter(tr=>tr.status==='built');
-  if(!built.length)return head('Турнирная таблица','ВИ-09 «Просмотреть публичную турнирную таблицу» (доступна без регистрации)')+`<div class="card">Пока нет турниров с построенной сеткой. Организатор может построить её в разделе «Турниры».</div>`;
+  if(!built.length)return head('Турнирная таблица','Актуальные результаты, сетки и расписание всех городских турниров')+`<div class="card">Пока нет опубликованных турнирных сеток. Организатор может сформировать сетку в разделе «Турниры».</div>`;
   if(!built.find(tr=>tr.id===S.curT))S.curT=built[0].id;
+  const userT=myTeam();
   const tr=S.tournaments.find(x=>x.id===S.curT),M=S.matches.filter(m=>m.t===tr.id),rounds=[...new Set(M.map(m=>m.round))];
-  const lb=S.lastBuild&&S.lastBuild.tid===tr.id?`<div class="msg ok">Сетка и календарь построены за <b>${S.lastBuild.sec.toFixed(3)} с</b> (≤ 30 с, ФТ-8); переносов из-за пересечений: ${S.lastBuild.moved}.</div>`:'';
-  const mc=m=>{const cls=m.status==='confirmed'?'done':m.status==='pending'?'pend':m.status==='disputed'?'disp':'';
+  const lb=S.lastBuild&&S.lastBuild.tid===tr.id?`<div class="msg ok">Сетка и календарь сформированы за <b>${S.lastBuild.sec.toFixed(3)} с</b> · автоматических переносов для исключения пересечений: ${S.lastBuild.moved}.</div>`:'';
+  const mc=m=>{
+    const cls=m.status==='confirmed'?'done':m.status==='pending'?'pend':m.status==='disputed'?'disp':'';
     const stt={wait:'ожидается',pending:'ждёт подтверждения',confirmed:'подтверждён',disputed:'оспорен'}[m.status];
     const win=m.sa!=null&&m.sb!=null?(m.sa>m.sb?'a':m.sb>m.sa?'b':''):'';
     return `<div class="m ${cls}"><div class="mt${win==='a'?' win':''}"><span>${esc(m.a||'Ожидается')}</span><b>${m.sa!=null?m.sa:'–'}</b></div><div class="mt${win==='b'?' win':''}"><span>${esc(m.b||'Ожидается')}</span><b>${m.sb!=null?m.sb:'–'}</b></div>
-      <div class="mi">${m.slot?fmtDT(m.slot.at)+' · '+esc(venue(m.slot.k.split('|')[0]).name):'слот не назначен'}<br><span class="mst">${stt}</span></div></div>`};
-  return head('Турнирная таблица','ВИ-09 · обновляется не позднее чем через 1 минуту после подтверждения результата (ФТ-10)')+lb+`
+      <div class="mi">${m.slot?fmtDT(m.slot.at)+' · '+esc(venue(m.slot.k.split('|')[0]).name):'время уточняется'}<br><span class="mst">${stt}</span></div></div>`;
+  };
+  return head('Турнирная таблица','Результаты обновляются сразу после подтверждения счёта капитанами команд')+lb+`
   <div class="card no-print"><div class="row" style="justify-content:space-between"><div class="row"><label style="margin:0">Турнир</label><select onchange="A.pickT(this.value)">${built.map(x=>`<option value="${x.id}" ${x.id===tr.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
     <div class="row">${btn('📅 Календарь (.ics)','A.icsTournament(\''+tr.id+'\')','l sm')}${btn('🖨 Печать / PDF','window.print()','l sm')}</div></div></div>
-  <div class="grid"${rounds.length>2?' style="grid-template-columns:1fr"':''}><div class="card"><h3>Таблица</h3><div class="tbl-wrap">${(tr.format==='groups'?['A','B']:[null]).map(g=>(g?`<h4 style="margin:12px 0 6px;color:var(--pri)">Группа ${g==='A'?'А':'Б'}</h4>`:'')+`<table><tr><th>#</th><th>Команда</th><th>И</th><th>В-Н-П</th><th>Мячи</th><th>О</th></tr>${standings(tr.id,g||undefined).map((r,i)=>`<tr class="${S.team&&r.n===S.team.name?'me':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.g}</td><td>${r.w}-${r.d}-${r.l}</td><td>${r.gf}:${r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</table>`).join('')}</div></div>
+  <div class="grid"${rounds.length>2?' style="grid-template-columns:1fr"':''}><div class="card"><h3>Таблица</h3><div class="tbl-wrap">${(tr.format==='groups'?['A','B']:[null]).map(g=>(g?`<h4 style="margin:12px 0 6px;color:var(--pri)">Группа ${g==='A'?'А':'Б'}</h4>`:'')+`<table><tr><th>#</th><th>Команда</th><th>И</th><th>В-Н-П</th><th>Мячи</th><th>О</th></tr>${standings(tr.id,g||undefined).map((r,i)=>`<tr class="${userT&&r.n===userT.name?'me':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.g}</td><td>${r.w}-${r.d}-${r.l}</td><td>${r.gf}:${r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</table>`).join('')}</div></div>
   <div class="card"><h3>Календарь и сетка</h3><div class="bracket">${rounds.map(r=>`<div class="bcol"><h4>${esc(r)}</h4>${M.filter(m=>m.round===r).map(mc).join('')}</div>`).join('')}</div></div></div>`;
 };
 
 P.results=()=>{
   const ts=S.tournaments.filter(tr=>tr.status==='built');
-  if(!ts.length)return head('Результаты матчей','ВИ-10, ВИ-11')+`<div class="card">Нет матчей: сначала организатор строит сетку (раздел «Турниры»).</div>`;
+  if(!ts.length)return head('Результаты матчей','Ввод, подтверждение и корректировка счёта турнирных игр')+`<div class="card">Пока нет активных матчей. Сначала необходимо построить турнирную сетку в разделе «Турниры».</div>`;
   const M=S.matches.filter(m=>m.a&&m.b),m=S.matches.find(x=>x.id===S.curM)||M[0];
-  if(!m)return head('Результаты матчей','ВИ-10')+`<div class="card">Ожидаются участники матчей.</div>`;
+  if(!m)return head('Результаты матчей','Ввод и подтверждение счёта')+`<div class="card">Ожидается определение пар участников.</div>`;
   S.curM=m.id;
   const r=role(),stc={wait:'ожидается',pending:'ждёт подтверждения',confirmed:'подтверждён',disputed:'оспорен'}[m.status];
   const sel=`<div class="card"><div class="row"><label style="margin:0">Матч</label><select onchange="A.pickM(this.value)">${M.map(x=>`<option value="${x.id}" ${x.id===m.id?'selected':''}>${esc(S.tournaments.find(tr=>tr.id===x.t).name)} · ${esc(x.a)} — ${esc(x.b)} (${{wait:'ожидается',pending:'ждёт подтверждения',confirmed:'подтверждён',disputed:'оспорен'}[x.status]})</option>`).join('')}</select></div></div>`;
   let body='';
   if(r==='judge'){
     const j=S.judge,acts=(j.touched?1:0)+(j.rd?1:0);
-    body=m.status==='wait'?`<div class="phone"><div class="msg info" style="margin-bottom:8px"><b>Судейский протокол</b> · действий: ${acts}/3</div>
-      <div class="card"><h3>1. Счёт (ФТ-9)</h3><div class="score"><div class="tm">${esc(m.a)}<div class="row"><button onclick="A.jInc('a',-1)">−</button><button onclick="A.jInc('a',1)">+</button></div></div><div class="num">${j.a} : ${j.b}</div>
+    body=m.status==='wait'?`<div class="phone"><div class="msg info" style="margin-bottom:8px"><b>Судейский протокол</b> · шагов: ${acts}/3</div>
+      <div class="card"><h3>1. Счёт матча</h3><div class="score"><div class="tm">${esc(m.a)}<div class="row"><button onclick="A.jInc('a',-1)">−</button><button onclick="A.jInc('a',1)">+</button></div></div><div class="num">${j.a} : ${j.b}</div>
         <div class="tm">${esc(m.b)}<div class="row"><button onclick="A.jInc('b',-1)">−</button><button onclick="A.jInc('b',1)">+</button></div></div></div></div>
       <div class="card"><h3>2. Замечания</h3><div class="row">${['Без замечаний','Жёлтая карточка','Удаление'].map(x=>`<button class="btn sm ${j.rem===x?'':'l'}" onclick="A.jRem('${x}')">${x}</button>`).join('')}</div>
         <input type="text" id="jnote" placeholder="Комментарий (опционально)" style="width:100%;margin-top:8px;padding:8px 10px;font-size:13px"></div>
       ${btn('3. Сохранить и отправить капитанам','A.jSend()','g','style="width:100%"')}</div>`
-      :`<div class="msg info">Результат уже введён: ${m.sa}:${m.sb} · статус «${stc}». Изменить может только организатор (ВИ-11).</div>`;
+      :`<div class="msg info">Результат уже зафиксирован: ${m.sa}:${m.sb} · статус «${stc}». Корректировка подтверждённого счёта доступна организатору.</div>`;
   }else if(r==='captain'){
     body=m.status==='pending'?`<div class="card"><h3>Подтверждение результата</h3><p>${esc(m.a)} <b>${m.sa}:${m.sb}</b> ${esc(m.b)}</p>
       <div class="row">${btn('Подтвердить («'+esc(m.a)+'»)',"A.confirm('"+m.id+"','a')",'g',m.conf.a?'disabled':'')}${btn('Подтвердить («'+esc(m.b)+'»)',"A.confirm('"+m.id+"','b')",'g',m.conf.b?'disabled':'')}${btn('Оспорить…',"A.disputeOpen('"+m.id+"')",'x')}</div>
-      <p class="tag">Подтверждение: ${m.conf.a?'✓':'—'} / ${m.conf.b?'✓':'—'}</p></div>`
-      :`<div class="msg info">${m.status==='wait'?'Результат ещё не введён судьёй.':'Статус матча: '+stc+(m.sa!=null?' · счёт '+m.sa+':'+m.sb:'')}</div>`;
+      <p class="tag">Подтверждения капитанов: ${m.conf.a?'✓':'—'} / ${m.conf.b?'✓':'—'}</p></div>`
+      :`<div class="msg info">${m.status==='wait'?'Судья ещё не внёс счёт этого матча.':'Статус матча: '+stc+(m.sa!=null?' · счёт '+m.sa+':'+m.sb:'')}</div>`;
   }else{
-    body=(m.status==='confirmed'||m.status==='disputed')?`<div class="card"><h3>Исправление результата (ВИ-11)</h3><p>Сейчас: ${esc(m.a)} <b>${m.sa}:${m.sb}</b> ${esc(m.b)} · ${stc}</p>
-      <div class="row"><input type="number" id="fa" value="${m.sa}" min="0" style="width:70px"> : <input type="number" id="fb" value="${m.sb}" min="0" style="width:70px"><input type="text" id="fr" placeholder="Причина (обязательно)" style="flex:1;min-width:200px">${btn('Сохранить исправление','A.fix(\''+m.id+'\')','o')}</div></div>`
-      :`<div class="msg info">Статус матча: ${stc}. Исправить можно подтверждённый или оспоренный результат.</div>`;
+    body=(m.status==='confirmed'||m.status==='disputed')?`<div class="card"><h3>Корректировка результата</h3><p>Текущий счёт: ${esc(m.a)} <b>${m.sa}:${m.sb}</b> ${esc(m.b)} · ${stc}</p>
+      <div class="row"><input type="number" id="fa" value="${m.sa}" min="0" style="width:70px"> : <input type="number" id="fb" value="${m.sb}" min="0" style="width:70px"><input type="text" id="fr" placeholder="Причина изменения (обязательно)" style="flex:1;min-width:200px">${btn('Сохранить исправление','A.fix(\''+m.id+'\')','o')}</div></div>`
+      :`<div class="msg info">Статус матча: ${stc}. Корректировать можно подтверждённый или оспоренный результат.</div>`;
   }
-  const hist=m.hist.length?`<div class="card"><h3>История изменений (ФТ-9)</h3><div class="tbl-wrap"><table>${m.hist.map(h=>`<tr><td>${fmtFull(h.t)}</td><td>${esc(h.who)}</td><td>${esc(h.x)}</td></tr>`).join('')}</table></div></div>`:'';
-  return head('Результаты матчей','ВИ-10 «Ввести и подтвердить результат матча» (судья → капитаны), ВИ-11 «Исправить результат» (организатор)')+msgBox()+sel+body+hist;
+  const hist=m.hist.length?`<div class="card"><h3>История изменений</h3><div class="tbl-wrap"><table>${m.hist.map(h=>`<tr><td>${fmtFull(h.t)}</td><td>${esc(h.who)}</td><td>${esc(h.x)}</td></tr>`).join('')}</table></div></div>`:'';
+  return head('Результаты матчей','Фиксация счёта судьёй, подтверждение капитанами и история корректировок')+msgBox()+sel+body+hist;
 };
 
 P.owner=()=>{
-  const mine=S.venues.filter(v=>v.owner===S.user.login||v.owner==='owner@example.by'),v=venue(S.owner.vid)||mine[0],d=S.owner.date;
-  const sl=[];for(let h=v.from;h<v.to;h++){const k=keyOf(v.id,d,h);sl.push({h,k,s:slotSt(k)})}
-  const bks=S.bookings.filter(b=>b.vid===v.id),rev=bks.filter(b=>!/Отменена/.test(b.status)).reduce((a,b)=>a+b.price,0);
+  const mine=S.venues.filter(v=>v.owner===S.user.login||v.owner==='owner@example.by');
+  const v=venue(S.owner.vid)||mine[0]||S.venues[0],d=S.owner.date;
+  const sl=[];for(let h=v.from;h<v.to;h++){const k=keyOf(v.id,d,h);sl.push({h,k,s:slotSt(k)});}
+  const bks=S.bookings.filter(b=>b.vid===v.id&&!/Отменена/.test(b.status));
+  const rev=bks.reduce((a,b)=>a+b.price,0);
   const hs=(id,cur)=>`<select id="${id}">${Array.from({length:24},(_,i)=>`<option ${i===cur?'selected':''}>${i}</option>`).join('')}</select>`;
   const nb=sl.filter(x=>x.s.status==='booked').length,load=Math.round(nb/Math.max(1,sl.length)*100);
-  return head('Всё под контролем','ВИ-05 «Управлять расписанием, ценами и слотами» · Отчёты и аналитика',`<div class="datep">${esc(v.name)} · ${d}</div>`)+msgBox()+`
+  return head('Управление площадкой','Настраивайте график работы, тарифы, технические паузы и отслеживайте загрузку в реальном времени',`<div class="datep">${esc(v.name)} · ${d}</div>`)+msgBox()+`
   <div class="kpis"><div class="kpi"><small>Загрузка площадки</small>${ic('trend')}<b>${load} %</b><span>занято слотов: ${nb} из ${sl.length}</span></div>
-   <div class="kpi"><small>Бронирования</small>${ic('book')}<b>${bks.length}</b><span>политика отмены за 12 ч активна</span></div>
-   <div class="kpi"><small>Выручка (BYN)</small>${ic('trend')}<b>${rev.toFixed(0)} BYN</b><span>по действующим броням</span></div>
-   <div class="kpi"><small>Безопасность</small>${ic('shield')}<b>Защита активна</b><span>RBAC · журнал аудита</span></div></div>
+   <div class="kpi"><small>Активные брони</small>${ic('book')}<b>${bks.length}</b><span>правило отмены за 12 ч активно</span></div>
+   <div class="kpi"><small>Выручка</small>${ic('trend')}<b>${rev.toFixed(0)} BYN</b><span>по действующим броням</span></div>
+   <div class="kpi"><small>Защита расписания</small>${ic('shield')}<b>Активна</b><span>контроль двойных броней и аудит</span></div></div>
   <div class="card no-print"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row">
    <div><label>Площадка</label><select onchange="A.ownVenue(this.value)">${mine.map(x=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
    <div><label>Дата</label><input type="date" value="${d}" onchange="A.ownDate(this.value)"></div>
@@ -1267,55 +1938,61 @@ P.owner=()=>{
    <div style="align-self:end">${btn('Сохранить','A.tariff()','sm')}</div></div>
    <div class="row" style="align-self:end">${btn('+ Площадка','A.addVenueOpen()','l sm')}${btn('📊 CSV','A.ownerCsv()','l sm')}${btn('🖨 PDF','window.print()','l sm')}</div></div></div>
   <div class="card"><h3>Расписание, цены и технические слоты · ${d}</h3><div class="oslots">${sl.map(x=>{const st=x.s.status;
-   return `<div class="os s-${st}"><b class="t">${pad(x.h)}:00–${pad(x.h+1)}:00</b><span class="p">${v.price} BYN</span><b>${{free:'Доступен',booked:'Оплачен',hold:'Удержание',block:'Заблокирован'}[st]}</b><br>
-   ${st==='free'?`<a href="#" onclick="A.block('${x.k}');return false">заблокировать</a>`:st==='block'?`<a href="#" onclick="A.unblock('${x.k}');return false">разблокировать</a>`:st==='booked'&&x.s.bid?`<a href="#" onclick="A.block('${x.k}');return false">заблокировать (отмена)</a>`:''}</div>`}).join('')}</div></div>
-  <div class="card"><h3>Бронирования площадки</h3>${bks.length?`<div class="tbl-wrap"><table><tr><th>№</th><th>Слот</th><th>Игрок</th><th>Статус</th><th></th></tr>${bks.map(b=>`<tr><td>${b.id}</td><td>${esc(keyLabel(b.key))}</td><td>${esc(b.user)}</td><td>${stChip(b.status)}</td>
-   <td>${b.status==='Подтверждена'?btn('Подтвердить','A.ownConfirm(\''+b.id+'\')','g sm')+' '+btn('Отменить','A.ownCancel(\''+b.id+'\')','r sm'):''}</td></tr>`).join('')}</table></div>`:'<span class="tag">Броней пока нет.</span>'}</div>`;
+   return `<div class="os s-${st}"><b class="t">${pad(x.h)}:00–${pad(x.h+1)}:00</b><span class="p">${v.price} BYN</span><b>${{free:'Доступен',booked:'Оплачен',hold:'Удержание',block:'Закрыт'}[st]}</b><br>
+   ${st==='free'?`<a href="#" onclick="A.block('${x.k}');return false">закрыть слот</a>`:st==='block'?`<a href="#" onclick="A.unblock('${x.k}');return false">открыть слот</a>`:st==='booked'&&x.s.bid?`<a href="#" onclick="A.block('${x.k}');return false">закрыть (с возвратом)</a>`:''}</div>`;}).join('')}</div></div>
+  <div class="card"><h3>Активные бронирования площадки</h3>${bks.length?`<div class="tbl-wrap"><table><tr><th>№</th><th>Слот</th><th>Игрок</th><th>Статус</th><th></th></tr>${bks.map(b=>`<tr><td>${b.id}</td><td>${esc(keyLabel(b.key))}</td><td>${esc(displayName(b.user))}</td><td>${stChip(b.status)}</td>
+   <td>${b.status==='Подтверждена'?btn('Подтвердить','A.ownConfirm(\''+b.id+'\')','g sm')+' '+btn('Отменить','A.ownCancel(\''+b.id+'\')','r sm'):''}</td></tr>`).join('')}</table></div>`:'<span class="tag">Активных бронирований пока нет.</span>'}</div>`;
 };
 
 P.admin=()=>{
   const f=S.auditF,tb=S.adminTab||'audit';
   const rows=S.audit.filter(a=>(!f.q||(a.u+' '+a.ev).toLowerCase().includes(f.q.toLowerCase()))&&(!f.cat||(a.cat||'general')===f.cat));
-  return head('Администратор системы','ВИ-12 «Просмотреть журнал аудита» · Управление ролями и ПДн (НФТ-6, СТ-5, Треб. 12)')+msgBox()+`
-  <div class="pills"><button class="pill ${tb==='audit'?'on':''}" onclick="A.adminTab('audit')">Журнал аудита (${S.audit.length})</button><button class="pill ${tb==='users'?'on':''}" onclick="A.adminTab('users')">Пользователи и роли (${Object.keys(S.accounts).length})</button></div>
+  return head('Панель администратора','Контроль безопасности, журнал событий и управление ролями пользователей')+msgBox()+`
+  <div class="pills"><button class="pill ${tb==='audit'?'on':''}" onclick="A.adminTab('audit')">Журнал событий (${S.audit.length})</button><button class="pill ${tb==='users'?'on':''}" onclick="A.adminTab('users')">Пользователи и роли (${Object.keys(S.accounts).length})</button></div>
   ${tb==='audit'?`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row">
     <input type="text" placeholder="Поиск по пользователю или событию" value="${esc(f.q)}" oninput="A.auditF('q',this.value)" style="min-width:240px">
-    <select onchange="A.auditF('cat',this.value)"><option value="">Все категории</option>${['auth','security','booking','tournament','owner','business','notify'].map(c=>`<option value="${c}" ${f.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <select onchange="A.auditF('cat',this.value)"><option value="">Все категории</option>${Object.entries(CAT_LABELS).map(([k,lbl])=>`<option value="${k}" ${f.cat===k?'selected':''}>${lbl}</option>`).join('')}</select></div>
     ${btn('📊 Экспорт CSV','A.auditCsv()','l sm')}</div>
-    ${rows.length?`<div class="tbl-wrap"><table><tr><th>Время</th><th>Пользователь</th><th>Категория</th><th>Событие</th></tr>${rows.slice(0,S.auditN||8).map(a=>`<tr><td>${fmtFull(a.t)}</td><td>${esc(a.u)}</td><td><span class="chip">${esc(a.cat||'general')}</span></td><td>${esc(a.ev)}</td></tr>`).join('')}</table></div>
-    <div class="row" style="margin-top:10px"><span class="tag">Показано ${Math.min(rows.length,S.auditN||8)} из ${rows.length}</span>${rows.length>(S.auditN||8)?btn('Показать ещё','A.more()','l sm'):''}</div>`:'<p class="tag">Записей не найдено (АП-12.1).</p>'}</div>`
-  :`<div class="card"><h3>Учётные записи (маскирование ПДн по Треб. 12)</h3><div class="tbl-wrap"><table><tr><th>Имя</th><th>Email / Телефон</th><th>Роль</th><th>Статус</th><th>Действия</th></tr>
-    ${Object.entries(S.accounts).map(([login,a])=>{const rev=S.revealPII[login];return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(rev?login+' · '+(a.phone||'—'):maskPII(login)+' · '+maskPII(a.phone))}</td>
+    ${rows.length?`<div class="tbl-wrap"><table><tr><th>Время</th><th>Пользователь</th><th>Категория</th><th>Событие</th></tr>${rows.slice(0,S.auditN||8).map(a=>`<tr><td>${fmtFull(a.t)}</td><td>${esc(a.u)}</td><td><span class="chip">${esc(CAT_LABELS[a.cat]||a.cat||'Общее')}</span></td><td>${esc(a.ev)}</td></tr>`).join('')}</table></div>
+    <div class="row" style="margin-top:10px"><span class="tag">Показано ${Math.min(rows.length,S.auditN||8)} из ${rows.length}</span>${rows.length>(S.auditN||8)?btn('Показать ещё','A.more()','l sm'):''}</div>`:'<p class="tag">Подходящих записей не найдено.</p>'}</div>`
+  :`<div class="card"><h3>Учётные записи пользователей</h3><div class="tbl-wrap"><table><tr><th>Имя</th><th>Контакты</th><th>Роль</th><th>Статус</th><th>Действия</th></tr>
+    ${Object.entries(S.accounts).map(([login,a])=>{
+      const rev=S.revealPII[login];
+      return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(rev?login+' · '+(a.phone||'—'):maskContact(login)+' · '+maskContact(a.phone))}</td>
       <td><select onchange="A.setRole('${login}',this.value)" style="padding:5px 8px;font-size:13px">${Object.keys(I18N.ru.roles).filter(r=>r!=='guest').map(r=>`<option value="${r}" ${a.role===r?'selected':''}>${t('roles.'+r)}</option>`).join('')}</select></td>
       <td>${a.blocked?'<span class="chip e">Заблокирован</span>':'<span class="chip ok">Активен</span>'}</td>
-      <td class="row">${btn(rev?'Скрыть ПДн':'Показать ПДн','A.revealPII(\''+login+'\')','l sm')}${btn(a.blocked?'Разблок.':'Блок.','A.toggleBlock(\''+login+'\')',a.blocked?'g sm':'r sm')}</td></tr>`}).join('')}</table></div></div>`}`;
+      <td class="row">${btn(rev?'Скрыть контакты':'Показать контакты','A.revealPII(\''+login+'\')','l sm')}${btn(a.blocked?'Разблок.':'Блок.','A.toggleBlock(\''+login+'\')',a.blocked?'g sm':'r sm')}</td></tr>`;
+    }).join('')}</table></div></div>`}`;
 };
 
 P.customer=()=>{
-  const paid=S.bookings.filter(b=>!/Отменена/.test(b.status)),fee=paid.reduce((n,b)=>n+b.fee,0),sum=paid.reduce((n,b)=>n+b.total,0);
-  const hist=S.audit.filter(a=>/комиссия изменена/.test(a.ev)).slice(0,6);
-  return head('Заказчик проекта','ВИ-17 «Настроить комиссию сервиса» · Бизнес-аналитика (БТ-3)',`<div class="datep">${dateRu()}</div>`)+msgBox()+`
-  <div class="kpis"><div class="kpi"><small>Комиссия сервиса</small>${ic('trend')}<b>${S.commission} %</b><span>с онлайн-бронирований (БТ-3)</span></div>
-   <div class="kpi"><small>Брони</small>${ic('book')}<b>${paid.length}</b><span>на сумму ${sum.toFixed(2)} BYN</span></div>
-   <div class="kpi"><small>Доход сервиса</small>${ic('shield')}<b>${fee.toFixed(2)} BYN</b><span>сборы по действующим броням</span></div>
-   <div class="kpi"><small>Аудитория и площадки</small>${ic('user')}<b>${Object.keys(S.accounts).length} / ${S.venues.length}</b><span>аккаунтов / партнёрских площадок</span></div></div>
-  <div class="card"><h3>Размер комиссии с онлайн-бронирований (БТ-3)</h3><div class="row"><input type="text" id="cm" value="${S.commission}" style="width:90px"> % ${btn('Сохранить','A.setComm()')}</div>
-   <p class="tag">Допустимо 0–100 %. Новое значение применяется к новым бронированиям без доработки программы. Попробуйте ввести «abc» или «150» (АП-17.1).</p></div>
-  <div class="card"><h3>История изменений комиссии</h3>${hist.length?`<table><tr><th>Время</th><th>Пользователь</th><th>Событие</th></tr>${hist.map(a=>`<tr><td>${fmtFull(a.t)}</td><td>${esc(a.u)}</td><td>${esc(a.ev)}</td></tr>`).join('')}</table>`:'<p class="tag">Изменений пока не было — действует начальное значение.</p>'}</div>`;
+  const paid=S.bookings.filter(b=>!/Отменена/.test(b.status));
+  const fee=paid.reduce((n,b)=>n+b.fee,0),sum=paid.reduce((n,b)=>n+b.total,0);
+  const hist=S.audit.filter(a=>/комиссия сервиса изменена/.test(a.ev)).slice(0,6);
+  return head('Аналитика и тарифы сервиса','Сводные бизнес-показатели и настройка комиссии с онлайн-бронирований',`<div class="datep">${dateRu()}</div>`)+msgBox()+`
+  <div class="kpis"><div class="kpi"><small>Комиссия сервиса</small>${ic('trend')}<b>${S.commission} %</b><span>с каждого онлайн-бронирования</span></div>
+   <div class="kpi"><small>Действующие брони</small>${ic('book')}<b>${paid.length}</b><span>оборот ${sum.toFixed(2)} BYN</span></div>
+   <div class="kpi"><small>Доход сервиса</small>${ic('shield')}<b>${fee.toFixed(2)} BYN</b><span>сервисные сборы</span></div>
+   <div class="kpi"><small>Пользователи и площадки</small>${ic('user')}<b>${Object.keys(S.accounts).length} / ${S.venues.length}</b><span>аккаунтов / площадок</span></div></div>
+  <div class="card"><h3>Размер сервисного сбора</h3><div class="row"><input type="text" id="cm" value="${S.commission}" style="width:90px"> % ${btn('Сохранить','A.setComm()')}</div>
+   <p class="tag">Допустимое значение — от 0 до 100 %. Новая ставка применяется ко всем новым бронированиям, не затрагивая уже оплаченные.</p></div>
+  <div class="card"><h3>История изменений комиссии</h3>${hist.length?`<div class="tbl-wrap"><table><tr><th>Время</th><th>Пользователь</th><th>Событие</th></tr>${hist.map(a=>`<tr><td>${fmtFull(a.t)}</td><td>${esc(displayName(a.u))}</td><td>${esc(a.ev)}</td></tr>`).join('')}</table></div>`:'<p class="tag">Изменений пока не было — действует базовая ставка.</p>'}</div>`;
 };
 
 P.profile=()=>{
-  if(!S.user)return head('Профиль','Войдите, чтобы увидеть брони, команду и уведомления')+`<div class="card"><p>Вы не авторизованы.</p>${btn('Войти / зарегистрироваться',"go('login')")}</div>`;
-  const u=S.user,acc=S.accounts[u.login],r=u.role,ini=u.name.replace(/[^А-Яа-яA-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'П';
+  if(!S.user)return head('Профиль','Личный кабинет игрока')+`<div class="card"><p>Войдите в аккаунт, чтобы управлять профилем и бронированиями.</p>${btn('Войти / зарегистрироваться',"go('login')")}</div>`;
+  const u=S.user,acc=S.accounts[u.login],r=u.role;
+  const ini=u.name.replace(/[^А-Яа-яA-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'П';
   const notes=S.notes.filter(n=>n.to===u.login).slice(0,5);
-  return head('Профиль','Личный кабинет и редактирование данных (Треб. 7, Треб. 15)')+msgBox()+`
-  <div class="thero"><div class="top"><div class="tlogo" style="font-size:32px;font-weight:700;border-radius:50%">${acc.avatar?`<img src="${acc.avatar}" alt="av">`:esc(ini)}</div>
-   <div><div class="eb">${esc(t('roles.'+r))}</div><h1 style="font-size:34px">${esc(u.name)}</h1><div class="meta">${esc(u.login)} · ${esc(acc.phone||'телефон не указан')} · Уровень: ${acc.level||3}/5</div></div>
+  const userT=myTeam();
+  return head('Профиль','Настройки аккаунта, контактные данные и история уведомлений')+msgBox()+`
+  <div class="thero"><div class="top"><div class="tlogo" style="font-size:32px;font-weight:700;border-radius:50%">${acc.avatar?`<img src="${acc.avatar}" alt="Аватар">`:esc(ini)}</div>
+   <div><div class="eb">${esc(t('roles.'+r))}</div><h1 style="font-size:34px">${esc(u.name)}</h1><div class="meta">${esc(u.login)} · ${esc(acc.phone||'телефон не указан')} · Уровень игры: ${acc.level||3}/5${userT?' · Команда «'+esc(userT.name)+'»':''}</div></div>
    <div class="rank"><div class="row">${btn(S.profEdit?'Отмена':'Редактировать','A.profToggle()','w sm')}${btn('Выйти',"A.demoRole('guest')",'sm')}</div></div></div></div>
   ${S.profEdit?`<div class="card"><h3>Редактирование профиля</h3>
-    ${S.profOtp?`<div class="msg info">Для смены email или пароля введите 6-значный код из уведомлений (колокольчик).</div><div class="row"><input type="text" id="potp" placeholder="Код подтверждения" maxlength="6">${btn('Подтвердить','A.profConfirmOtp()','g')}</div>`
-    :`<div class="grid"><div><label>Имя</label><input type="text" id="pnm" value="${esc(acc.name)}" style="width:100%"><label>Телефон</label><input type="text" id="pph" value="${esc(acc.phone||'')}" style="width:100%"><label>Уровень игры (1–5)</label><input type="number" id="plv" min="1" max="5" value="${acc.level||3}" style="width:100%"></div>
-    <div><label>Email (требует подтверждения кодом)</label><input type="text" id="pem" value="${esc(u.login)}" style="width:100%"><label>Новый пароль (опционально)</label><input type="password" id="ppw" placeholder="Оставьте пустым" style="width:100%"><label>Фото профиля (JPG/PNG/WEBP ≤ 5 МБ)</label><input type="file" accept="image/jpeg,image/png,image/webp" onchange="A.profAvatar(this)"></div></div>
+    ${S.profOtp?`<div class="msg info">Для подтверждения смены email или пароля введите 6-значный код, отправленный вам.</div><div class="row"><input type="text" id="potp" placeholder="Код подтверждения" maxlength="6">${btn('Подтвердить','A.profConfirmOtp()','g')}</div>`
+    :`<div class="grid"><div><label>Имя и фамилия</label><input type="text" id="pnm" value="${esc(acc.name)}" style="width:100%"><label>Телефон</label><input type="text" id="pph" value="${esc(acc.phone||'')}" style="width:100%"><label>Уровень игры (1–5)</label><input type="number" id="plv" min="1" max="5" value="${acc.level||3}" style="width:100%"></div>
+    <div><label>Email (подтверждается кодом)</label><input type="text" id="pem" value="${esc(u.login)}" style="width:100%"><label>Новый пароль (опционально)</label><input type="password" id="ppw" placeholder="Оставьте пустым, чтобы не менять" style="width:100%"><label>Фотография профиля (JPG, PNG, WEBP до 5 МБ)</label><input type="file" accept="image/jpeg,image/png,image/webp" onchange="A.profAvatar(this)"></div></div>
     <div class="row" style="margin-top:14px">${btn('Сохранить изменения','A.profSave()','g')}</div>`}</div>`:''}
   <div class="card"><h3>Последние уведомления</h3>${notes.length?`<div class="tbl-wrap"><table><tr><th>Время</th><th>Сообщение</th><th>Канал</th></tr>${notes.map(n=>`<tr><td>${fmtFull(n.t)}</td><td>${esc(n.text)}</td><td>${esc(n.ch)}</td></tr>`).join('')}</table></div>`:'<p class="tag">Уведомлений пока нет.</p>'}</div>`;
 };
@@ -1323,43 +2000,56 @@ P.profile=()=>{
 // ======================== MODALS ========================
 function modal(){
   const m=S.modal;if(!m)return '';
-  if(m.type==='notes')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Уведомления (ВИ-15)</h3><p class="tag">Доставляются по email и push не позднее чем через 1 минуту (СТ-4).</p>
-    <div style="max-height:50vh;overflow:auto">${S.notes.length?S.notes.map(n=>`<div class="msg info"><b>${esc(n.to)}</b> · ${fmtFull(n.t)} · ${n.ch}<br>${esc(n.text)}</div>`).join(''):'<p class="tag">Пока нет.</p>'}</div>${btn('Закрыть','A.close()','x')}</div></div>`;
-  if(m.type==='refund'){const b=S.bookings.find(x=>x.id===m.id);return `<div class="overlay"><div class="modal"><h3>Платёжный провайдер (демо)</h3><p>Запрос полного возврата <b>${b.total.toFixed(2)} BYN</b> по брони ${b.id}.</p>
-    <div class="row">${btn('Возврат подтверждён','A.refundOk()','g')}${btn('Провайдер не ответил','A.refundFail()','o')}${btn('Закрыть','A.close()','x')}</div></div></div>`;}
-  if(m.type==='pay'){const k=S.hold.key,v=venue(k.split('|')[0]),tot=(v.price+feeOf(v.price)).toFixed(2);
-    return `<div class="overlay"><div class="modal"><h3>Платёжный провайдер (демо) · ${m.m==='card'?'карта':'ЕРИП'}</h3><p class="tag">Операция ${S.draft.op} · ${tot} BYN. Слот закреплён ещё <b id="holdT">${fmtT(S.slots[k].holdUntil-now())}</b></p>
-    ${m.m==='card'?`<input type="text" value="4111 1111 1111 1111" style="width:100%;margin-bottom:6px"><div class="row"><input type="text" value="12/28" style="width:80px"><input type="text" value="•••" style="width:70px"></div><p class="tag">Форма провайдера: данные карты в систему не передаются (НФТ-7).</p>`
-    :`<div class="msg info">Код услуги ЕРИП: <b>482910</b><br>Номер заказа: <b>${S.draft.op}</b></div>`}
-    <div class="row">${btn(m.m==='card'?'Оплатить':'Имитировать оплату','A.payOk()','g')}${btn('Отклонить','A.payFail()','r')}${btn('Нет ответа','A.payNo()','o')}${btn('Закрыть','A.payClose()','x')}</div></div></div>`;}
-  if(m.type==='waitlist')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Слот занят (АП-3.1)</h3><p>Слот <b>${esc(keyLabel(m.key))}</b> уже забронирован другим игроком. Хотите получить уведомление, если он освободится?</p>
-    <div class="row">${btn('🔔 Уведомить, если освободится','A.waitlist(\''+m.key+'\')')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
-if(m.type==='reviews'){const v=venue(m.vid),list=S.reviews[m.vid]||[];
-  return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
-  <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map((r,i)=>{const canDel=S.user&&(S.user.login===r.u||role()==='admin');return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span><b>${esc((S.accounts[r.u]&&S.accounts[r.u].name)||r.u)}</b> · ${'★'.repeat(r.r)}</span>${canDel?btn('Удалить','A.delReview('+m.vid+','+i+')','r sm'):''}</div>${esc(r.txt)}</div>`;}).join(''):'<p class="tag">Отзывов пока нет.</p>'}</div>
-  <label>Ваша оценка</label><select id="rvr"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
-  <label>Комментарий</label><input type="text" id="rvt" placeholder="Поделитесь впечатлением..." style="width:100%">
-  <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;}
-  if(m.type==='resched'){const b=S.bookings.find(x=>x.id===m.id),v=venue(b.vid),sl=[];
+  if(m.type==='notes')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Центр уведомлений</h3><p class="tag">Оповещения о бронированиях, приглашениях в команду и матчах.</p>
+    <div style="max-height:50vh;overflow:auto">${S.notes.length?S.notes.map(n=>`<div class="msg info"><b>${esc(displayName(n.to))}</b> · ${fmtFull(n.t)} · ${esc(n.ch)}<br>${esc(n.text)}</div>`).join(''):'<p class="tag">Уведомлений пока нет.</p>'}</div>${btn('Закрыть','A.close()','x')}</div></div>`;
+  if(m.type==='refund'){
+    const b=S.bookings.find(x=>x.id===m.id);
+    return `<div class="overlay"><div class="modal"><h3>Возврат средств</h3><p>Подтвердите отмену брони <b>${b.id}</b> и возврат <b>${b.total.toFixed(2)} BYN</b> на исходный способ оплаты.</p>
+    <div class="row">${btn('Подтвердить возврат','A.refundOk()','g')}${btn('Задержка банка','A.refundFail()','o')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
+  }
+  if(m.type==='pay'){
+    const k=S.hold.key,v=venue(k.split('|')[0]),tot=(v.price+feeOf(v.price)).toFixed(2);
+    return `<div class="overlay"><div class="modal"><h3>${m.m==='card'?'Оплата банковской картой':'Оплата через ЕРИП'}</h3><p class="tag">Операция ${S.draft.op} · ${tot} BYN · слот удержан ещё <b id="holdT">${fmtT(S.slots[k].holdUntil-now())}</b></p>
+    ${m.m==='card'?`<input type="text" value="4111 1111 1111 1111" style="width:100%;margin-bottom:6px"><div class="row"><input type="text" value="12/28" style="width:80px"><input type="text" value="•••" style="width:70px"></div><p class="tag">Защищённая форма платёжного шлюза — реквизиты карты не хранятся в сервисе.</p>`
+    :`<div class="msg info">Код услуги ЕРИП: <b>482910</b><br>Номер заказа: <b>${S.draft.op}</b><br>Сумма к оплате: <b>${tot} BYN</b></div>`}
+    <div class="row">${btn(m.m==='card'?'Оплатить':'Подтвердить оплату','A.payOk()','g')}${btn('Отклонить','A.payFail()','r')}${btn('Нет ответа','A.payNo()','o')}${btn('Закрыть','A.payClose()','x')}</div></div></div>`;
+  }
+  if(m.type==='waitlist')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Слот уже занят</h3><p>Время <b>${esc(keyLabel(m.key))}</b> забронировано другим игроком. Хотите получить уведомление, если слот освободится?</p>
+    <div class="row">${btn('🔔 Сообщить об освобождении','A.waitlist(\''+m.key+'\')')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
+  if(m.type==='reviews'){
+    const v=venue(m.vid),list=S.reviews[m.vid]||[];
+    return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Отзывы: ${esc(v.name)} (★ ${avgRating(v.id)})</h3>
+    <div style="max-height:36vh;overflow:auto;margin-bottom:12px">${list.length?list.map((r,i)=>{
+      const canDel=S.user&&(S.user.login===r.u||role()==='admin');
+      return `<div class="msg info" style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span><b>${esc(displayName(r.u))}</b> · ${'★'.repeat(r.r)}</span>${canDel?btn('Удалить','A.delReview('+m.vid+','+i+')','r sm'):''}</div>${esc(r.txt)}</div>`;
+    }).join(''):'<p class="tag">Отзывов пока нет — будьте первым!</p>'}</div>
+    <label>Ваша оценка</label><select id="rvr"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+    <label>Комментарий</label><input type="text" id="rvt" placeholder="Поделитесь впечатлением о площадке..." style="width:100%">
+    <div class="row" style="margin-top:12px">${btn('Опубликовать','A.addReview('+m.vid+')','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
+  }
+  if(m.type==='resched'){
+    const b=S.bookings.find(x=>x.id===m.id),v=venue(b.vid),sl=[];
     for(let h=v.from;h<v.to;h++){const k=keyOf(v.id,m.date,h);if(slotSt(k).status==='free')sl.push({h,k});}
     return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Перенос брони ${b.id}</h3><p class="tag">${esc(v.name)}</p>
     <label>Новая дата</label><input type="date" value="${m.date}" onchange="A.reschedDate(this.value)">
-    <div class="slots" style="margin:12px 0">${sl.length?sl.map(s=>`<button class="slot s-free" onclick="A.reschedApply('${b.id}','${s.k}')">${pad(s.h)}:00–${pad(s.h+1)}:00</button>`).join(''):'<span class="tag">Нет свободных слотов на эту дату.</span>'}</div>
-    ${btn('Отмена','A.close()','x')}</div></div>`;}
-  if(m.type==='dispute')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Оспорить результат (АП-10.1)</h3>
-    <label>Причина оспаривания</label><input type="text" id="dwhy" placeholder="Например: неверно указан счёт" style="width:100%">
+    <div class="slots" style="margin:12px 0">${sl.length?sl.map(s=>`<button class="slot s-free" onclick="A.reschedApply('${b.id}','${s.k}')">${pad(s.h)}:00–${pad(s.h+1)}:00</button>`).join(''):'<span class="tag">На выбранную дату свободных слотов нет.</span>'}</div>
+    ${btn('Отмена','A.close()','x')}</div></div>`;
+  }
+  if(m.type==='dispute')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Оспорить результат матча</h3>
+    <label>Причина обращения</label><input type="text" id="dwhy" placeholder="Например: неверно указан счёт" style="width:100%">
     <div class="row" style="margin-top:12px">${btn('Отправить организатору','A.disputeSave(\''+m.id+'\')','r')}${btn('Отмена','A.close()','x')}</div></div></div>`;
-  if(m.type==='blockBooked')return `<div class="overlay"><div class="modal"><h3>Слот уже забронирован (АП-5.2)</h3><p>Заблокировать <b>${esc(keyLabel(m.key))}</b> для технических нужд? Бронь <b>${m.bid}</b> будет отменена с полным возвратом средств игроку.</p>
-    <div class="row">${btn('Да, отменить и заблокировать','A.blockConfirm(\''+m.key+'\',\''+m.bid+'\')','r')}${btn('Отмена','A.close()','x')}</div></div></div>`;
-  if(m.type==='addVenue')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Новая площадка</h3>
-    <label>Название</label><input type="text" id="vn" style="width:100%" placeholder="СК «Минск»">
+  if(m.type==='blockBooked')return `<div class="overlay"><div class="modal"><h3>Слот уже забронирован</h3><p>Закрыть <b>${esc(keyLabel(m.key))}</b> на технические работы? Бронь <b>${m.bid}</b> будет отменена с полным возвратом средств игроку.</p>
+    <div class="row">${btn('Да, закрыть с возвратом','A.blockConfirm(\''+m.key+'\',\''+m.bid+'\')','r')}${btn('Отмена','A.close()','x')}</div></div></div>`;
+  if(m.type==='disbandTeam'){
+    const tm=teamById(m.tid);if(!tm)return '';
+    return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Распустить команду?</h3><p>Команда <b>«${esc(tm.name)}»</b> будет удалена, а все участники получат уведомление. Это действие нельзя отменить.</p>
+    <div class="row">${btn('Да, распустить команду','A.disbandConfirm(\''+tm.id+'\')','r')}${btn('Отмена','A.close()','x')}</div></div></div>`;
+  }
+  if(m.type==='addVenue')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Новая спортивная площадка</h3>
+    <label>Название</label><input type="text" id="vn" style="width:100%" placeholder="Например, СК «Минск»">
     <div class="row"><div><label>Вид спорта</label><select id="vsp">${opts(SPORTS,'Футбол')}</select></div><div><label>Район</label><select id="vds">${opts(DISTR,'Центральный')}</select></div><div><label>Цена BYN/ч</label><input type="number" id="vpr" value="65" style="width:90px"></div></div>
     <label>Адрес</label><input type="text" id="vad" style="width:100%" placeholder="ул. Сурганова 2">
-    <div class="row" style="margin-top:14px">${btn('Добавить','A.addVenueSave()','g')}${btn('Отмена','A.close()','x')}</div></div></div>`;
-  if(m.type==='cloud')return `<div class="overlay" onclick="if(event.target===this)A.close()"><div class="modal"><h3>Облачная синхронизация (Real-Time)</h3>
-    <p class="tag">По умолчанию синхронизация работает мгновенно между вкладками браузера. Чтобы данные обновлялись в реальном времени между разными устройствами (телефон + ноутбук на GitHub Pages), вставьте URL бесплатной базы Firebase Realtime Database:</p>
-    <label>Firebase Realtime Database URL</label><input type="url" id="clurl" value="${esc(cloudUrl)}" placeholder="https://your-app-default-rtdb.europe-west1.firebasedatabase.app" style="width:100%">
-    <div class="row" style="margin-top:14px">${btn('Сохранить','A.cloudSave()','g')}${btn('Закрыть','A.close()','x')}</div></div></div>`;
+    <div class="row" style="margin-top:14px">${btn('Добавить площадку','A.addVenueSave()','g')}${btn('Отмена','A.close()','x')}</div></div></div>`;
   return '';
 }
 
@@ -1369,11 +2059,12 @@ function render(){
   const ini=S.user?S.user.name.replace(/[^А-Яа-яA-Za-z ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'П':'';
   const TOP=['catalog','open','my','team','tournaments','table','results','owner','admin','customer'];
   const offlineBanner=!isOnline?`<div class="msg err">${t('offline',{t:fmtFull(S.updatedAt)})}</div>`:'';
-  const demoBar=S.demoMin?`<button class="demo-min" onclick="A.toggleDemo()">⚙ Демо-панель</button>`
-   :`<div class="demo"><span>Роль:</span><select onchange="A.demoRole(this.value)">${Object.keys(I18N.ru.roles).map(k=>`<option value="${k}" ${k===r?'selected':''}>${t('roles.'+k)}</option>`).join('')}</select>
-   <span><b id="clock">${fmtFull(now())}</b></span>
-   <button onclick="A.time(10)">+10м</button><button onclick="A.time(60)">+1ч</button><button onclick="A.time(60*12)">+12ч</button>
-   <button onclick="A.cloudOpen()">☁ Облако</button><button onclick="A.reset()">Сброс</button><button onclick="A.toggleDemo()" title="Свернуть">✕</button></div>`;
+  const demoBar=S.demoMin
+    ?`<button class="demo-min" onclick="A.toggleDemo()">⚙ Демо-панель</button>`
+    :`<div class="demo"><span>Роль:</span><select onchange="A.demoRole(this.value)">${Object.keys(I18N.ru.roles).map(k=>`<option value="${k}" ${k===r?'selected':''}>${t('roles.'+k)}</option>`).join('')}</select>
+     <span><b id="clock">${fmtFull(now())}</b></span>
+     <button onclick="A.time(10)">+10м</button><button onclick="A.time(60)">+1ч</button><button onclick="A.time(60*12)">+12ч</button>
+     <button onclick="A.reset()">Сброс</button><button onclick="A.toggleDemo()" title="Свернуть">✕</button></div>`;
   document.getElementById('app').innerHTML=`
   <header class="topnav"><div class="tn-in">
    <div class="brand" onclick="go('catalog')"><div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><b>SportSlot Minsk</b></div>
@@ -1381,10 +2072,11 @@ function render(){
    <div class="tn-r">
     <div class="lang-sw">${['ru','by','en'].map(l=>`<button class="${(S.lang||'ru')===l?'on':''}" onclick="A.lang('${l}')">${l.toUpperCase()}</button>`).join('')}</div>
     <button class="bell" onclick="A.bell()" title="Уведомления">${ic('bell')}${S.unread?'<b>'+S.unread+'</b>':''}</button>
-    <button class="signin ${S.page==='profile'?'on':''}" onclick="go('${S.user?'profile':'login'}')">${S.user?`<span class="av">${acc&&acc.avatar?`<img src="${acc.avatar}" alt="">`:esc(ini)}</span><span class="nm">${esc(t('roles.'+r).replace(/ \(.*\)/,''))}</span>`:t('loginBtn')}</button>
+    <button class="signin ${S.page==='profile'?'on':''}" onclick="go('${S.user?'profile':'login'}')">${S.user?`<span class="av">${acc&&acc.avatar?`<img src="${acc.avatar}" alt="">`:esc(ini)}</span><span class="nm">${esc(t('roles.'+r))}</span>`:t('loginBtn')}</button>
    </div></div></header>
-  <div class="content"><main>${offlineBanner}${can(S.page)?P[S.page]():`<h2>${t('denied')}</h2><p class="sub">НФТ-6, ВИ-14</p><div class="msg err">${t('deniedTxt',{r:t('roles.'+r)})}</div>`}</main></div>
+  <div class="content"><main>${offlineBanner}${can(S.page)?P[S.page]():`<h2>${t('denied')}</h2><p class="sub">Ограничение прав доступа</p><div class="msg err">${t('deniedTxt',{r:t('roles.'+r)})}</div>`}</main></div>
   ${demoBar}${modal()}`;
+  if(S.page==='catalog'&&S.showMap)mountMap();else destroyMap();
 }
 render();
 </script>
