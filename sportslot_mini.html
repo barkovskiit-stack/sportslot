@@ -1,0 +1,2230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>SportSlot Mini — Быстрая бронь и пульт судьи</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#F6F8FB;
+  --surface:#fff;
+  --ink:#0F172A;
+  --ink2:#334155;
+  --mut:#64748B;
+  --line:#E5EAF1;
+  --line2:#CBD5E1;
+  --pri:#2563EB;
+  --pri2:#1D4ED8;
+  --pri-soft:#EFF6FF;
+  --pri-ink:#1D4ED8;
+  --teal:#0E7490;
+  --navy:#0B3042;
+  --ok:#15803D;
+  --ok-soft:#DCFCE7;
+  --err:#DC2626;
+  --err-soft:#FEE2E2;
+  --amb:#B45309;
+  --amb-soft:#FEF3C7;
+  --r:18px;
+  --sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:#E2E8F0;
+  color:var(--ink);
+  font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* App Shell */
+.shell{
+  max-width:480px;
+  min-height:100vh;
+  min-height:100dvh;
+  margin:0 auto;
+  background:var(--bg);
+  position:relative;
+  border-left:1px solid var(--line);
+  border-right:1px solid var(--line);
+  box-shadow:0 0 36px rgba(15,23,42,.09);
+  display:flex;
+  flex-direction:column;
+}
+@media(max-width:480px){
+  body{background:var(--bg)}
+  .shell{border:0;box-shadow:none}
+}
+
+/* Sticky Top Header (58px) */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:25;
+  height:58px;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:0 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}
+.logo{
+  width:34px;height:34px;border-radius:11px;
+  background:var(--pri);color:#fff;
+  display:grid;place-items:center;flex:none;
+  box-shadow:0 2px 8px rgba(37,99,235,.28);
+}
+.logo svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linejoin:round}
+.brand-name{display:flex;align-items:center;gap:7px;min-width:0}
+.brand-name b{font-size:16px;font-weight:700;letter-spacing:-.25px;white-space:nowrap}
+.sync-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--ok);flex:none;
+  box-shadow:0 0 0 3px var(--ok-soft);
+}
+.sync-dot.off{background:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+
+.top-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  border:1.5px solid var(--line);background:#fff;
+  border-radius:99px;padding:4px 11px 4px 5px;
+  font-size:13px;font-weight:600;color:var(--ink);
+  cursor:pointer;max-width:165px;transition:.14s;
+}
+.top-pill.guest{padding:6px 14px;border-color:var(--pri);color:var(--pri);background:#fff}
+.top-pill:active{transform:scale(.97);background:var(--pri-soft)}
+.top-pill span.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.uav{
+  width:26px;height:26px;border-radius:50%;
+  background:var(--pri);color:#fff;
+  display:inline-grid;place-items:center;
+  font-size:11px;font-weight:700;overflow:hidden;flex:none;
+}
+.uav img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Main Area */
+main{
+  flex:1;
+  padding:14px 14px calc(86px + var(--safe-b));
+}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 12px}
+.sec-h h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.sec-h span{font-size:12.5px;color:var(--mut);font-weight:500}
+
+/* Common UI */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:16px;
+  margin-bottom:12px;
+  box-shadow:var(--sh);
+}
+.card h3{margin:0 0 10px;font-size:16px;font-weight:700;letter-spacing:-.2px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row-sb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mut{font-size:13px;color:var(--mut)}
+.msg{
+  border-radius:14px;padding:11px 14px;margin-bottom:12px;
+  font-size:13.5px;border:1px solid;line-height:1.4;
+}
+.msg.info{background:var(--pri-soft);border-color:#BFDBFE;color:#1E3A8A}
+.msg.warn{background:var(--amb-soft);border-color:#FCD34D;color:#78350F}
+.msg.ok{background:var(--ok-soft);border-color:#86EFAC;color:#14532D}
+.msg.err{background:var(--err-soft);border-color:#FCA5A5;color:#7F1D1D}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:0;border-radius:13px;padding:11px 16px;
+  background:var(--pri);color:#fff;font-weight:600;font-size:14.5px;
+  cursor:pointer;text-decoration:none;transition:.12s;min-height:46px;
+}
+.btn:hover{background:var(--pri2)}
+.btn:active{transform:scale(.98)}
+.btn.g{background:#16A34A}.btn.g:hover{background:var(--ok)}
+.btn.r{background:var(--err)}.btn.r:hover{background:#B91C1C}
+.btn.o{background:#D97706}.btn.o:hover{background:var(--amb)}
+.btn.x{background:#64748B}.btn.x:hover{background:#475569}
+.btn.l{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}.btn.l:hover{background:var(--pri-soft)}
+.btn.soft{background:var(--pri-soft);color:var(--pri)}
+.btn.danger-soft{background:var(--err-soft);color:var(--err)}
+.btn.sm{padding:8px 12px;font-size:13px;min-height:38px;border-radius:11px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:600;
+  background:#EEF2F6;color:var(--ink2);white-space:nowrap;
+}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.w{background:var(--amb-soft);color:var(--amb)}
+.chip.e{background:var(--err-soft);color:var(--err)}
+.chip.b{background:var(--pri-soft);color:var(--pri-ink)}
+.chip.star{background:var(--amb-soft);color:var(--amb)}
+
+input[type=text],input[type=password],input[type=number],input[type=date],select{
+  border:1.5px solid var(--line2);border-radius:13px;
+  padding:11px 13px;background:#fff;max-width:100%;font-size:14.5px;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus{
+  outline:none;border-color:var(--pri);
+  box-shadow:0 0 0 3.5px rgba(37,99,235,.14);
+}
+label.fld{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin:12px 0 6px}
+
+/* Filter Bars (Booking Tab) */
+.scroll-x{
+  display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.scroll-x::-webkit-scrollbar{display:none}
+.fchip{
+  border:1px solid var(--line);background:#fff;color:var(--ink2);
+  border-radius:12px;padding:8px 13px;font-size:13.5px;font-weight:600;
+  white-space:nowrap;cursor:pointer;flex:none;transition:.12s;
+}
+.fchip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+
+.date-bar{display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.date-bar .scroll-x{margin:0;padding:0;flex:1}
+.dchip{
+  border:1px solid var(--line);background:#fff;color:var(--ink2);
+  border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:600;
+  white-space:nowrap;cursor:pointer;flex:none;
+}
+.dchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.dpick{padding:6px 8px!important;font-size:12.5px!important;border-radius:10px!important;width:118px;flex:none}
+
+/* Hold Banner */
+.hold-bar{
+  background:var(--amb-soft);border:1px solid #FCD34D;color:#78350F;
+  border-radius:15px;padding:10px 12px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  cursor:pointer;
+}
+.hold-bar b{font-variant-numeric:tabular-nums}
+
+/* Venue Cards */
+.vcard{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:15px;margin-bottom:12px;box-shadow:var(--sh);
+}
+.vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.vname{font-size:16.5px;font-weight:700;line-height:1.25;margin-top:5px}
+.vaddr{font-size:12.5px;color:var(--mut);margin-top:2px}
+.vprice{text-align:right;white-space:nowrap}
+.vprice b{display:block;font-size:18px;font-weight:800;color:var(--ink);line-height:1.15}
+.vprice small{font-size:11px;color:var(--mut)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+@media(max-width:350px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{
+  border:1.5px solid;border-radius:11px;padding:7px 5px;
+  text-align:center;cursor:pointer;background:#fff;line-height:1.22;transition:.1s;
+}
+.slot b{display:block;font-size:12.5px;font-weight:700}
+.slot small{display:block;font-size:10.5px;font-weight:500;margin-top:1px}
+.s-free{border-color:#BFDBFE;background:var(--pri-soft);color:#1E3A8A}
+.s-free small{color:var(--pri)}
+.s-free:active{background:#DBEAFE;transform:scale(.97)}
+.s-booked{border-color:var(--line);background:#F1F5F9;color:#94A3B8;cursor:default}
+.s-hold{border-color:#FCD34D;background:var(--amb-soft);color:#78350F}
+.s-block{border-color:#FCA5A5;background:var(--err-soft);color:#7F1D1D;cursor:default}
+
+/* Referee Panel (Strictly No Timer) */
+.step-tag{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--pri-soft);color:var(--pri);
+  font-size:12px;font-weight:800;margin-right:7px;
+}
+.scoreboard{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
+  padding:6px 0 4px;
+}
+.sb-side{text-align:center;min-width:0}
+.sb-name{
+  font-size:13.5px;font-weight:700;color:var(--ink);
+  min-height:36px;display:flex;align-items:center;justify-content:center;
+  overflow-wrap:anywhere;line-height:1.2;margin-bottom:10px;
+}
+.sb-score{
+  font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;
+  white-space:nowrap;letter-spacing:-1px;padding:0 2px;
+}
+.sb-btns{display:flex;justify-content:center;gap:8px}
+.sb-btn{
+  width:48px;height:48px;border-radius:14px;
+  border:1.5px solid var(--line2);background:#fff;
+  font-size:24px;font-weight:700;line-height:1;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 2px 6px rgba(15,23,42,.05);transition:.1s;
+}
+.sb-btn.plus{background:var(--pri-soft);border-color:#93C5FD;color:var(--pri)}
+.sb-btn:active{transform:scale(.93)}
+
+.rem-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.rem-pill{
+  border:1.5px solid var(--line2);background:#fff;color:var(--ink2);
+  border-radius:11px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;
+}
+.rem-pill.on{background:var(--pri);border-color:var(--pri);color:#fff}
+
+.match-row{
+  padding:11px 0;border-bottom:1px solid var(--line);
+}
+.match-row:last-child{border-bottom:0;padding-bottom:0}
+.match-row:first-child{padding-top:2px}
+.hist-row{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hist-row:last-child{border-bottom:0;padding-bottom:0}
+.hist-row small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+
+/* Redesigned Native Mobile Login & Profile */
+.auth-head{
+  text-align:center;
+  padding:14px 8px 18px;
+}
+.auth-logo{
+  width:56px;height:56px;border-radius:18px;
+  background:linear-gradient(135deg,var(--pri) 0%,var(--pri2) 100%);
+  color:#fff;margin:0 auto 12px;
+  display:grid;place-items:center;
+  box-shadow:0 10px 24px rgba(37,99,235,.28);
+}
+.auth-logo svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linejoin:round}
+.auth-head h1{margin:0 0 4px;font-size:23px;font-weight:800;letter-spacing:-.5px}
+.auth-head p{margin:0;font-size:13.5px;color:var(--mut)}
+
+.auth-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:22px;
+  box-shadow:0 4px 24px rgba(15,23,42,.06);
+  margin-bottom:18px;
+}
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;
+  background:#F1F5F9;border-radius:14px;padding:4px;margin-bottom:16px;
+}
+.seg button{
+  border:0;background:none;border-radius:11px;padding:9px 8px;
+  font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;transition:.14s;
+}
+.seg button.on{
+  background:#fff;color:var(--pri);
+  box-shadow:0 2px 6px rgba(15,23,42,.08);
+}
+
+.inp-wrap{position:relative;margin-bottom:12px}
+.inp-wrap svg.l-ic{
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;color:var(--mut);pointer-events:none;
+}
+.inp-wrap input{width:100%;padding-left:40px;padding-right:42px;height:48px}
+.eye-btn{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border:0;background:none;border-radius:10px;
+  color:var(--mut);display:grid;place-items:center;cursor:pointer;
+}
+.eye-btn:active{background:#F1F5F9}
+
+.divider{
+  display:flex;align-items:center;gap:12px;
+  color:var(--mut);font-size:12.5px;font-weight:600;
+  margin:4px 4px 12px;
+}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line2)}
+
+.demo-tiles{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
+}
+.dtile{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:14px 8px;text-align:center;
+  cursor:pointer;box-shadow:var(--sh);transition:.12s;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.dtile:active{transform:scale(.96);border-color:var(--pri);background:var(--pri-soft)}
+.dtile .em{font-size:24px;line-height:1}
+.dtile b{font-size:13.5px;font-weight:700;color:var(--ink)}
+
+/* Logged-in Profile Hero */
+.prof-hero{
+  background:var(--navy);color:#fff;
+  border-radius:22px;padding:20px;margin-bottom:12px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 10px 26px rgba(11,48,66,.22);
+}
+.prof-av{
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.28);
+  color:#fff;display:grid;place-items:center;
+  font-size:21px;font-weight:800;overflow:hidden;flex:none;
+}
+.prof-av img{width:100%;height:100%;object-fit:cover;display:block}
+.prof-info{min-width:0;flex:1}
+.prof-info h2{margin:0;font-size:19px;font-weight:800;line-height:1.2;letter-spacing:-.3px;overflow-wrap:anywhere}
+.prof-info .em{font-size:13px;color:#CBD5E1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role-badge{
+  display:inline-block;margin-top:7px;
+  background:rgba(125,211,252,.18);color:#BAE6FD;
+  border:1px solid rgba(125,211,252,.3);
+  border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:700;
+}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px;box-shadow:var(--sh);
+}
+.kpi small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.kpi b{display:block;font-size:24px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rpill{
+  border:1.5px solid var(--line);background:#F8FAFC;color:var(--ink2);
+  border-radius:12px;padding:10px 10px;font-size:13.5px;font-weight:600;
+  cursor:pointer;text-align:center;transition:.12s;
+}
+.rpill.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
+.rpill:active{transform:scale(.97)}
+
+.act-list{display:grid;gap:9px;margin-top:4px}
+
+/* Bottom Navigation Bar (4 Tabs) */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;z-index:30;
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+  padding:6px 6px calc(8px + var(--safe-b));
+  display:grid;grid-template-columns:repeat(4,1fr);gap:3px;
+}
+.tabbtn{
+  position:relative;border:0;background:none;border-radius:12px;
+  padding:6px 2px;cursor:pointer;color:var(--mut);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:11px;font-weight:600;white-space:nowrap;transition:.12s;
+}
+.tabbtn.on{color:var(--pri);background:var(--pri-soft)}
+.tabbtn .badge{
+  position:absolute;top:2px;right:calc(50% - 20px);
+  background:var(--err);color:#fff;border-radius:99px;
+  font-size:10px;font-weight:700;min-width:17px;height:17px;
+  padding:0 4px;display:grid;place-items:center;border:2px solid #fff;
+}
+
+/* Bottom Sheet Modal */
+.overlay{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(15,23,42,.52);backdrop-filter:blur(3px);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.sheet{
+  width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;
+  background:#fff;border-radius:24px 24px 0 0;
+  padding:12px 18px calc(22px + var(--safe-b));
+  box-shadow:0 -12px 40px rgba(15,23,42,.24);
+  animation:sheetUp .18s ease-out;
+}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:.65}to{transform:translateY(0);opacity:1}}
+.sheet-handle{width:40px;height:4px;border-radius:99px;background:#CBD5E1;margin:0 auto 14px}
+.sheet h3{margin:0 0 6px;font-size:19px;font-weight:800}
+.sum-tbl{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+.sum-tbl td{padding:7px 0;border-bottom:1px solid var(--line)}
+.sum-tbl td:last-child{text-align:right;font-weight:600}
+.sum-tbl tr:last-child td{border-bottom:0;font-size:16px}
+.stepper-box{
+  background:#F8FAFC;border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;margin:10px 0 12px;
+}
+.step-ctl{display:inline-flex;align-items:center;gap:10px}
+.step-ctl button{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);
+  background:#fff;font-size:18px;font-weight:700;cursor:pointer;
+}
+.step-ctl b{min-width:20px;text-align:center;font-size:15px}
+.pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pay-opt{
+  border:1.5px solid var(--line2);background:#fff;border-radius:13px;
+  padding:10px 8px;font-size:13.5px;font-weight:600;cursor:pointer;
+  text-align:center;color:var(--ink2);transition:.12s;
+}
+.pay-opt.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
+
+/* Toasts */
+#toasts{
+  position:fixed;top:64px;left:50%;transform:translateX(-50%);
+  width:calc(100% - 24px);max-width:452px;
+  display:flex;flex-direction:column;gap:8px;z-index:70;pointer-events:none;
+}
+.toast{
+  padding:11px 14px;border-radius:14px;color:#fff;font-size:13.5px;font-weight:500;
+  box-shadow:0 8px 22px rgba(15,23,42,.24);pointer-events:auto;
+}
+.toast.ok{background:var(--ok)}
+.toast.warn{background:var(--amb)}
+.toast.err{background:var(--err)}
+.toast.info{background:var(--pri2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+// ======================== SHARED CONFIG & CONSTANTS ========================
+const LS_KEY = 'sportslot_v2_state';
+const SESSION_KEY = 'sportslot_v2_session';
+const DEFAULT_CLOUD_URL = 'https://sportslot-ee93a-default-rtdb.europe-west1.firebasedatabase.app';
+const SYNC_KEYS = ['accounts','venues','slots','bookings','openMatches','teams','team','tournaments','matches','reviews','waitlist','commission','audit','notes'];
+
+const EMAILJS = {
+  serviceId: 'service_r66i7cu',
+  templateId: 'template_1l4z4ag',
+  publicKey: 'p_PFQOnXicQcFQFKB'
+};
+
+const H = 3600e3;
+const D = 864e5;
+const SPORTS = ['Футбол','Баскетбол','Волейбол','Теннис'];
+const EMO = {'Футбол':'⚽','Баскетбол':'🏀','Волейбол':'🏐','Теннис':'🎾'};
+const ROLES = {
+  guest: 'Гость',
+  player: 'Игрок',
+  captain: 'Капитан',
+  owner: 'Владелец',
+  organizer: 'Организатор',
+  judge: 'Судья',
+  admin: 'Администратор',
+  customer: 'Владелец сервиса'
+};
+const REMARKS = ['Без замечаний','Жёлтая карточка','Удаление'];
+
+// Exact hashing matching index.html
+const hashS = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const hashPw = s => 'sha256$' + hashS('ss_salt_' + s).toString(16) + hashS(s + '_minsk').toString(16);
+
+const pad = n => String(n).padStart(2, '0');
+const ymd = ts => { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => Date.now() + (typeof S !== 'undefined' && S && S.skew ? S.skew : 0);
+const fmtT = ms => { const s = Math.ceil(Math.max(0, ms) / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+const fmtDT = ts => { const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':00'; };
+const fmtFull = ts => { const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const rid = p => p + '-' + Math.floor(1000 + Math.random() * 9000);
+const $ = (s, r = document) => r.querySelector(s);
+const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+
+const copyTxt = txt => {
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+};
+
+const dlFile = (name, content, mime = 'text/plain;charset=utf-8') => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+
+// ======================== TELEGRAM MINI APP INTEGRATION ========================
+const tg = window.Telegram?.WebApp || null;
+if (tg) {
+  try {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor?.('#FFFFFF');
+    tg.setBackgroundColor?.('#F6F8FB');
+  } catch (e) {}
+}
+
+function haptic(type = 'light') {
+  try {
+    const hf = tg?.HapticFeedback;
+    if (hf) {
+      if (type === 'success' || type === 'error' || type === 'warning') hf.notificationOccurred(type);
+      else hf.impactOccurred(type === 'medium' ? 'medium' : 'light');
+      return;
+    }
+  } catch (e) {}
+  try {
+    if (navigator.vibrate) {
+      const map = { light: 10, medium: 20, success: [15, 35, 22], error: [30, 28, 30], warning: [18, 28] };
+      navigator.vibrate(map[type] || 10);
+    }
+  } catch (e) {}
+}
+
+// ======================== SEED DATA & MIGRATION ========================
+function createSeedState() {
+  const base = Date.now();
+  const st = {
+    ver: 2,
+    updatedAt: 0,
+    skew: 0,
+    commission: 5,
+    audit: [],
+    notes: [],
+    accounts: {
+      'player@example.by': { pw: hashPw('pass'), role: 'player', name: 'Иван Жолуд', phone: '+375291112233', level: 3, avatar: '', blocked: false },
+      'captain@example.by': { pw: hashPw('pass'), role: 'captain', name: 'Алексей Барковский', phone: '+375292223344', level: 4, avatar: '', blocked: false },
+      'judge@example.by': { pw: hashPw('pass'), role: 'judge', name: 'Судья матчей', phone: '+375295556677', level: 4, avatar: '', blocked: false },
+      'owner@example.by': { pw: hashPw('pass'), role: 'owner', name: 'Владелец «Арена Немига» и «Олимп»', phone: '+375293334455', level: 3, avatar: '', blocked: false },
+      'organizer@example.by': { pw: hashPw('pass'), role: 'organizer', name: 'Организатор турниров', phone: '+375294445566', level: 3, avatar: '', blocked: false },
+      'admin@example.by': { pw: hashPw('pass'), role: 'admin', name: 'Администратор', phone: '+375296667788', level: 3, avatar: '', blocked: false },
+      'customer@example.by': { pw: hashPw('pass'), role: 'customer', name: 'Заказчик проекта', phone: '+375297778899', level: 3, avatar: '', blocked: false }
+    },
+    venues: [
+      { id: 1, name: 'Арена Немига', sport: 'Футбол', district: 'Центральный', addr: 'пр. Победителей 20', price: 75, from: 9, to: 22, owner: 'owner@example.by', lat: 53.9168, lng: 27.5476 },
+      { id: 2, name: 'СК «Олимп»', sport: 'Баскетбол', district: 'Центральный', addr: 'пр. Независимости 65', price: 60, from: 9, to: 22, owner: 'owner@example.by', lat: 53.9214, lng: 27.5992 },
+      { id: 3, name: 'Манеж «Динамо»', sport: 'Футбол', district: 'Заводской', addr: 'ул. Тимирязева 9', price: 50, from: 8, to: 23, owner: 'other', lat: 53.9085, lng: 27.5305 },
+      { id: 4, name: 'Теннис-центр «Ракета»', sport: 'Теннис', district: 'Московский', addr: 'ул. Притыцкого 62', price: 90, from: 9, to: 21, owner: 'other', lat: 53.9062, lng: 27.4545 },
+      { id: 5, name: 'ФОК «Восток»', sport: 'Волейбол', district: 'Первомайский', addr: 'ул. Калиновского 111', price: 55, from: 9, to: 22, owner: 'owner@example.by', lat: 53.9412, lng: 27.6485 },
+      { id: 6, name: 'СОК «Олимпийский»', sport: 'Футбол', district: 'Советский', addr: 'ул. Сурганова 2а', price: 70, from: 8, to: 22, owner: 'owner@example.by', lat: 53.9235, lng: 27.6062 },
+      { id: 7, name: 'СК «Уручье»', sport: 'Волейбол', district: 'Первомайский', addr: 'пр. Независимости 196', price: 50, from: 9, to: 22, owner: 'other', lat: 53.9467, lng: 27.7058 },
+      { id: 8, name: '«Чижовка-Арена»', sport: 'Баскетбол', district: 'Заводской', addr: 'ул. Ташкентская 19', price: 65, from: 9, to: 23, owner: 'other', lat: 53.8442, lng: 27.6290 },
+      { id: 9, name: 'Дворец тенниса', sport: 'Теннис', district: 'Центральный', addr: 'пр. Победителей 63', price: 85, from: 8, to: 22, owner: 'other', lat: 53.9255, lng: 27.5210 },
+      { id: 10, name: 'ФОК «Серебрянка»', sport: 'Баскетбол', district: 'Ленинский', addr: 'пр. Рокоссовского 44', price: 48, from: 9, to: 21, owner: 'other', lat: 53.8665, lng: 27.6032 }
+    ],
+    reviews: {
+      1: [{ u: 'captain@example.by', r: 5, txt: 'Отличный газон и яркое освещение вечером!', t: base - 2 * D }, { u: 'player@example.by', r: 5, txt: 'Удобные раздевалки, рядом парковка.', t: base - D }],
+      2: [{ u: 'player@example.by', r: 4, txt: 'Хороший паркет, кольца в порядке.', t: base - 3 * D }],
+      5: [{ u: 'captain@example.by', r: 5, txt: 'Высокие потолки, идеальная сетка для волейбола.', t: base - D }],
+      6: [{ u: 'captain@example.by', r: 5, txt: 'Отличное поле и удобный доезд от метро.', t: base - 2 * D }],
+      8: [{ u: 'player@example.by', r: 5, txt: 'Просторный зал, крутое табло и вентиляция.', t: base - D }],
+      9: [{ u: 'captain@example.by', r: 4, txt: 'Профессиональный хард, но вечером слоты разбирают быстро.', t: base - 3 * D }]
+    },
+    waitlist: {},
+    slots: {},
+    bookings: [],
+    openMatches: [
+      { id: 'OM-101', vid: 1, date: ymd(base + 2 * D), hour: 19, sport: 'Футбол', level: 'Средний', max: 10, players: ['captain@example.by', 'player@example.by', 'ivan@example.by'], creator: 'captain@example.by' },
+      { id: 'OM-102', vid: 5, date: ymd(base + 3 * D), hour: 18, sport: 'Волейбол', level: 'Новичок', max: 12, players: ['player@example.by'], creator: 'player@example.by' }
+    ],
+    teams: [
+      {
+        id: 'TM-1', name: 'Минские Орлы', sport: 'Футбол', rating: 1240,
+        members: [{ login: 'captain@example.by', st: 'капитан' }, { login: 'player@example.by', st: 'в составе' }, { login: 'ivan@example.by', name: 'Иван Смирнов', st: 'приглашён' }],
+        poll: { 'captain@example.by': 'yes', 'player@example.by': 'yes' },
+        chat: [{ u: 'captain@example.by', txt: 'Ребята, в четверг тренировка на Арене Немига в 19:00!', t: base - 4 * H }]
+      }
+    ],
+    tournaments: [
+      { id: 'T1', name: 'Кубок Минска', sport: 'Футбол', format: 'playoff', max: 8, deadline: base + 5 * D, reg: '2 тайма по 20 мин, формат 5х5.', teams: ['Столичные Соколы', 'Волат Минск', 'ФК Немига', 'Минские Орлы'], status: 'open' },
+      { id: 'T2', name: 'Осенняя лига', sport: 'Футбол', format: 'round', max: 6, deadline: base - D, reg: 'Круговой турнир, 3 очка за победу.', teams: ['Столичные Соколы', 'Волат Минск', 'ФК Немига', 'Гродненские Рыси'], status: 'open' },
+      { id: 'T3', name: 'Кубок выходного дня', sport: 'Футбол', format: 'groups', max: 8, deadline: base + 6 * D, reg: '2 группы, победители выходят в финал.', teams: ['Столичные Соколы', 'Волат Минск', 'ФК Немига', 'Гродненские Рыси', 'Брестские Зубры'], status: 'open' }
+    ],
+    matches: []
+  };
+  [[18, 1], [5, 2]].forEach(([h, vid], i) => {
+    const dt = new Date(base + h * H); dt.setMinutes(0, 0, 0); dt.setHours(dt.getHours() + 1);
+    const key = vid + '|' + ymd(dt) + '|' + dt.getHours();
+    const v = st.venues.find(x => x.id === vid), id = 'SL-' + (8842 + i);
+    st.bookings.push({ id, vid, key, start: dt.getTime(), price: v.price, fee: +(v.price * 0.05).toFixed(2), total: +(v.price * 1.05).toFixed(2), status: 'Подтверждена', user: 'player@example.by', split: 1, seed: true });
+    st.slots[key] = { status: 'booked', by: 'player@example.by', bid: id };
+  });
+  return st;
+}
+
+function normalizeState(st) {
+  if (!st || typeof st !== 'object') return createSeedState();
+  if (!Array.isArray(st.teams)) {
+    if (st.team && typeof st.team === 'object') {
+      st.teams = [Object.assign({ id: 'TM-1', name: 'Команда', sport: 'Футбол', rating: 1200, members: [], poll: {}, chat: [] }, st.team)];
+    } else {
+      st.teams = [];
+    }
+  }
+  if (!st.accounts || typeof st.accounts !== 'object') st.accounts = createSeedState().accounts;
+  if (!Array.isArray(st.venues) || !st.venues.length) st.venues = createSeedState().venues;
+  if (!Array.isArray(st.bookings)) st.bookings = [];
+  if (!Array.isArray(st.openMatches)) st.openMatches = [];
+  if (!Array.isArray(st.tournaments)) st.tournaments = [];
+  if (!Array.isArray(st.matches)) st.matches = [];
+  if (!Array.isArray(st.audit)) st.audit = [];
+  if (!Array.isArray(st.notes)) st.notes = [];
+  if (!st.reviews || typeof st.reviews !== 'object') st.reviews = {};
+  if (!st.waitlist || typeof st.waitlist !== 'object') st.waitlist = {};
+  if (!st.slots || typeof st.slots !== 'object') st.slots = {};
+  return st;
+}
+
+// ======================== STATE, SESSION & REAL-TIME SYNC ========================
+function loadSharedState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && p.ver === 2) return normalizeState(p);
+    }
+  } catch (e) {}
+  return createSeedState();
+}
+
+function loadSession() {
+  let user = null, tab = 'book';
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      const ss = JSON.parse(raw);
+      if (ss.user !== undefined) user = ss.user;
+      if (ss.miniTab && ['book', 'my', 'judge', 'profile'].includes(ss.miniTab)) tab = ss.miniTab;
+    }
+  } catch (e) {}
+  return { user, tab };
+}
+
+let S = loadSharedState();
+const savedSess = loadSession();
+
+const UI = {
+  user: savedSess.user,
+  tab: savedSess.tab,
+  sport: '',
+  date: ymd(Date.now() + D),
+  hold: null,           // { key, op, split, method: 'card'|'erip' }
+  pendingSlot: null,
+  sheet: null,          // null | 'checkout' | 'cancel' | 'dispute'
+  sheetData: null,
+  authTab: 'in',        // 'in' | 'up'
+  authNotice: '',
+  authErr: '',
+  showPw: false,
+  loginEmail: '',
+  loginPass: '',
+  regContact: '',
+  regPass: '',
+  regCodeInput: '',
+  reg: null,            // { c, p, code, exp }
+  failed: 0,
+  lockUntil: 0,
+  curMatchId: null,
+  scoreA: 0,
+  scoreB: 0,
+  remark: 'Без замечаний',
+  comment: '',
+  fixA: null,
+  fixB: null,
+  fixReason: ''
+};
+
+function syncUserFromAccounts() {
+  if (UI.user && S.accounts && S.accounts[UI.user.login]) {
+    UI.user.role = S.accounts[UI.user.login].role;
+    UI.user.name = S.accounts[UI.user.login].name;
+  }
+}
+syncUserFromAccounts();
+
+function saveSession() {
+  let prev = {};
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+    if (raw) prev = JSON.parse(raw) || {};
+  } catch (e) {}
+  const data = JSON.stringify({
+    user: UI.user,
+    page: prev.page || 'catalog',
+    lang: prev.lang || 'ru',
+    miniTab: UI.tab
+  });
+  try { sessionStorage.setItem(SESSION_KEY, data); } catch (e) {}
+  try { localStorage.setItem(SESSION_KEY, data); } catch (e) {}
+}
+
+let isOnline = navigator.onLine;
+let lastCloudRev = '';
+let pushInFlight = 0;
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sportslot_rt') : null;
+
+function persistLocal() {
+  try {
+    let base = {};
+    try { const raw = localStorage.getItem(LS_KEY); if (raw) base = JSON.parse(raw) || {}; } catch (e) {}
+    SYNC_KEYS.forEach(k => { if (S[k] !== undefined) base[k] = S[k]; });
+    base.ver = 2;
+    base.updatedAt = S.updatedAt;
+    localStorage.setItem(LS_KEY, JSON.stringify(base));
+  } catch (e) {}
+}
+
+function saveState(broadcast = true) {
+  S.updatedAt = Date.now();
+  persistLocal();
+  if (broadcast) {
+    if (bc) try { bc.postMessage({ type: 'sync', ts: S.updatedAt }); } catch (e) {}
+    if (DEFAULT_CLOUD_URL && isOnline) pushCloud();
+  }
+}
+
+function pullFromLS() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const incoming = JSON.parse(raw);
+    if (incoming && incoming.updatedAt > (S.updatedAt || 0)) {
+      SYNC_KEYS.forEach(k => { if (incoming[k] !== undefined) S[k] = incoming[k]; });
+      S.updatedAt = incoming.updatedAt;
+      S = normalizeState(S);
+      syncUserFromAccounts();
+      render();
+    }
+  } catch (e) {}
+}
+
+if (bc) bc.onmessage = e => { if (e.data && e.data.type === 'sync') pullFromLS(); };
+window.addEventListener('storage', e => { if (e.key === LS_KEY) pullFromLS(); });
+window.addEventListener('online', () => { isOnline = true; toast('ok', 'Подключение восстановлено'); pullCloud(); render(); });
+window.addEventListener('offline', () => { isOnline = false; toast('warn', 'Нет подключения к сети'); render(); });
+
+async function pushCloud() {
+  if (!DEFAULT_CLOUD_URL || !isOnline) return;
+  const rev = Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  lastCloudRev = rev;
+  pushInFlight++;
+  try {
+    const payload = {};
+    SYNC_KEYS.forEach(k => {
+      if (S[k] !== undefined) {
+        if (k === 'audit' && Array.isArray(S[k])) payload[k] = S[k].slice(0, 120);
+        else if (k === 'notes' && Array.isArray(S[k])) payload[k] = S[k].slice(0, 60);
+        else payload[k] = S[k];
+      }
+    });
+    await fetch(DEFAULT_CLOUD_URL.replace(/\/$/, '') + '/sportslot_state.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rev, updatedAt: S.updatedAt, data: JSON.stringify(payload) })
+    });
+  } catch (e) {
+    // Silent retry on next sync
+  } finally {
+    pushInFlight--;
+  }
+}
+
+async function pullCloud() {
+  if (!DEFAULT_CLOUD_URL || !isOnline || pushInFlight > 0) return;
+  try {
+    const r = await fetch(DEFAULT_CLOUD_URL.replace(/\/$/, '') + '/sportslot_state.json?t=' + Date.now());
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && d.data && d.rev && d.rev !== lastCloudRev) {
+      lastCloudRev = d.rev;
+      const p = JSON.parse(d.data);
+      SYNC_KEYS.forEach(k => { if (p[k] !== undefined) S[k] = p[k]; });
+      if (p.teams === undefined && p.team !== undefined) { S.team = p.team; delete S.teams; }
+      S.updatedAt = d.updatedAt || Date.now();
+      S = normalizeState(S);
+      syncUserFromAccounts();
+      persistLocal();
+      render();
+    }
+  } catch (e) {}
+}
+pullCloud();
+setInterval(() => { if (DEFAULT_CLOUD_URL && isOnline) pullCloud(); }, 2500);
+
+// ======================== DOMAIN HELPERS ========================
+const keyOf = (vid, date, h) => `${vid}|${date}|${h}`;
+const venue = id => (S.venues || []).find(v => v.id == id);
+const keyLabel = k => {
+  const [v, d, h] = k.split('|');
+  const x = venue(v);
+  return (x ? x.name : 'Площадка') + ', ' + d.split('-').reverse().slice(0, 2).join('.') + ' ' + pad(h) + ':00';
+};
+function slotSt(k) {
+  const o = S.slots && S.slots[k];
+  if (o) return o;
+  return { status: hashS(k) % 6 === 0 ? 'booked' : 'free', by: 'other' };
+}
+const role = () => UI.user ? UI.user.role : 'guest';
+const uLogin = () => UI.user ? UI.user.login : 'гость';
+const displayName = login => (S.accounts && S.accounts[login] && S.accounts[login].name) || login;
+const feeOf = price => +(price * (S.commission || 0) / 100).toFixed(2);
+const avgRating = vid => {
+  const r = (S.reviews && S.reviews[vid]) || [];
+  return r.length ? (r.reduce((a, b) => a + b.r, 0) / r.length).toFixed(1) : '5.0';
+};
+
+function guardOnline() {
+  if (!isOnline) {
+    haptic('error');
+    toast('err', 'Нет подключения к интернету.');
+    return false;
+  }
+  return true;
+}
+
+function logAudit(ev, cat = 'general') {
+  S.audit = S.audit || [];
+  S.audit.unshift({ t: now(), u: uLogin(), cat, ev });
+  if (S.audit.length > 400) S.audit.length = 400;
+}
+
+function pushNote(to, text) {
+  S.notes = S.notes || [];
+  S.notes.unshift({ t: now(), to, text, ch: 'email и push' });
+  if (S.notes.length > 100) S.notes.length = 100;
+  logAudit('уведомление → ' + to + ': ' + text, 'notify');
+}
+
+function toast(kind, text, ms = 3600) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = text;
+  const box = $('#toasts');
+  while (box.children.length >= 2) box.firstChild.remove();
+  box.appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+
+async function sendEmailCode(to, title, code) {
+  const isRealEmail = /^\S+@\S+\.\S+$/.test(to) && !to.endsWith('@example.by');
+  if (!isRealEmail) {
+    pushNote(to, title + ': ' + code + ' (действует 10 минут)');
+    toast('info', 'Код подтверждения: ' + code, 6500);
+    return;
+  }
+  toast('info', 'Отправляем код на ' + to + '…', 2400);
+  try {
+    const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: EMAILJS.serviceId,
+        template_id: EMAILJS.templateId,
+        user_id: EMAILJS.publicKey,
+        template_params: { to_email: to, title, code }
+      })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    S.notes.unshift({ t: now(), to, text: title + ' отправлен на электронную почту', ch: 'email' });
+    logAudit('отправлен код подтверждения на ' + to, 'notify');
+    saveState();
+    toast('ok', 'Письмо с кодом отправлено на ' + to + '. Проверьте «Входящие» и «Спам».');
+  } catch (e) {
+    pushNote(to, title + ': ' + code + ' (резервная доставка)');
+    saveState();
+    toast('warn', 'Сбой отправки письма. Код подтверждения: ' + code, 7000);
+  }
+}
+
+function freeSlotAndNotifyWaitlist(key) {
+  S.slots = S.slots || {};
+  S.slots[key] = { status: 'free' };
+  const wl = S.waitlist && S.waitlist[key];
+  if (wl && wl.length) {
+    wl.forEach(u => pushNote(u, 'освободился слот ' + keyLabel(key) + '. Можно бронировать!'));
+    delete S.waitlist[key];
+  }
+}
+
+function releaseHold(silent = false) {
+  if (UI.hold) {
+    const k = UI.hold.key;
+    freeSlotAndNotifyWaitlist(k);
+    UI.hold = null;
+    if (!silent) {
+      logAudit('снято удержание слота ' + keyLabel(k), 'booking');
+      saveState();
+    }
+  }
+}
+
+function initialsOf(name) {
+  return String(name || 'П').replace(/[^А-Яа-яA-Za-z ]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'П';
+}
+
+function avatarHtml(login, size = 26) {
+  const acc = login && S.accounts ? S.accounts[login] : null;
+  const ini = initialsOf((acc && acc.name) || login);
+  return `<span class="uav" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px">${acc && acc.avatar ? `<img src="${acc.avatar}" alt="">` : esc(ini)}</span>`;
+}
+
+// Standings & rating progression matching index.html
+function standings(tid, g) {
+  const tr = (S.tournaments || []).find(x => x.id === tid);
+  if (!tr) return [];
+  const R = {};
+  const set = g ? tr.teams.filter((x, i) => (i % 2 ? 'B' : 'A') === g) : tr.teams;
+  set.forEach(x => R[x] = { n: x, g: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, p: 0 });
+  (S.matches || []).filter(m => m.t === tid && m.status === 'confirmed' && m.a && m.b && (!g || m.g === g)).forEach(m => {
+    const a = R[m.a], b = R[m.b];
+    if (!a || !b) return;
+    a.g++; b.g++; a.gf += m.sa; a.ga += m.sb; b.gf += m.sb; b.ga += m.sa;
+    if (m.sa > m.sb) { a.w++; b.l++; a.p += 3; }
+    else if (m.sa < m.sb) { b.w++; a.l++; b.p += 3; }
+    else { a.d++; b.d++; a.p++; b.p++; }
+  });
+  return Object.values(R).sort((x, y) => y.p - x.p || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
+}
+
+function applyTeamRatings(m) {
+  const calcDelta = (sa, sb) => sa > sb ? [25, -10] : sa < sb ? [-10, 25] : [5, 5];
+  const updateList = list => {
+    const tmA = list.find(x => x && x.name === m.a);
+    const tmB = list.find(x => x && x.name === m.b);
+    if (m.rated) {
+      const [oldDa, oldDb] = calcDelta(m.rated.sa, m.rated.sb);
+      if (tmA) tmA.rating = (tmA.rating || 1200) - oldDa;
+      if (tmB) tmB.rating = (tmB.rating || 1200) - oldDb;
+    }
+    const [da, db] = calcDelta(m.sa, m.sb);
+    if (tmA) tmA.rating = Math.max(100, (tmA.rating || 1200) + da);
+    if (tmB) tmB.rating = Math.max(100, (tmB.rating || 1200) + db);
+  };
+  if (Array.isArray(S.teams)) updateList(S.teams);
+  if (S.team && typeof S.team === 'object') updateList([S.team]);
+  m.rated = { sa: m.sa, sb: m.sb };
+}
+
+function afterConfirm(m) {
+  const tr = (S.tournaments || []).find(x => x.id === m.t);
+  applyTeamRatings(m);
+  if (!tr) return;
+  if (tr.format === 'playoff' && m.next) {
+    const nx = (S.matches || []).find(x => x.id === m.next.id);
+    if (nx) nx[m.next.side] = m.sa > m.sb ? m.a : m.b;
+  }
+  if (tr.format === 'groups') {
+    const gm = (S.matches || []).filter(x => x.t === tr.id && x.g);
+    const fin = (S.matches || []).find(x => x.t === tr.id && x.fin);
+    if (fin && gm.every(x => x.status === 'confirmed')) {
+      const stA = standings(tr.id, 'A');
+      const stB = standings(tr.id, 'B');
+      if (stA[0]) fin.a = stA[0].n;
+      if (stB[0]) fin.b = stB[0].n;
+    }
+  }
+}
+
+// ======================== HOLD & AUTH COUNTDOWNS ========================
+function tick() {
+  if (UI.hold) {
+    const st = S.slots && S.slots[UI.hold.key];
+    if (!st || st.status !== 'hold' || st.holdUntil <= now()) {
+      const k = UI.hold.key;
+      releaseHold(true);
+      logAudit('время удержания слота ' + keyLabel(k) + ' истекло', 'booking');
+      if (UI.sheet === 'checkout') UI.sheet = null;
+      saveState();
+      haptic('warning');
+      toast('warn', 'Время удержания слота истекло — он снова доступен.');
+      render();
+      return;
+    }
+    const left = fmtT(st.holdUntil - now());
+    const e1 = document.getElementById('holdT'); if (e1) e1.textContent = left;
+    const e2 = document.getElementById('holdBarT'); if (e2) e2.textContent = left;
+  }
+  if (UI.lockUntil && UI.lockUntil <= now()) {
+    UI.lockUntil = 0; UI.failed = 0; UI.authErr = '';
+    if (UI.tab === 'profile') render();
+    return;
+  }
+  const lt = document.getElementById('lockT');
+  if (lt && UI.lockUntil > now()) lt.textContent = fmtT(UI.lockUntil - now());
+
+  const ct = document.getElementById('codeT');
+  if (ct && UI.reg) ct.textContent = fmtT(UI.reg.exp - now());
+}
+setInterval(tick, 500);
+
+// ======================== ACTIONS ========================
+const A = {};
+
+A.tab = tb => {
+  haptic('light');
+  UI.tab = tb;
+  if (tb !== 'profile') UI.authNotice = '';
+  saveSession();
+  render();
+  window.scrollTo(0, 0);
+};
+
+A.closeSheet = () => {
+  UI.sheet = null;
+  UI.sheetData = null;
+  render();
+};
+
+// --- Login, Registration & Role Switching ---
+A.setAuthTab = tb => {
+  haptic('light');
+  UI.authTab = tb;
+  UI.authErr = '';
+  UI.showPw = false;
+  if (tb === 'in') UI.reg = null;
+  render();
+};
+
+A.togglePw = () => {
+  haptic('light');
+  UI.showPw = !UI.showPw;
+  render();
+};
+
+A.field = (key, v) => { UI[key] = v; };
+
+function finishSignIn(login, acc, targetTab = null) {
+  UI.user = { login, role: acc.role, name: acc.name };
+  UI.failed = 0;
+  UI.authErr = '';
+  UI.authNotice = '';
+  UI.loginPass = '';
+  UI.regPass = '';
+  UI.regCodeInput = '';
+  UI.showPw = false;
+  logAudit('вход в мини-приложение, роль «' + (ROLES[acc.role] || acc.role) + '»', 'auth');
+  saveState();
+  if (UI.pendingSlot && ['player', 'captain'].includes(acc.role)) {
+    const k = UI.pendingSlot;
+    UI.pendingSlot = null;
+    UI.tab = 'book';
+    saveSession();
+    return A.pickSlot(k);
+  }
+  if (targetTab) UI.tab = targetTab;
+  saveSession();
+  render();
+  window.scrollTo(0, 0);
+}
+
+A.demoLogin = targetRole => {
+  haptic('light');
+  const login = Object.keys(S.accounts || {}).find(k => S.accounts[k].role === targetRole);
+  if (!login) return toast('err', 'Аккаунт для этой роли не найден.');
+  const acc = S.accounts[login];
+  toast('ok', 'Вы вошли как ' + acc.name);
+  const dest = targetRole === 'judge' ? 'judge' : (targetRole === 'organizer' ? 'judge' : 'book');
+  finishSignIn(login, acc, dest);
+};
+
+A.switchRoleInProfile = targetRole => {
+  haptic('light');
+  const login = Object.keys(S.accounts || {}).find(k => S.accounts[k].role === targetRole);
+  if (!login) return toast('err', 'Аккаунт для этой роли не найден.');
+  const acc = S.accounts[login];
+  UI.user = { login, role: acc.role, name: acc.name };
+  UI.pendingSlot = null;
+  releaseHold(true);
+  saveSession();
+  logAudit('переключение роли в мини-приложении → ' + (ROLES[acc.role] || acc.role), 'auth');
+  saveState();
+  toast('ok', 'Роль переключена: ' + (ROLES[acc.role] || acc.role));
+  render();
+};
+
+A.logout = () => {
+  haptic('light');
+  if (UI.user) logAudit('выход из мини-приложения', 'auth');
+  UI.user = null;
+  UI.pendingSlot = null;
+  releaseHold(true);
+  UI.sheet = null;
+  UI.authTab = 'in';
+  UI.authErr = '';
+  UI.authNotice = '';
+  saveSession();
+  saveState();
+  toast('info', 'Вы вышли из аккаунта');
+  render();
+};
+
+A.loginSubmit = () => {
+  if (!guardOnline()) return;
+  const email = (UI.loginEmail || '').trim().toLowerCase();
+  const pw = UI.loginPass || '';
+  if (UI.lockUntil > now()) {
+    haptic('error');
+    UI.authErr = 'Слишком много попыток входа. Повторите позже.';
+    return render();
+  }
+  if (!email || !pw) {
+    haptic('warning');
+    UI.authErr = 'Введите email или телефон и пароль.';
+    return render();
+  }
+  const acc = S.accounts && S.accounts[email];
+  if (acc && acc.blocked) {
+    haptic('error');
+    UI.authErr = 'Учётная запись заблокирована администратором.';
+    return render();
+  }
+  if (acc && (acc.pw === hashPw(pw) || acc.pw === pw)) {
+    haptic('success');
+    toast('ok', 'Добро пожаловать, ' + acc.name + '!');
+    const dest = acc.role === 'judge' || acc.role === 'organizer' ? 'judge' : 'book';
+    return finishSignIn(email, acc, dest);
+  }
+  haptic('error');
+  UI.failed++;
+  logAudit('неудачная попытка входа (' + UI.failed + ' из 5): ' + email, 'security');
+  if (UI.failed >= 5) {
+    UI.lockUntil = now() + 15 * 60e3;
+    UI.authErr = 'Превышено число попыток. Доступ приостановлен на 15 минут.';
+  } else {
+    UI.authErr = 'Неверный логин или пароль. Осталось попыток: ' + (5 - UI.failed) + '.';
+  }
+  saveState();
+  render();
+};
+
+A.regStart = () => {
+  if (!guardOnline()) return;
+  const c = (UI.regContact || '').trim().toLowerCase();
+  const p = UI.regPass || '';
+  if (!/^(\S+@\S+\.\S+|\+?\d{9,15})$/.test(c)) {
+    haptic('warning');
+    UI.authErr = 'Укажите корректный email или номер телефона.';
+    return render();
+  }
+  if (p.length < 6) {
+    haptic('warning');
+    UI.authErr = 'Пароль должен содержать не менее 6 символов.';
+    return render();
+  }
+  if (S.accounts && S.accounts[c]) {
+    haptic('warning');
+    UI.authErr = 'Этот контакт уже зарегистрирован. Перейдите на вкладку «Вход».';
+    return render();
+  }
+  haptic('light');
+  UI.authErr = '';
+  UI.regCodeInput = '';
+  UI.reg = { c, p: hashPw(p), code: String(Math.floor(100000 + Math.random() * 900000)), exp: now() + 600e3 };
+  sendEmailCode(c, 'Код подтверждения регистрации', UI.reg.code);
+  saveState();
+  render();
+};
+
+A.regConfirm = () => {
+  if (!guardOnline() || !UI.reg) return;
+  if (UI.reg.exp <= now()) {
+    haptic('warning');
+    UI.authErr = 'Срок действия кода истёк. Запросите новый код.';
+    return render();
+  }
+  if ((UI.regCodeInput || '').trim() !== UI.reg.code) {
+    haptic('error');
+    UI.authErr = 'Неверный код подтверждения. Проверьте и повторите попытку.';
+    return render();
+  }
+  const c = UI.reg.c;
+  const acc = { pw: UI.reg.p, role: 'player', name: c.split('@')[0], phone: '', level: 2, avatar: '', blocked: false };
+  S.accounts[c] = acc;
+  UI.reg = null;
+  logAudit('зарегистрирован новый пользователь ' + c, 'auth');
+  haptic('success');
+  toast('ok', 'Регистрация завершена! Добро пожаловать.');
+  finishSignIn(c, acc, 'book');
+};
+
+A.regResend = () => {
+  if (!guardOnline() || !UI.reg) return;
+  haptic('light');
+  UI.authErr = '';
+  UI.reg.code = String(Math.floor(100000 + Math.random() * 900000));
+  UI.reg.exp = now() + 600e3;
+  sendEmailCode(UI.reg.c, 'Повторный код регистрации', UI.reg.code);
+  saveState();
+  render();
+};
+
+A.regBack = () => {
+  UI.reg = null;
+  UI.authErr = '';
+  render();
+};
+
+// --- Quick Booking (Tab 1) ---
+A.setSport = sp => { haptic('light'); UI.sport = sp; render(); };
+A.setDate = d => { if (!d) return; haptic('light'); UI.date = d; render(); };
+
+A.pickSlot = key => {
+  if (!guardOnline()) return;
+  const st = slotSt(key);
+  if (st.status !== 'free') {
+    haptic('warning');
+    if (UI.hold && UI.hold.key === key) {
+      UI.sheet = 'checkout';
+      return render();
+    }
+    return toast('warn', st.status === 'booked' ? 'Этот слот уже занят.' : 'Слот сейчас недоступен.');
+  }
+  if (!UI.user) {
+    haptic('light');
+    UI.pendingSlot = key;
+    UI.authNotice = 'Войдите, чтобы завершить бронирование (' + keyLabel(key) + ').';
+    UI.authTab = 'in';
+    UI.tab = 'profile';
+    saveSession();
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (!['player', 'captain'].includes(UI.user.role)) {
+    haptic('warning');
+    toast('warn', 'Бронировать слоты могут игроки и капитаны. Переключите роль в профиле.');
+    return;
+  }
+  haptic('light');
+  if (UI.hold && UI.hold.key !== key) releaseHold(true);
+  S.slots = S.slots || {};
+  S.slots[key] = { status: 'hold', by: UI.user.login, holdUntil: now() + 600e3 };
+  UI.hold = { key, op: rid('OP'), split: 1, method: 'card' };
+  UI.sheet = 'checkout';
+  logAudit('слот ' + keyLabel(key) + ' удержан на 10 минут', 'booking');
+  saveState();
+  render();
+};
+
+A.reopenHold = () => {
+  if (!UI.hold) return;
+  haptic('light');
+  UI.sheet = 'checkout';
+  render();
+};
+
+A.splitDelta = d => {
+  if (!UI.hold) return;
+  haptic('light');
+  UI.hold.split = Math.max(1, Math.min(10, (UI.hold.split || 1) + d));
+  render();
+};
+
+A.copySplit = () => {
+  if (!UI.hold) return;
+  haptic('light');
+  copyTxt('https://sportslot.by/split/' + UI.hold.op);
+  toast('ok', 'Ссылка для разделения оплаты скопирована');
+};
+
+A.setPayMethod = m => {
+  if (!UI.hold) return;
+  haptic('light');
+  UI.hold.method = m;
+  render();
+};
+
+A.cancelHold = () => {
+  haptic('light');
+  releaseHold(false);
+  UI.sheet = null;
+  toast('info', 'Удержание слота отменено');
+  render();
+};
+
+A.payOk = () => {
+  if (!guardOnline() || !UI.hold) return;
+  const k = UI.hold.key;
+  const st = S.slots[k];
+  if (!st || st.holdUntil <= now()) {
+    UI.sheet = null;
+    return tick();
+  }
+  const v = venue(k.split('|')[0]);
+  const fee = feeOf(v.price);
+  const tot = +(v.price + fee).toFixed(2);
+  const parts = k.split('|');
+  const b = {
+    id: 'SL-' + (8842 + (S.bookings || []).length),
+    vid: v.id,
+    key: k,
+    start: new Date(parts[1] + 'T' + pad(parts[2]) + ':00').getTime(),
+    price: v.price,
+    fee,
+    total: tot,
+    status: 'Подтверждена',
+    user: UI.user.login,
+    op: UI.hold.op,
+    method: UI.hold.method || 'card',
+    split: UI.hold.split || 1
+  };
+  S.bookings = S.bookings || [];
+  S.bookings.push(b);
+  S.slots[k] = { status: 'booked', by: UI.user.login, bid: b.id };
+  UI.hold = null;
+  UI.sheet = null;
+  logAudit('оплата ' + b.op + ' подтверждена, бронь ' + b.id + ' (' + keyLabel(k) + ')', 'booking');
+  pushNote(UI.user.login, 'бронь ' + b.id + ' подтверждена: ' + keyLabel(k));
+  if (v.owner) pushNote(v.owner, 'новая бронь ' + b.id + ': ' + keyLabel(k));
+  saveState();
+  haptic('success');
+  toast('ok', 'Бронь ' + b.id + ' подтверждена!');
+  UI.tab = 'my';
+  saveSession();
+  render();
+  window.scrollTo(0, 0);
+};
+
+A.payDecline = () => {
+  if (!UI.hold) return;
+  haptic('error');
+  logAudit('платёж ' + UI.hold.op + ' отклонён', 'booking');
+  saveState();
+  toast('err', 'Платёж отклонён банком. Попробуйте другой способ — слот пока удержан.');
+};
+
+// --- My Bookings (Tab 2) ---
+A.icsBooking = id => {
+  const b = (S.bookings || []).find(x => x.id === id);
+  if (!b) return;
+  const v = venue(b.vid);
+  const dt = ts => {
+    const d = new Date(ts);
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z';
+  };
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SportSlot Minsk//RU', 'BEGIN:VEVENT',
+    'UID:' + b.id + '@sportslot.by', 'DTSTAMP:' + dt(Date.now()),
+    'DTSTART:' + dt(b.start), 'DTEND:' + dt(b.start + H),
+    'SUMMARY:Игра: ' + (v ? v.name : 'Площадка') + (v ? ' (' + v.sport + ')' : ''),
+    'LOCATION:' + (v ? v.addr + ', Минск' : 'Минск'),
+    'DESCRIPTION:Бронь ' + b.id + ' · ' + b.total.toFixed(2) + ' BYN',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+  haptic('light');
+  dlFile('SportSlot_' + b.id + '.ics', ics, 'text/calendar;charset=utf-8');
+  toast('ok', 'Событие календаря (.ics) скачано');
+};
+
+A.openCancel = id => {
+  if (!guardOnline()) return;
+  const b = (S.bookings || []).find(x => x.id === id);
+  if (!b) return;
+  const hrs = (b.start - now()) / H;
+  if (hrs < 12) {
+    haptic('error');
+    return toast('err', 'Отмена возможна не позднее чем за 12 ч до начала.');
+  }
+  haptic('light');
+  UI.sheet = 'cancel';
+  UI.sheetData = id;
+  render();
+};
+
+A.confirmCancel = id => {
+  if (!guardOnline()) return;
+  const b = (S.bookings || []).find(x => x.id === id);
+  if (!b) { UI.sheet = null; return render(); }
+  b.status = 'Отменена, возврат 100 %';
+  freeSlotAndNotifyWaitlist(b.key);
+  UI.sheet = null;
+  UI.sheetData = null;
+  logAudit('бронь ' + b.id + ' отменена игроком, возврат 100 %', 'booking');
+  pushNote(b.user, 'бронь ' + b.id + ' отменена, средства возвращены');
+  const v = venue(b.vid);
+  if (v && v.owner) pushNote(v.owner, 'бронь ' + b.id + ' отменена игроком');
+  saveState();
+  haptic('success');
+  toast('ok', 'Бронь отменена, средства возвращены');
+  render();
+};
+
+// --- Referee, Captain & Organizer Match Protocol (Tab 3) ---
+A.pickMatch = id => {
+  haptic('light');
+  UI.curMatchId = id;
+  UI.scoreA = 0;
+  UI.scoreB = 0;
+  UI.remark = 'Без замечаний';
+  UI.comment = '';
+  const m = (S.matches || []).find(x => x.id === id);
+  UI.fixA = m && m.sa != null ? m.sa : 0;
+  UI.fixB = m && m.sb != null ? m.sb : 0;
+  UI.fixReason = '';
+  render();
+};
+
+A.scoreDelta = (side, d) => {
+  haptic('light');
+  if (side === 'a') UI.scoreA = Math.max(0, UI.scoreA + d);
+  else UI.scoreB = Math.max(0, UI.scoreB + d);
+  render();
+};
+
+A.setRemark = rem => {
+  haptic('light');
+  UI.remark = rem;
+  render();
+};
+
+A.submitScore = () => {
+  if (!guardOnline()) return;
+  if (role() !== 'judge') return toast('err', 'Фиксировать счёт может только судья.');
+  const m = (S.matches || []).find(x => x.id === UI.curMatchId);
+  if (!m) return;
+  const tr = (S.tournaments || []).find(x => x.id === m.t);
+  if (tr && tr.format === 'playoff' && UI.scoreA === UI.scoreB) {
+    haptic('error');
+    return toast('err', 'В плей-офф ничья невозможна — укажите победителя.');
+  }
+  const comment = (UI.comment || '').trim();
+  const remTxt = (UI.remark || 'Без замечаний') + (comment ? ': ' + comment : '');
+  m.sa = UI.scoreA;
+  m.sb = UI.scoreB;
+  m.rem = remTxt;
+  m.status = 'pending';
+  m.conf = { a: false, b: false };
+  m.hist = m.hist || [];
+  m.hist.push({ t: now(), who: displayName(uLogin()), x: 'судья внёс счёт ' + m.sa + ':' + m.sb + ' (' + remTxt + ')' });
+  logAudit('судья внёс счёт ' + m.a + ' ' + m.sa + ':' + m.sb + ' ' + m.b, 'tournament');
+  pushNote('капитан «' + m.a + '»', 'внесён счёт ' + m.sa + ':' + m.sb + ', подтвердите результат');
+  pushNote('капитан «' + m.b + '»', 'внесён счёт ' + m.sa + ':' + m.sb + ', подтвердите результат');
+  saveState();
+  haptic('success');
+  toast('ok', 'Протокол отправлен капитанам на подтверждение!');
+  render();
+};
+
+A.confirmMatch = (id, side) => {
+  if (!guardOnline()) return;
+  if (role() !== 'captain') return toast('err', 'Подтверждать счёт может капитан команды.');
+  const m = (S.matches || []).find(x => x.id === id);
+  if (!m) return;
+  m.conf = m.conf || { a: false, b: false };
+  m.conf[side] = true;
+  m.hist = m.hist || [];
+  m.hist.push({ t: now(), who: 'капитан «' + (side === 'a' ? m.a : m.b) + '»', x: 'подтвердил счёт' });
+  if (m.conf.a && m.conf.b) {
+    m.status = 'confirmed';
+    m.confAt = now();
+    afterConfirm(m);
+    logAudit('результат подтверждён: ' + m.a + ' ' + m.sa + ':' + m.sb + ' ' + m.b, 'tournament');
+    haptic('success');
+    toast('ok', 'Оба капитана подтвердили — таблица и рейтинги обновлены!');
+  } else {
+    haptic('light');
+    toast('info', 'Подтверждение сохранено — ждём второго капитана.');
+  }
+  saveState();
+  render();
+};
+
+A.openDispute = id => {
+  if (!guardOnline()) return;
+  haptic('light');
+  UI.sheet = 'dispute';
+  UI.sheetData = id;
+  render();
+};
+
+A.submitDispute = id => {
+  if (!guardOnline()) return;
+  const why = val('m_disp').trim();
+  if (!why) { haptic('error'); return toast('err', 'Укажите причину оспаривания.'); }
+  const m = (S.matches || []).find(x => x.id === id);
+  if (!m) { UI.sheet = null; return render(); }
+  m.status = 'disputed';
+  m.hist = m.hist || [];
+  m.hist.push({ t: now(), who: displayName(uLogin()), x: 'оспорил результат: ' + why });
+  UI.sheet = null;
+  UI.sheetData = null;
+  logAudit('матч ' + m.id + ' оспорен: ' + why, 'tournament');
+  pushNote('organizer@example.by', 'матч «' + m.a + ' — ' + m.b + '» оспорен: ' + why);
+  pushNote('judge@example.by', 'матч «' + m.a + ' — ' + m.b + '» оспорен');
+  saveState();
+  haptic('warning');
+  toast('info', 'Обращение отправлено организатору');
+  render();
+};
+
+A.fixScore = id => {
+  if (!guardOnline()) return;
+  if (role() !== 'organizer') return toast('err', 'Корректировать счёт может только организатор.');
+  const m = (S.matches || []).find(x => x.id === id);
+  if (!m) return;
+  const a = +UI.fixA, b = +UI.fixB, why = (UI.fixReason || '').trim();
+  if (isNaN(a) || isNaN(b) || a < 0 || b < 0) { haptic('error'); return toast('err', 'Введите корректный счёт.'); }
+  if (!why) { haptic('warning'); return toast('err', 'Укажите причину корректировки.'); }
+  const tr = (S.tournaments || []).find(x => x.id === m.t);
+  if (tr && tr.format === 'playoff' && a === b) { haptic('error'); return toast('err', 'В плей-офф ничья невозможна.'); }
+  m.hist = m.hist || [];
+  m.hist.push({ t: now(), who: displayName(uLogin()), x: 'счёт исправлен ' + m.sa + ':' + m.sb + ' → ' + a + ':' + b + ' (причина: ' + why + ')' });
+  logAudit('организатор исправил результат ' + m.id + ': ' + a + ':' + b, 'tournament');
+  m.sa = a; m.sb = b; m.status = 'confirmed'; m.conf = { a: true, b: true };
+  afterConfirm(m);
+  UI.fixReason = '';
+  pushNote('judge@example.by', 'счёт матча исправлен организатором: ' + a + ':' + b);
+  saveState();
+  haptic('success');
+  toast('ok', 'Исправление сохранено, таблица пересчитана');
+  render();
+};
+
+// ======================== INLINE SVG ICONS ========================
+const ICONS = {
+  bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
+  book: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  ticket: '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',
+  judge: '<path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2M12 15v5M8 20h8"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7.5l9 5.5 9-5.5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  eyeOff: '<path d="M3 3l18 18M10.6 10.6a2.5 2.5 0 0 0 3.5 3.5M9.9 5.2A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.2-1"/>',
+  ext: '<path d="M14 4h6v6M10 14L20 4M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
+};
+const ic = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+
+// ======================== SCREEN 1: BOOKING ========================
+function renderBookTab() {
+  const baseDay = Date.now();
+  const quickDates = [
+    { label: 'Сегодня', val: ymd(baseDay) },
+    { label: 'Завтра', val: ymd(baseDay + D) },
+    { label: 'Через 3 дня', val: ymd(baseDay + 3 * D) }
+  ];
+
+  const list = (S.venues || []).filter(v => !UI.sport || v.sport === UI.sport).map(v => {
+    const slots = [];
+    for (let h = v.from; h < v.to; h++) {
+      const k = keyOf(v.id, UI.date, h);
+      slots.push({ h, k, st: slotSt(k).status });
+    }
+    return { v, slots, free: slots.filter(s => s.st === 'free').length };
+  });
+
+  const holdBar = UI.hold && S.slots[UI.hold.key] ? `
+    <div class="hold-bar" onclick="A.reopenHold()">
+      <div>
+        <div style="font-weight:700;font-size:13.5px">⏳ Слот удержан: <b id="holdBarT">${fmtT(S.slots[UI.hold.key].holdUntil - now())}</b></div>
+        <div style="font-size:12px">${esc(keyLabel(UI.hold.key))}</div>
+      </div>
+      <span class="btn sm">Оплатить</span>
+    </div>` : '';
+
+  return `
+    <div class="sec-h"><h1>Быстрая бронь</h1><span>Минск</span></div>
+    ${holdBar}
+    <div class="scroll-x">
+      ${['', ...SPORTS].map(sp => `<button class="fchip ${UI.sport === sp ? 'on' : ''}" onclick="A.setSport('${sp}')">${sp ? EMO[sp] + ' ' + sp : 'Все'}</button>`).join('')}
+    </div>
+    <div class="date-bar">
+      <div class="scroll-x">
+        ${quickDates.map(d => `<button class="dchip ${UI.date === d.val ? 'on' : ''}" onclick="A.setDate('${d.val}')">${d.label}</button>`).join('')}
+      </div>
+      <input class="dpick" type="date" value="${esc(UI.date)}" onchange="A.setDate(this.value)">
+    </div>
+    ${list.length ? list.map(({ v, slots, free }) => `
+      <div class="vcard">
+        <div class="vhead">
+          <div style="min-width:0">
+            <div class="row" style="gap:6px">
+              <span class="chip b">${EMO[v.sport] || '🏟'} ${esc(v.sport)}</span>
+              <span class="chip star">★ ${avgRating(v.id)}</span>
+              <span class="chip ${free ? 'ok' : 'e'}">${free ? free + ' своб.' : 'Занято'}</span>
+            </div>
+            <div class="vname">${esc(v.name)}</div>
+            <div class="vaddr">${esc(v.district)} р-н · ${esc(v.addr)}</div>
+          </div>
+          <div class="vprice"><b>${v.price} BYN</b><small>за час</small></div>
+        </div>
+        <div class="slots">
+          ${slots.map(s => {
+            const lbl = { free: 'свободен', booked: 'занят', hold: 'удержан', block: 'закрыт' }[s.st] || s.st;
+            return `<button class="slot s-${s.st}" onclick="A.pickSlot('${s.k}')" ${s.st === 'booked' || s.st === 'block' ? 'disabled' : ''}>
+              <b>${pad(s.h)}:00–${pad(s.h + 1)}:00</b>
+              <small>${lbl}</small>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>`).join('') : '<div class="card"><div class="mut">По выбранному виду спорта площадок пока нет.</div></div>'}
+  `;
+}
+
+// ======================== SCREEN 2: MY BOOKINGS ========================
+function renderMyTab() {
+  if (!UI.user) {
+    return `
+      <div class="sec-h"><h1>Мои брони</h1></div>
+      <div class="card" style="text-align:center;padding:28px 18px">
+        <div style="font-size:34px;margin-bottom:8px">📅</div>
+        <h3>Войдите в аккаунт</h3>
+        <p class="mut" style="margin:0 0 16px">После входа здесь появятся ваши предстоящие бронирования, маршруты и события для календаря.</p>
+        <button class="btn full" onclick="A.tab('profile')">Перейти ко входу</button>
+      </div>`;
+  }
+
+  const mine = (S.bookings || [])
+    .filter(b => b.user === UI.user.login && !/Отменена/.test(b.status))
+    .sort((a, b) => a.start - b.start);
+
+  if (!mine.length) {
+    return `
+      <div class="sec-h"><h1>Мои брони</h1><span>0 активных</span></div>
+      <div class="card" style="text-align:center;padding:28px 18px">
+        <div style="font-size:34px;margin-bottom:8px">🏟️</div>
+        <h3>Активных броней пока нет</h3>
+        <p class="mut" style="margin:0 0 16px">Выберите удобную площадку и свободное время — оформление займёт пару касаний.</p>
+        <button class="btn full" onclick="A.tab('book')">Выбрать площадку</button>
+      </div>`;
+  }
+
+  return `
+    <div class="sec-h"><h1>Мои брони</h1><span>${mine.length} активн.</span></div>
+    ${mine.map(b => {
+      const v = venue(b.vid);
+      const hrs = (b.start - now()) / H;
+      const isAct = /Подтверждена/.test(b.status);
+      const canCancel = isAct && hrs >= 12;
+      const timeTxt = hrs > 0
+        ? 'Через ' + (hrs >= 24 ? Math.floor(hrs / 24) + ' дн. ' + Math.round(hrs % 24) + ' ч' : hrs.toFixed(1) + ' ч')
+        : 'Игра началась';
+      return `
+        <div class="card">
+          <div class="row-sb" style="align-items:flex-start;margin-bottom:6px">
+            <div>
+              <div style="font-size:16px;font-weight:700">${v ? EMO[v.sport] + ' ' : ''}${esc(v ? v.name : 'Площадка')}</div>
+              <div class="mut">${esc(fmtDT(b.start))} · ${esc(b.id)}</div>
+            </div>
+            <span class="chip ok">${esc(b.status)}</span>
+          </div>
+          <div class="row-sb" style="margin:8px 0 11px;padding:9px 11px;background:#F8FAFC;border-radius:12px;font-size:13px">
+            <span>Оплачено: <b>${b.total.toFixed(2)} BYN</b>${b.split > 1 ? ` · ${b.split} чел.` : ''}</span>
+            <span class="mut">${timeTxt}</span>
+          </div>
+          <div class="row" style="gap:7px">
+            ${v && v.lat ? `<a class="btn soft sm" style="flex:1" target="_blank" rel="noopener" href="https://yandex.by/maps/?rtext=~${v.lat},${v.lng}&rtt=auto">Маршрут ↗</a>` : ''}
+            <button class="btn l sm" style="flex:1" onclick="A.icsBooking('${b.id}')">В календарь</button>
+            ${canCancel ? `<button class="btn danger-soft sm" onclick="A.openCancel('${b.id}')">Отменить</button>` : ''}
+          </div>
+          ${isAct && !canCancel ? '<div class="mut" style="margin-top:8px;font-size:12px">Отмена с возвратом доступна не позднее чем за 12 ч до начала.</div>' : ''}
+        </div>`;
+    }).join('')}
+  `;
+}
+
+// ======================== SCREEN 3: REFEREE / MATCHES (NO TIMER) ========================
+function renderJudgeTab() {
+  const readyMatches = (S.matches || []).filter(m => m.a && m.b);
+  const stMap = {
+    wait: ['Ожидается', 'b'],
+    pending: ['Ждёт подтверждения', 'w'],
+    confirmed: ['Подтверждён', 'ok'],
+    disputed: ['Оспорен', 'e']
+  };
+  const r = role();
+
+  if (!readyMatches.length) {
+    return `
+      <div class="sec-h"><h1>Матчи и судейство</h1></div>
+      <div class="card" style="text-align:center;padding:26px 18px">
+        <div style="font-size:36px;margin-bottom:8px">🏆</div>
+        <h3>Активных турнирных матчей пока нет</h3>
+        <p class="mut" style="margin:0 0 16px">Сначала организатор должен построить сетку турнира в полной версии.</p>
+        <a class="btn full" href="./index.html">${ic('ext')} Открыть полную версию</a>
+      </div>`;
+  }
+
+  // Player / Guest / Other: clean read-only list + 1-tap switch to Judge
+  if (!['judge', 'captain', 'organizer'].includes(r)) {
+    return `
+      <div class="sec-h"><h1>Турнирные матчи</h1><span>${readyMatches.length}</span></div>
+      <div class="card" style="background:var(--pri-soft);border-color:#BFDBFE">
+        <div style="font-weight:700;font-size:15px;color:#1E3A8A;margin-bottom:4px">Нужен пульт судьи?</div>
+        <div style="font-size:13px;color:#1E40AF;margin-bottom:12px">Переключитесь на роль судьи, чтобы фиксировать счёт матчей и отправлять протокол капитанам.</div>
+        <div class="row" style="gap:8px">
+          <button class="btn sm" style="flex:1" onclick="A.demoLogin('judge')">Войти как судья</button>
+          <button class="btn l sm" onclick="A.tab('profile')">Профиль</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Текущие результаты</h3>
+        ${readyMatches.map(m => {
+          const tr = (S.tournaments || []).find(t => t.id === m.t);
+          const [sLbl, sCls] = stMap[m.status] || ['Матч', ''];
+          const v = m.slot ? venue(m.slot.k.split('|')[0]) : null;
+          return `
+            <div class="match-row">
+              <div class="row-sb" style="margin-bottom:4px">
+                <span class="mut" style="font-size:12px">${esc(tr ? tr.name : 'Турнир')}${m.round ? ' · ' + esc(m.round) : ''}</span>
+                <span class="chip ${sCls}">${sLbl}</span>
+              </div>
+              <div class="row-sb" style="font-weight:700;font-size:15px">
+                <span>${esc(m.a)} — ${esc(m.b)}</span>
+                <span style="font-variant-numeric:tabular-nums">${m.sa != null ? m.sa + ' : ' + m.sb : '– : –'}</span>
+              </div>
+              ${m.slot ? `<div class="mut" style="font-size:12px;margin-top:2px">${fmtDT(m.slot.at)}${v ? ' · ' + esc(v.name) : ''}</div>` : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  // Judge / Captain / Organizer mode
+  let m = readyMatches.find(x => x.id === UI.curMatchId);
+  if (!m) {
+    m = readyMatches.find(x => (r === 'judge' && x.status === 'wait') || (r === 'captain' && x.status === 'pending') || (r === 'organizer' && (x.status === 'disputed' || x.status === 'confirmed'))) || readyMatches[0];
+    UI.curMatchId = m.id;
+    UI.fixA = m.sa != null ? m.sa : 0;
+    UI.fixB = m.sb != null ? m.sb : 0;
+  }
+  const tr = (S.tournaments || []).find(x => x.id === m.t);
+  const [stLbl, stCls] = stMap[m.status] || ['Матч', ''];
+  const v = m.slot ? venue(m.slot.k.split('|')[0]) : null;
+
+  let actionBlock = '';
+
+  if (r === 'judge') {
+    if (m.status === 'wait') {
+      actionBlock = `
+        <div class="card">
+          <div class="row-sb" style="margin-bottom:10px">
+            <h3 style="margin:0"><span class="step-tag">1</span>Счёт матча</h3>
+            <span class="mut" style="font-size:12px">${tr && tr.format === 'playoff' ? 'Плей-офф' : 'Основное время'}</span>
+          </div>
+          <div class="scoreboard">
+            <div class="sb-side">
+              <div class="sb-name">${esc(m.a)}</div>
+              <div class="sb-btns">
+                <button class="sb-btn" onclick="A.scoreDelta('a',-1)" aria-label="Уменьшить счёт">−</button>
+                <button class="sb-btn plus" onclick="A.scoreDelta('a',1)" aria-label="Увеличить счёт">+</button>
+              </div>
+            </div>
+            <div class="sb-score">${UI.scoreA} : ${UI.scoreB}</div>
+            <div class="sb-side">
+              <div class="sb-name">${esc(m.b)}</div>
+              <div class="sb-btns">
+                <button class="sb-btn" onclick="A.scoreDelta('b',-1)" aria-label="Уменьшить счёт">−</button>
+                <button class="sb-btn plus" onclick="A.scoreDelta('b',1)" aria-label="Увеличить счёт">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);margin:16px 0;padding-top:14px">
+            <h3 style="margin-bottom:10px"><span class="step-tag">2</span>Замечания</h3>
+            <div class="rem-pills">
+              ${REMARKS.map(rm => `<button class="rem-pill ${UI.remark === rm ? 'on' : ''}" onclick="A.setRemark('${rm}')">${rm}</button>`).join('')}
+            </div>
+            <input type="text" value="${esc(UI.comment)}" oninput="A.field('comment',this.value)" placeholder="Комментарий к протоколу (необязательно)" style="width:100%">
+          </div>
+
+          <button class="btn g full" style="min-height:50px" onclick="A.submitScore()">Сохранить и отправить капитанам</button>
+        </div>`;
+    } else {
+      actionBlock = `
+        <div class="card">
+          <div class="row-sb" style="margin-bottom:10px"><h3 style="margin:0">Протокол отправлен</h3><span class="chip ${stCls}">${stLbl}</span></div>
+          <div style="text-align:center;padding:14px;background:#F8FAFC;border-radius:14px">
+            <div style="font-size:14px;font-weight:600;color:var(--ink2)">${esc(m.a)} — ${esc(m.b)}</div>
+            <div style="font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0">${m.sa} : ${m.sb}</div>
+            ${m.rem ? `<div class="mut">${esc(m.rem)}</div>` : ''}
+          </div>
+          <p class="mut" style="margin:10px 0 0">Изменять отправленный результат может организатор турнира.</p>
+        </div>`;
+    }
+  } else if (r === 'captain') {
+    if (m.status === 'pending') {
+      const conf = m.conf || { a: false, b: false };
+      actionBlock = `
+        <div class="card">
+          <div class="row-sb" style="margin-bottom:10px"><h3 style="margin:0">Подтверждение счёта</h3><span class="chip w">Ждёт капитанов</span></div>
+          <div style="text-align:center;padding:14px;background:#F8FAFC;border-radius:14px;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:600;color:var(--ink2)">${esc(m.a)} — ${esc(m.b)}</div>
+            <div style="font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0">${m.sa} : ${m.sb}</div>
+            ${m.rem ? `<div class="mut">${esc(m.rem)}</div>` : ''}
+          </div>
+          <div style="display:grid;gap:8px">
+            <button class="btn g full" onclick="A.confirmMatch('${m.id}','a')" ${conf.a ? 'disabled' : ''}>${conf.a ? '✓ Подтверждено' : 'Подтвердить'} («${esc(m.a)}»)</button>
+            <button class="btn g full" onclick="A.confirmMatch('${m.id}','b')" ${conf.b ? 'disabled' : ''}>${conf.b ? '✓ Подтверждено' : 'Подтвердить'} («${esc(m.b)}»)</button>
+            <button class="btn danger-soft full" onclick="A.openDispute('${m.id}')">Оспорить результат</button>
+          </div>
+          <div class="mut" style="text-align:center;margin-top:8px">Подтверждения: ${conf.a ? '✓' : '—'} / ${conf.b ? '✓' : '—'}</div>
+        </div>`;
+    } else {
+      actionBlock = `
+        <div class="card">
+          <div class="row-sb" style="margin-bottom:8px"><h3 style="margin:0">Статус матча</h3><span class="chip ${stCls}">${stLbl}</span></div>
+          <div style="text-align:center;padding:12px;background:#F8FAFC;border-radius:14px">
+            <div style="font-size:14px;font-weight:600;color:var(--ink2)">${esc(m.a)} — ${esc(m.b)}</div>
+            <div style="font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0">${m.sa != null ? m.sa + ' : ' + m.sb : '– : –'}</div>
+          </div>
+          <p class="mut" style="margin:10px 0 0">${m.status === 'wait' ? 'Судья ещё не внёс счёт этого матча.' : 'Результат уже обработан.'}</p>
+        </div>`;
+    }
+  } else if (r === 'organizer') {
+    if (m.status === 'confirmed' || m.status === 'disputed') {
+      const curFa = UI.fixA != null ? UI.fixA : (m.sa || 0);
+      const curFb = UI.fixB != null ? UI.fixB : (m.sb || 0);
+      actionBlock = `
+        <div class="card">
+          <div class="row-sb" style="margin-bottom:8px"><h3 style="margin:0">Корректировка счёта</h3><span class="chip ${stCls}">${stLbl}</span></div>
+          <p class="mut" style="margin:0 0 12px">Текущий счёт: <b>${esc(m.a)} ${m.sa}:${m.sb} ${esc(m.b)}</b></p>
+          <div class="row" style="justify-content:center;gap:12px;margin-bottom:12px">
+            <div style="flex:1;text-align:center">
+              <div class="mut" style="font-size:12px;margin-bottom:4px">${esc(m.a)}</div>
+              <input type="number" min="0" value="${curFa}" oninput="A.field('fixA',this.value)" style="width:100%;text-align:center;font-weight:700;font-size:18px">
+            </div>
+            <div style="font-size:22px;font-weight:800;padding-top:18px">:</div>
+            <div style="flex:1;text-align:center">
+              <div class="mut" style="font-size:12px;margin-bottom:4px">${esc(m.b)}</div>
+              <input type="number" min="0" value="${curFb}" oninput="A.field('fixB',this.value)" style="width:100%;text-align:center;font-weight:700;font-size:18px">
+            </div>
+          </div>
+          <label class="fld" style="margin-top:0">Причина исправления (обязательно)</label>
+          <input type="text" value="${esc(UI.fixReason)}" oninput="A.field('fixReason',this.value)" placeholder="Например: техническая ошибка протокола" style="width:100%;margin-bottom:12px">
+          <button class="btn o full" onclick="A.fixScore('${m.id}')">Сохранить исправление</button>
+        </div>`;
+    } else {
+      actionBlock = `
+        <div class="card">
+          <div class="row-sb" style="margin-bottom:6px"><h3 style="margin:0">Статус матча</h3><span class="chip ${stCls}">${stLbl}</span></div>
+          <p class="mut" style="margin:0">Исправление счёта организатором доступно для подтверждённых и оспоренных матчей.</p>
+        </div>`;
+    }
+  }
+
+  const hist = (m.hist || []).slice().reverse();
+  const histCard = hist.length ? `
+    <div class="card">
+      <h3>История изменений</h3>
+      ${hist.map(h => `
+        <div class="hist-row">
+          <b>${esc(h.who)}</b> — ${esc(h.x)}
+          <small>${fmtFull(h.t)}</small>
+        </div>`).join('')}
+    </div>` : '';
+
+  return `
+    <div class="sec-h"><h1>${r === 'judge' ? 'Пульт судьи' : r === 'captain' ? 'Матчи команды' : 'Протоколы матчей'}</h1><span>${tr ? esc(tr.name) : ''}</span></div>
+    <div class="card" style="padding:13px">
+      <div class="row-sb" style="margin-bottom:6px">
+        <label class="fld" style="margin:0">Выбранный матч</label>
+        <span class="chip ${stCls}">${stLbl}</span>
+      </div>
+      <select style="width:100%" onchange="A.pickMatch(this.value)">
+        ${readyMatches.map(x => {
+          const tName = ((S.tournaments || []).find(tt => tt.id === x.t) || {}).name || 'Турнир';
+          const sTxt = (stMap[x.status] || [''])[0];
+          return `<option value="${x.id}" ${x.id === m.id ? 'selected' : ''}>${esc(tName)} · ${esc(x.a)} — ${esc(x.b)} (${sTxt})</option>`;
+        }).join('')}
+      </select>
+      ${m.slot ? `<div class="mut" style="margin-top:7px;font-size:12.5px">📍 ${v ? esc(v.name) + ' · ' : ''}${fmtDT(m.slot.at)}</div>` : ''}
+    </div>
+    ${actionBlock}
+    ${histCard}
+  `;
+}
+
+// ======================== SCREEN 4: REDESIGNED LOGIN & PROFILE ========================
+function renderProfileTab() {
+  // GUEST: Modern Native Mobile Auth Screen
+  if (!UI.user) {
+    const locked = UI.lockUntil > now();
+    const pwType = UI.showPw ? 'text' : 'password';
+    let formHtml = '';
+
+    if (UI.authTab === 'in') {
+      formHtml = `
+        <label class="fld" style="margin-top:0">Email или телефон</label>
+        <div class="inp-wrap">
+          ${ic('mail', 'l-ic')}
+          <input type="text" value="${esc(UI.loginEmail)}" oninput="A.field('loginEmail',this.value)" placeholder="name@mail.ru" autocomplete="username" onkeydown="if(event.key==='Enter')A.loginSubmit()">
+        </div>
+        <label class="fld">Пароль</label>
+        <div class="inp-wrap">
+          ${ic('lock', 'l-ic')}
+          <input type="${pwType}" value="${esc(UI.loginPass)}" oninput="A.field('loginPass',this.value)" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')A.loginSubmit()">
+          <button type="button" class="eye-btn" onclick="A.togglePw()" aria-label="Показать пароль">${ic(UI.showPw ? 'eyeOff' : 'eye')}</button>
+        </div>
+        ${locked ? `<div class="msg err" style="margin-top:4px">Вход приостановлен. Повторите через <b id="lockT">${fmtT(UI.lockUntil - now())}</b>.</div>` : ''}
+        <button class="btn full" style="margin-top:6px" onclick="A.loginSubmit()" ${locked ? 'disabled' : ''}>Войти</button>
+      `;
+    } else if (!UI.reg) {
+      formHtml = `
+        <label class="fld" style="margin-top:0">Email или телефон</label>
+        <div class="inp-wrap">
+          ${ic('mail', 'l-ic')}
+          <input type="text" value="${esc(UI.regContact)}" oninput="A.field('regContact',this.value)" placeholder="name@mail.ru" autocomplete="email">
+        </div>
+        <label class="fld">Пароль (от 6 символов)</label>
+        <div class="inp-wrap">
+          ${ic('lock', 'l-ic')}
+          <input type="${pwType}" value="${esc(UI.regPass)}" oninput="A.field('regPass',this.value)" placeholder="Придумайте пароль" autocomplete="new-password" onkeydown="if(event.key==='Enter')A.regStart()">
+          <button type="button" class="eye-btn" onclick="A.togglePw()" aria-label="Показать пароль">${ic(UI.showPw ? 'eyeOff' : 'eye')}</button>
+        </div>
+        <button class="btn full" style="margin-top:6px" onclick="A.regStart()">Получить код</button>
+      `;
+    } else {
+      formHtml = `
+        <div class="msg info" style="margin-top:0">
+          Код отправлен на <b>${esc(UI.reg.c)}</b>. Действует ещё <b id="codeT">${fmtT(UI.reg.exp - now())}</b>.
+        </div>
+        <label class="fld" style="margin-top:0">Код подтверждения</label>
+        <input type="text" inputmode="numeric" maxlength="6" value="${esc(UI.regCodeInput)}" oninput="A.field('regCodeInput',this.value)" placeholder="6 цифр" style="width:100%;text-align:center;font-size:20px;font-weight:700;letter-spacing:6px;margin-bottom:12px" onkeydown="if(event.key==='Enter')A.regConfirm()">
+        <button class="btn g full" onclick="A.regConfirm()">Подтвердить и войти</button>
+        <div class="row" style="margin-top:10px;gap:8px">
+          <button class="btn l sm" style="flex:1" onclick="A.regResend()">Отправить повторно</button>
+          <button class="btn x sm" onclick="A.regBack()">Назад</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="auth-head">
+        <div class="auth-logo"><svg viewBox="0 0 24 24">${ICONS.bolt}</svg></div>
+        <h1>SportSlot Minsk</h1>
+        <p>Быстрая бронь и судейский пульт</p>
+      </div>
+
+      ${UI.authNotice ? `<div class="msg info">${esc(UI.authNotice)}</div>` : ''}
+
+      <div class="auth-card">
+        <div class="seg">
+          <button class="${UI.authTab === 'in' ? 'on' : ''}" onclick="A.setAuthTab('in')">Вход</button>
+          <button class="${UI.authTab === 'up' ? 'on' : ''}" onclick="A.setAuthTab('up')">Регистрация</button>
+        </div>
+        ${UI.authErr ? `<div class="msg err">${esc(UI.authErr)}</div>` : ''}
+        ${formHtml}
+      </div>
+
+      <div class="divider">Быстрый демо-вход</div>
+      <div class="demo-tiles">
+        <button class="dtile" onclick="A.demoLogin('player')">
+          <span class="em">⚽</span>
+          <b>Игрок</b>
+        </button>
+        <button class="dtile" onclick="A.demoLogin('captain')">
+          <span class="em">🛡️</span>
+          <b>Капитан</b>
+        </button>
+        <button class="dtile" onclick="A.demoLogin('judge')">
+          <span class="em">🏁</span>
+          <b>Судья</b>
+        </button>
+      </div>
+    `;
+  }
+
+  // LOGGED IN: Clean Profile Screen
+  const u = UI.user;
+  const acc = (S.accounts && S.accounts[u.login]) || {};
+  const r = u.role;
+  const activeBookings = (S.bookings || []).filter(b => b.user === u.login && !/Отменена/.test(b.status)).length;
+  const totalMatches = (S.matches || []).filter(m => m.a && m.b).length;
+  const switchRoles = [
+    ['player', 'Игрок'],
+    ['captain', 'Капитан'],
+    ['judge', 'Судья'],
+    ['organizer', 'Организатор']
+  ];
+
+  return `
+    <div class="sec-h"><h1>Профиль</h1></div>
+    <div class="prof-hero">
+      <div class="prof-av">${acc.avatar ? `<img src="${acc.avatar}" alt="">` : esc(initialsOf(u.name))}</div>
+      <div class="prof-info">
+        <h2>${esc(u.name)}</h2>
+        <div class="em">${esc(u.login)}</div>
+        <span class="role-badge">${esc(ROLES[r] || r)}</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="cursor:pointer" onclick="A.tab('my')">
+        <small>Активные брони</small>
+        <b>${activeBookings}</b>
+      </div>
+      <div class="kpi" style="cursor:pointer" onclick="A.tab('judge')">
+        <small>Турнирные матчи</small>
+        <b>${totalMatches}</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Переключить роль (демо)</h3>
+      <div class="role-grid">
+        ${switchRoles.map(([rk, rl]) => `<button class="rpill ${r === rk ? 'on' : ''}" onclick="A.switchRoleInProfile('${rk}')">${rl}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="act-list">
+      <a class="btn l full" href="./index.html">${ic('ext')} Открыть полную версию</a>
+      <button class="btn danger-soft full" onclick="A.logout()">${ic('logout')} Выйти из аккаунта</button>
+    </div>
+  `;
+}
+
+// ======================== BOTTOM SHEETS ========================
+function renderSheet() {
+  if (!UI.sheet) return '';
+
+  if (UI.sheet === 'checkout' && UI.hold) {
+    const k = UI.hold.key;
+    const st = S.slots[k];
+    const v = venue(k.split('|')[0]);
+    if (!v || !st) return '';
+    const fee = feeOf(v.price);
+    const tot = +(v.price + fee).toFixed(2);
+    const sp = UI.hold.split || 1;
+    const left = fmtT(st.holdUntil - now());
+    const m = UI.hold.method || 'card';
+
+    return `
+      <div class="overlay" onclick="if(event.target===this)A.closeSheet()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3>Оформление брони</h3>
+          <div class="mut">${EMO[v.sport]} ${esc(keyLabel(k))} · ${esc(v.addr)}</div>
+
+          <div class="msg warn" style="margin:10px 0">
+            ⏳ Слот удержан за вами: осталось <b id="holdT" style="font-variant-numeric:tabular-nums">${left}</b>
+          </div>
+
+          <table class="sum-tbl">
+            <tr><td>Аренда площадки</td><td>${v.price.toFixed(2)} BYN</td></tr>
+            <tr><td>Сервисный сбор (${S.commission || 0} %)</td><td>${fee.toFixed(2)} BYN</td></tr>
+            <tr><td><b>Итого</b></td><td><b>${tot.toFixed(2)} BYN</b></td></tr>
+          </table>
+
+          <div class="stepper-box">
+            <div class="row-sb">
+              <span style="font-size:13.5px;font-weight:600">Разделить оплату</span>
+              <div class="step-ctl">
+                <button onclick="A.splitDelta(-1)">−</button>
+                <b>${sp}</b>
+                <button onclick="A.splitDelta(1)">+</button>
+              </div>
+            </div>
+            ${sp > 1 ? `
+              <div class="row-sb" style="margin-top:8px">
+                <span class="chip b">${(tot / sp).toFixed(2)} BYN / чел</span>
+                <button class="btn l sm" onclick="A.copySplit()">Копировать ссылку</button>
+              </div>` : ''}
+          </div>
+
+          <div class="pay-opts">
+            <button class="pay-opt ${m === 'card' ? 'on' : ''}" onclick="A.setPayMethod('card')">💳 Банковская карта</button>
+            <button class="pay-opt ${m === 'erip' ? 'on' : ''}" onclick="A.setPayMethod('erip')">🏦 ЕРИП</button>
+          </div>
+          ${m === 'erip' ? `
+            <div class="msg info" style="margin-bottom:12px;font-size:13px">
+              Код услуги ЕРИП: <b>482910</b> · Заказ: <b>${esc(UI.hold.op)}</b>
+            </div>` : ''}
+
+          <div style="display:grid;gap:8px">
+            <button class="btn g full" onclick="A.payOk()">Оплатить ${tot.toFixed(2)} BYN</button>
+            <div class="row" style="gap:8px">
+              <button class="btn danger-soft sm" style="flex:1" onclick="A.payDecline()">Отклонить</button>
+              <button class="btn x sm" style="flex:1" onclick="A.cancelHold()">Отказаться</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (UI.sheet === 'cancel') {
+    const b = (S.bookings || []).find(x => x.id === UI.sheetData);
+    if (!b) return '';
+    return `
+      <div class="overlay" onclick="if(event.target===this)A.closeSheet()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3>Отменить бронирование?</h3>
+          <p class="mut" style="margin:0 0 14px">Бронь <b>${esc(b.id)}</b> (${esc(keyLabel(b.key))}) будет отменена, сумма <b>${b.total.toFixed(2)} BYN</b> вернётся полностью, а слот снова станет свободным.</p>
+          <div style="display:grid;gap:8px">
+            <button class="btn r full" onclick="A.confirmCancel('${b.id}')">Подтвердить возврат 100 %</button>
+            <button class="btn x full" onclick="A.closeSheet()">Оставить бронь</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (UI.sheet === 'dispute') {
+    return `
+      <div class="overlay" onclick="if(event.target===this)A.closeSheet()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3>Оспорить результат</h3>
+          <label class="fld" style="margin-top:4px">Причина обращения</label>
+          <input type="text" id="m_disp" placeholder="Например: неверно указан счёт" style="width:100%;margin-bottom:14px">
+          <div style="display:grid;gap:8px">
+            <button class="btn r full" onclick="A.submitDispute('${esc(UI.sheetData)}')">Отправить организатору</button>
+            <button class="btn x full" onclick="A.closeSheet()">Отмена</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  return '';
+}
+
+// ======================== MAIN RENDER ========================
+function render() {
+  const activeCount = UI.user ? (S.bookings || []).filter(b => b.user === UI.user.login && !/Отменена/.test(b.status)).length : 0;
+  const pageHtml =
+    UI.tab === 'book' ? renderBookTab() :
+    UI.tab === 'my' ? renderMyTab() :
+    UI.tab === 'judge' ? renderJudgeTab() :
+    renderProfileTab();
+
+  document.getElementById('app').innerHTML = `
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand" onclick="A.tab('book')">
+          <div class="logo"><svg viewBox="0 0 24 24">${ICONS.bolt}</svg></div>
+          <div class="brand-name">
+            <b>SportSlot Mini</b>
+            <span class="sync-dot ${isOnline ? '' : 'off'}" title="${isOnline ? 'Синхронизация активна' : 'Нет сети'}"></span>
+          </div>
+        </div>
+        ${UI.user
+          ? `<button class="top-pill" onclick="A.tab('profile')">${avatarHtml(UI.user.login, 26)}<span class="nm">${esc(UI.user.name.split(' ')[0])}</span></button>`
+          : `<button class="top-pill guest" onclick="A.tab('profile')">Войти</button>`}
+      </header>
+
+      <main>${pageHtml}</main>
+
+      <nav class="tabbar">
+        <button class="tabbtn ${UI.tab === 'book' ? 'on' : ''}" onclick="A.tab('book')">
+          ${ic('book')}
+          <span>Бронь</span>
+        </button>
+        <button class="tabbtn ${UI.tab === 'my' ? 'on' : ''}" onclick="A.tab('my')">
+          ${ic('ticket')}
+          ${activeCount ? `<span class="badge">${activeCount}</span>` : ''}
+          <span>Мои брони</span>
+        </button>
+        <button class="tabbtn ${UI.tab === 'judge' ? 'on' : ''}" onclick="A.tab('judge')">
+          ${ic('judge')}
+          <span>Судья</span>
+        </button>
+        <button class="tabbtn ${UI.tab === 'profile' ? 'on' : ''}" onclick="A.tab('profile')">
+          ${ic('user')}
+          <span>Профиль</span>
+        </button>
+      </nav>
+    </div>
+    ${renderSheet()}
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
