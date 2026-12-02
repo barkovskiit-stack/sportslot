@@ -807,7 +807,7 @@ A.demoRole=r=>{
     saveSession();saveState();
     return go('catalog');
   }
-  const login=Object.keys(S.).find(k=>S.accounts[k].role===r);
+ const login=Object.keys(S.accounts).find(k=>S.accounts[k].role===r);
   if(!login)return;
   setUser(login,S.accounts[login]);
   toast('ok','Вы вошли как «'+t('roles.'+r)+'»');
