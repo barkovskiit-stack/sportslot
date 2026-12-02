@@ -404,7 +404,7 @@ label.fld{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margi
 
 .act-list{display:grid;gap:9px;margin-top:4px}
 
-/* Bottom Navigation Bar (4 Tabs) */
+/* Bottom Navigation Bar (5 Tabs) */
 .tabbar{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);
   width:100%;max-width:480px;z-index:30;
@@ -412,13 +412,13 @@ label.fld{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margi
   backdrop-filter:blur(10px);
   border-top:1px solid var(--line);
   padding:6px 6px calc(8px + var(--safe-b));
-  display:grid;grid-template-columns:repeat(4,1fr);gap:3px;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
 }
 .tabbtn{
   position:relative;border:0;background:none;border-radius:12px;
   padding:6px 2px;cursor:pointer;color:var(--mut);
   display:flex;flex-direction:column;align-items:center;gap:3px;
-  font-size:11px;font-weight:600;white-space:nowrap;transition:.12s;
+  font-size:10.5px;font-weight:600;white-space:nowrap;transition:.12s;
 }
 .tabbtn.on{color:var(--pri);background:var(--pri-soft)}
 .tabbtn .badge{
@@ -480,6 +480,31 @@ label.fld{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margi
 .toast.warn{background:var(--amb)}
 .toast.err{background:var(--err)}
 .toast.info{background:var(--pri2)}
+
+/* ---- Synced with full index: filters, reviews, open matches, standings ---- */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fgrid select,.fgrid input{width:100%}
+.qinp{width:100%}
+button.chip{border:0;cursor:pointer;font-family:inherit}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:11.5px;color:var(--mut);font-weight:600}
+.tbl th,.tbl td{padding:7px 3px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.me td{background:var(--pri-soft);font-weight:700}
+.rv{background:#F8FAFC;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.rv .stars{color:var(--amb);letter-spacing:1px}
+.rnd h4{margin:12px 0 6px;font-size:13px;color:var(--pri);font-weight:700}
+.mrow{background:#F8FAFC;border:1px solid var(--line);border-radius:13px;padding:8px 11px;margin-bottom:6px;font-size:13px}
+.mrow.done{border-color:#86EFAC;background:#F0FDF4}
+.mrow.pend{border-color:#FCD34D;background:#FFFBEB}
+.mrow.disp{border-color:#FCA5A5;background:#FEF2F2}
+.mrow .tt{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+.mrow .tt.win span{font-weight:700}
+.mrow .mi{font-size:11.5px;color:var(--mut);margin-top:3px}
+.pl-av{display:flex;margin-top:2px}
+.pl-av .uav{margin-right:-6px;border:2px solid #fff}
+.sync-note{font-size:11.5px;color:var(--mut);text-align:center;margin:6px 0 2px}
 </style>
 </head>
 <body>
@@ -516,6 +541,9 @@ const ROLES = {
   customer: 'Владелец сервиса'
 };
 const REMARKS = ['Без замечаний','Жёлтая карточка','Удаление'];
+const DISTR = ['Центральный','Советский','Первомайский','Партизанский','Заводской','Ленинский','Октябрьский','Московский','Фрунзенский'];
+const LEVELS = ['Новичок','Средний','Продвинутый'];
+const MINSK_CENTER = { lat: 53.9045, lng: 27.5615 };
 
 // Exact hashing matching index.html
 const hashS = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -529,6 +557,12 @@ const fmtT = ms => { const s = Math.ceil(Math.max(0, ms) / 1000); return pad(Mat
 const fmtDT = ts => { const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':00'; };
 const fmtFull = ts => { const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const rid = p => p + '-' + Math.floor(1000 + Math.random() * 9000);
+const isValidYmd = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d + 'T00:00:00').getTime());
+const distKm = (a, b) => {
+  const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lng - a.lng) * Math.PI / 180;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return +(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x))).toFixed(1);
+};
 const $ = (s, r = document) => r.querySelector(s);
 const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
 
@@ -581,7 +615,7 @@ function haptic(type = 'light') {
 function createSeedState() {
   const base = Date.now();
   const st = {
-    ver: 2,
+    ver: 3,
     updatedAt: 0,
     skew: 0,
     commission: 5,
@@ -591,22 +625,22 @@ function createSeedState() {
       'player@example.by': { pw: hashPw('pass'), role: 'player', name: 'Иван Жолуд', phone: '+375291112233', level: 3, avatar: '', blocked: false },
       'captain@example.by': { pw: hashPw('pass'), role: 'captain', name: 'Алексей Барковский', phone: '+375292223344', level: 4, avatar: '', blocked: false },
       'judge@example.by': { pw: hashPw('pass'), role: 'judge', name: 'Судья матчей', phone: '+375295556677', level: 4, avatar: '', blocked: false },
-      'owner@example.by': { pw: hashPw('pass'), role: 'owner', name: 'Владелец «Арена Немига» и «Олимп»', phone: '+375293334455', level: 3, avatar: '', blocked: false },
+      'owner@example.by': { pw: hashPw('pass'), role: 'owner', name: 'Владелец «Футбольного манежа» и «Дворца спорта»', phone: '+375293334455', level: 3, avatar: '', blocked: false },
       'organizer@example.by': { pw: hashPw('pass'), role: 'organizer', name: 'Организатор турниров', phone: '+375294445566', level: 3, avatar: '', blocked: false },
       'admin@example.by': { pw: hashPw('pass'), role: 'admin', name: 'Администратор', phone: '+375296667788', level: 3, avatar: '', blocked: false },
       'customer@example.by': { pw: hashPw('pass'), role: 'customer', name: 'Заказчик проекта', phone: '+375297778899', level: 3, avatar: '', blocked: false }
     },
     venues: [
-      { id: 1, name: 'Арена Немига', sport: 'Футбол', district: 'Центральный', addr: 'пр. Победителей 20', price: 75, from: 9, to: 22, owner: 'owner@example.by', lat: 53.9168, lng: 27.5476 },
-      { id: 2, name: 'СК «Олимп»', sport: 'Баскетбол', district: 'Центральный', addr: 'пр. Независимости 65', price: 60, from: 9, to: 22, owner: 'owner@example.by', lat: 53.9214, lng: 27.5992 },
-      { id: 3, name: 'Манеж «Динамо»', sport: 'Футбол', district: 'Заводской', addr: 'ул. Тимирязева 9', price: 50, from: 8, to: 23, owner: 'other', lat: 53.9085, lng: 27.5305 },
-      { id: 4, name: 'Теннис-центр «Ракета»', sport: 'Теннис', district: 'Московский', addr: 'ул. Притыцкого 62', price: 90, from: 9, to: 21, owner: 'other', lat: 53.9062, lng: 27.4545 },
-      { id: 5, name: 'ФОК «Восток»', sport: 'Волейбол', district: 'Первомайский', addr: 'ул. Калиновского 111', price: 55, from: 9, to: 22, owner: 'owner@example.by', lat: 53.9412, lng: 27.6485 },
-      { id: 6, name: 'СОК «Олимпийский»', sport: 'Футбол', district: 'Советский', addr: 'ул. Сурганова 2а', price: 70, from: 8, to: 22, owner: 'owner@example.by', lat: 53.9235, lng: 27.6062 },
-      { id: 7, name: 'СК «Уручье»', sport: 'Волейбол', district: 'Первомайский', addr: 'пр. Независимости 196', price: 50, from: 9, to: 22, owner: 'other', lat: 53.9467, lng: 27.7058 },
-      { id: 8, name: '«Чижовка-Арена»', sport: 'Баскетбол', district: 'Заводской', addr: 'ул. Ташкентская 19', price: 65, from: 9, to: 23, owner: 'other', lat: 53.8442, lng: 27.6290 },
-      { id: 9, name: 'Дворец тенниса', sport: 'Теннис', district: 'Центральный', addr: 'пр. Победителей 63', price: 85, from: 8, to: 22, owner: 'other', lat: 53.9255, lng: 27.5210 },
-      { id: 10, name: 'ФОК «Серебрянка»', sport: 'Баскетбол', district: 'Ленинский', addr: 'пр. Рокоссовского 44', price: 48, from: 9, to: 21, owner: 'other', lat: 53.8665, lng: 27.6032 }
+      {id:1,name:'Футбольный манеж',sport:'Футбол',district:'Центральный',addr:'пр. Победителей, 20/2',price:75,from:9,to:22,owner:'owner@example.by',lat:53.9336,lng:27.5086},
+      {id:2,name:'Дворец спорта',sport:'Баскетбол',district:'Центральный',addr:'пр. Победителей, 4',price:60,from:9,to:22,owner:'owner@example.by',lat:53.9107,lng:27.5497},
+      {id:3,name:'Стадион «Динамо-Юни»',sport:'Футбол',district:'Фрунзенский',addr:'ул. Академика Вышелесского, 4а',price:50,from:8,to:23,owner:'other',lat:53.9056,lng:27.4160},
+      {id:4,name:'ГЦОР по теннису',sport:'Теннис',district:'Фрунзенский',addr:'ул. Жудро, 40',price:90,from:9,to:21,owner:'other',lat:53.9171,lng:27.4807},
+      {id:5,name:'СК «МАПИД»',sport:'Волейбол',district:'Фрунзенский',addr:'ул. Шаранговича, 20',price:55,from:9,to:22,owner:'owner@example.by',lat:53.8874,lng:27.4507},
+      {id:6,name:'СОК «Олимпийский»',sport:'Футбол',district:'Первомайский',addr:'ул. Сурганова, 2а',price:70,from:8,to:22,owner:'owner@example.by',lat:53.9188,lng:27.6073},
+      {id:7,name:'Дворец спорта «Уручье»',sport:'Волейбол',district:'Первомайский',addr:'пр. Независимости, 196',price:50,from:9,to:22,owner:'other',lat:53.9509,lng:27.7080},
+      {id:8,name:'«Чижовка-Арена»',sport:'Баскетбол',district:'Заводской',addr:'ул. Ташкентская, 19',price:65,from:9,to:23,owner:'other',lat:53.8445,lng:27.6287},
+      {id:9,name:'Дворец тенниса',sport:'Теннис',district:'Центральный',addr:'пр. Победителей, 63',price:85,from:8,to:22,owner:'other',lat:53.9250,lng:27.5197},
+      {id:10,name:'ФОК «Серебрянка»',sport:'Баскетбол',district:'Ленинский',addr:'пр. Рокоссовского, 44',price:48,from:9,to:21,owner:'other',lat:53.8664,lng:27.5917}
     ],
     reviews: {
       1: [{ u: 'captain@example.by', r: 5, txt: 'Отличный газон и яркое освещение вечером!', t: base - 2 * D }, { u: 'player@example.by', r: 5, txt: 'Удобные раздевалки, рядом парковка.', t: base - D }],
@@ -628,7 +662,7 @@ function createSeedState() {
         id: 'TM-1', name: 'Минские Орлы', sport: 'Футбол', rating: 1240,
         members: [{ login: 'captain@example.by', st: 'капитан' }, { login: 'player@example.by', st: 'в составе' }, { login: 'ivan@example.by', name: 'Иван Смирнов', st: 'приглашён' }],
         poll: { 'captain@example.by': 'yes', 'player@example.by': 'yes' },
-        chat: [{ u: 'captain@example.by', txt: 'Ребята, в четверг тренировка на Арене Немига в 19:00!', t: base - 4 * H }]
+        chat: [{ u: 'captain@example.by', txt: 'Ребята, в четверг тренировка в Футбольном манеже в 19:00!', t: base - 4 * H }, { u: 'player@example.by', txt: 'Буду обязательно 👍', t: base - 3 * H }]
       }
     ],
     tournaments: [
@@ -657,6 +691,16 @@ function normalizeState(st) {
       st.teams = [];
     }
   }
+  delete st.team;
+  st.teams = st.teams.filter(Boolean).map((tm, idx) => ({
+    id: tm.id || ('TM-' + (idx + 1)),
+    name: tm.name || ('Команда ' + (idx + 1)),
+    sport: tm.sport || 'Футбол',
+    rating: typeof tm.rating === 'number' ? tm.rating : 1200,
+    members: Array.isArray(tm.members) ? tm.members : [],
+    poll: tm.poll && typeof tm.poll === 'object' ? tm.poll : {},
+    chat: Array.isArray(tm.chat) ? tm.chat : []
+  }));
   if (!st.accounts || typeof st.accounts !== 'object') st.accounts = createSeedState().accounts;
   if (!Array.isArray(st.venues) || !st.venues.length) st.venues = createSeedState().venues;
   if (!Array.isArray(st.bookings)) st.bookings = [];
@@ -668,6 +712,9 @@ function normalizeState(st) {
   if (!st.reviews || typeof st.reviews !== 'object') st.reviews = {};
   if (!st.waitlist || typeof st.waitlist !== 'object') st.waitlist = {};
   if (!st.slots || typeof st.slots !== 'object') st.slots = {};
+  if (typeof st.commission !== 'number') st.commission = 5;
+  if (typeof st.skew !== 'number') st.skew = 0;
+  st.ver = 3;
   return st;
 }
 
@@ -677,7 +724,19 @@ function loadSharedState() {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (p && p.ver === 2) return normalizeState(p);
+      if (p && (p.ver === 2 || p.ver === 3)) {
+        const legacy = p.ver === 2;
+        const st = normalizeState(p);
+        if (legacy) {
+          // Older mini builds stored the previous venue catalogue: refresh it from the full index seed (by id)
+          const seed = createSeedState().venues;
+          st.venues = st.venues.map(v => {
+            const s = seed.find(x => x.id === v.id);
+            return s ? Object.assign({}, v, { name: s.name, district: s.district, addr: s.addr, lat: s.lat, lng: s.lng, sport: s.sport }) : v;
+          });
+        }
+        return st;
+      }
     }
   } catch (e) {}
   return createSeedState();
@@ -690,7 +749,7 @@ function loadSession() {
     if (raw) {
       const ss = JSON.parse(raw);
       if (ss.user !== undefined) user = ss.user;
-      if (ss.miniTab && ['book', 'my', 'judge', 'profile'].includes(ss.miniTab)) tab = ss.miniTab;
+      if (ss.miniTab && ['book', 'games', 'my', 'judge', 'profile'].includes(ss.miniTab)) tab = ss.miniTab;
     }
   } catch (e) {}
   return { user, tab };
@@ -723,11 +782,22 @@ const UI = {
   curMatchId: null,
   scoreA: 0,
   scoreB: 0,
-  remark: 'Без замечаний',
+  remark: '',
+  touched: false,
   comment: '',
   fixA: null,
   fixB: null,
-  fixReason: ''
+  fixReason: '',
+  // filters & lists synced with the full index
+  f: { district: '', from: 0, max: 0, q: '', radius: 20 },
+  filtersOpen: false,
+  geo: null,
+  gamesTab: 'open',
+  omF: { sport: '', level: '' },
+  omOpen: false,
+  curT: null,
+  profEdit: false,
+  profOtp: null
 };
 
 function syncUserFromAccounts() {
@@ -759,12 +829,30 @@ let lastCloudRev = '';
 let pushInFlight = 0;
 const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sportslot_rt') : null;
 
+// Defaults the full index expects in the shared record (so it never breaks on a record first written by the mini)
+function indexDefaults() {
+  const d = Date.now();
+  return {
+    user: null, page: 'catalog', lang: 'ru', skew: 0, msg: null, modal: null, demoMin: false, unread: 0,
+    failed: 0, lockUntil: 0, reg: null, pendingSlot: null, at: 'in', geo: null, showMap: false,
+    hold: null, draft: null, sel: null,
+    f: { sport: '', district: '', date: ymd(d + 3 * D), from: 0, max: 0, q: '', radius: 20 },
+    curT: 'T1', curM: null, judge: { a: 0, b: 0, rem: '', note: '', touched: false, rd: false },
+    auditF: { q: '', cat: '' }, auditN: 8, adminTab: 'audit', revealPII: {},
+    owner: { vid: 1, date: ymd(d + 3 * D) }, lastBuild: null, profEdit: false, profOtp: null,
+    omF: { sport: '', level: '' }
+  };
+}
+
 function persistLocal() {
   try {
     let base = {};
     try { const raw = localStorage.getItem(LS_KEY); if (raw) base = JSON.parse(raw) || {}; } catch (e) {}
+    const defs = indexDefaults();
+    Object.keys(defs).forEach(k => { if (base[k] === undefined) base[k] = defs[k]; });
     SYNC_KEYS.forEach(k => { if (S[k] !== undefined) base[k] = S[k]; });
-    base.ver = 2;
+    delete base.team;
+    base.ver = 3;
     base.updatedAt = S.updatedAt;
     localStorage.setItem(LS_KEY, JSON.stringify(base));
   } catch (e) {}
@@ -813,7 +901,7 @@ async function pushCloud() {
         else payload[k] = S[k];
       }
     });
-    await fetch(DEFAULT_CLOUD_URL.replace(/\/$/, '') + '/sportslot_state.json', {
+    await fetch(DEFAULT_CLOUD_URL.replace(/\/$/, '') + '/sportslot_state_v3.json', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rev, updatedAt: S.updatedAt, data: JSON.stringify(payload) })
@@ -828,7 +916,7 @@ async function pushCloud() {
 async function pullCloud() {
   if (!DEFAULT_CLOUD_URL || !isOnline || pushInFlight > 0) return;
   try {
-    const r = await fetch(DEFAULT_CLOUD_URL.replace(/\/$/, '') + '/sportslot_state.json?t=' + Date.now());
+    const r = await fetch(DEFAULT_CLOUD_URL.replace(/\/$/, '') + '/sportslot_state_v3.json?t=' + Date.now());
     if (!r.ok) return;
     const d = await r.json();
     if (d && d.data && d.rev && d.rev !== lastCloudRev) {
@@ -1262,18 +1350,23 @@ A.regBack = () => {
 
 // --- Quick Booking (Tab 1) ---
 A.setSport = sp => { haptic('light'); UI.sport = sp; render(); };
-A.setDate = d => { if (!d) return; haptic('light'); UI.date = d; render(); };
+A.setDate = d => { if (!isValidYmd(d)) return; haptic('light'); const today = ymd(now()); UI.date = d < today ? today : d; render(); };
 
 A.pickSlot = key => {
   if (!guardOnline()) return;
+  if (UI.hold && UI.hold.key === key && S.slots[key] && S.slots[key].status === 'hold') {
+    UI.sheet = 'checkout';
+    return render();
+  }
   const st = slotSt(key);
   if (st.status !== 'free') {
     haptic('warning');
-    if (UI.hold && UI.hold.key === key) {
-      UI.sheet = 'checkout';
+    if (st.status === 'booked') {
+      UI.sheet = 'waitlist';
+      UI.sheetData = key;
       return render();
     }
-    return toast('warn', st.status === 'booked' ? 'Этот слот уже занят.' : 'Слот сейчас недоступен.');
+    return toast('warn', 'Этот слот сейчас недоступен. Выберите другое свободное время.');
   }
   if (!UI.user) {
     haptic('light');
@@ -1288,17 +1381,99 @@ A.pickSlot = key => {
   }
   if (!['player', 'captain'].includes(UI.user.role)) {
     haptic('warning');
-    toast('warn', 'Бронировать слоты могут игроки и капитаны. Переключите роль в профиле.');
+    logAudit('попытка бронирования с неподходящей ролью «' + (ROLES[UI.user.role] || UI.user.role) + '»', 'security');
+    saveState();
+    toast('err', 'Бронировать площадки могут только игроки и капитаны команд. Переключите роль в профиле.');
     return;
   }
   haptic('light');
   if (UI.hold && UI.hold.key !== key) releaseHold(true);
   S.slots = S.slots || {};
   S.slots[key] = { status: 'hold', by: UI.user.login, holdUntil: now() + 600e3 };
-  UI.hold = { key, op: rid('OP'), split: 1, method: 'card' };
+  UI.hold = { key, op: null, split: 1, method: 'card', retries: 0 };
+  UI.hold.op = rid('OP');
   UI.sheet = 'checkout';
-  logAudit('слот ' + keyLabel(key) + ' удержан на 10 минут', 'booking');
+  logAudit('слот ' + keyLabel(key) + ' удержан на 10 минут для оплаты', 'booking');
   saveState();
+  render();
+};
+
+// --- Filters, geolocation (as in the full catalogue) ---
+A.toggleFilters = () => { haptic('light'); UI.filtersOpen = !UI.filtersOpen; render(); };
+A.setFilter = (k, v) => {
+  UI.f[k] = (k === 'from' || k === 'max' || k === 'radius') ? +v : v;
+  render();
+};
+A.resetFilters = () => {
+  haptic('light');
+  UI.f = { district: '', from: 0, max: 0, q: '', radius: 20 };
+  UI.geo = null;
+  render();
+};
+A.geo = () => {
+  haptic('light');
+  const apply = (lat, lng, note) => { UI.geo = { lat, lng }; toast('ok', note); render(); };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      p => apply(p.coords.latitude, p.coords.longitude, 'Геопозиция определена — площадки отсортированы по расстоянию.'),
+      () => apply(MINSK_CENTER.lat, MINSK_CENTER.lng, 'Показаны площадки рядом с центром Минска.'),
+      { timeout: 3000 }
+    );
+  } else apply(MINSK_CENTER.lat, MINSK_CENTER.lng, 'Показаны площадки рядом с центром Минска.');
+};
+A.geoClear = () => { haptic('light'); UI.geo = null; render(); };
+
+// --- Reviews ---
+A.openReviews = vid => { haptic('light'); UI.sheet = 'reviews'; UI.sheetData = vid; render(); };
+A.addReview = vid => {
+  if (!guardOnline()) return;
+  if (!UI.user) return toast('warn', 'Войдите в аккаунт, чтобы оставить отзыв.');
+  const r = +val('rvr'), txt = val('rvt').trim();
+  if (!txt) { haptic('warning'); return toast('err', 'Напишите текст отзыва.'); }
+  S.reviews = S.reviews || {};
+  (S.reviews[vid] = S.reviews[vid] || []).unshift({ u: UI.user.login, r, txt, t: now() });
+  logAudit('добавлен отзыв о площадке «' + (venue(vid) || {}).name + '» (' + r + '★)', 'general');
+  saveState();
+  haptic('success');
+  toast('ok', 'Спасибо! Ваш отзыв опубликован.');
+  render();
+};
+A.delReview = (vid, i) => {
+  if (!guardOnline() || !UI.user) return;
+  const list = S.reviews && S.reviews[vid];
+  if (!list || !list[i]) return;
+  if (list[i].u !== UI.user.login && role() !== 'admin') return toast('err', 'Удалить отзыв может только его автор или администратор.');
+  const author = list[i].u;
+  list.splice(i, 1);
+  logAudit('удалён отзыв пользователя ' + displayName(author) + ' о площадке «' + (venue(vid) || {}).name + '»', 'general');
+  saveState();
+  toast('info', 'Отзыв удалён.');
+  render();
+};
+
+// --- Waitlist for booked slots ---
+A.joinWaitlist = key => {
+  if (!guardOnline()) return;
+  if (!UI.user) {
+    UI.sheet = null;
+    UI.sheetData = null;
+    UI.authNotice = 'Войдите в аккаунт, чтобы подписаться на уведомление об освобождении слота.';
+    UI.authTab = 'in';
+    UI.tab = 'profile';
+    saveSession();
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  S.waitlist = S.waitlist || {};
+  const arr = S.waitlist[key] = S.waitlist[key] || [];
+  if (!arr.includes(UI.user.login)) arr.push(UI.user.login);
+  UI.sheet = null;
+  UI.sheetData = null;
+  logAudit('оформлена подписка на освобождение слота ' + keyLabel(key), 'booking');
+  saveState();
+  haptic('success');
+  toast('ok', 'Готово! Мы сообщим, как только этот слот освободится.');
   render();
 };
 
@@ -1342,7 +1517,7 @@ A.payOk = () => {
   if (!guardOnline() || !UI.hold) return;
   const k = UI.hold.key;
   const st = S.slots[k];
-  if (!st || st.holdUntil <= now()) {
+  if (!st || st.status !== 'hold' || st.holdUntil <= now()) {
     UI.sheet = null;
     return tick();
   }
@@ -1386,7 +1561,22 @@ A.payDecline = () => {
   haptic('error');
   logAudit('платёж ' + UI.hold.op + ' отклонён', 'booking');
   saveState();
-  toast('err', 'Платёж отклонён банком. Попробуйте другой способ — слот пока удержан.');
+  toast('err', 'Платёж отклонён банком. Выберите другой способ — слот остаётся за вами.');
+};
+
+A.payNoAnswer = () => {
+  if (!UI.hold) return;
+  UI.hold.retries = (UI.hold.retries || 0) + 1;
+  haptic('warning');
+  if (UI.hold.retries > 3) {
+    UI.sheet = null;
+    toast('err', 'Платёжный шлюз не ответил после 3 попыток. Попробуйте чуть позже, пока слот удержан.');
+    logAudit('нет ответа от платёжного шлюза по операции ' + UI.hold.op, 'booking');
+  } else {
+    toast('warn', 'Нет ответа от шлюза. Повторная попытка ' + UI.hold.retries + ' из 3 (операция ' + UI.hold.op + ').');
+  }
+  saveState();
+  render();
 };
 
 // --- My Bookings (Tab 2) ---
@@ -1419,7 +1609,9 @@ A.openCancel = id => {
   const hrs = (b.start - now()) / H;
   if (hrs < 12) {
     haptic('error');
-    return toast('err', 'Отмена возможна не позднее чем за 12 ч до начала.');
+    logAudit('отмена брони ' + id + ' недоступна: до начала ' + hrs.toFixed(1) + ' ч', 'booking');
+    saveState();
+    return toast('err', 'Отмена с возвратом доступна не позднее чем за 12 часов до начала игры.');
   }
   haptic('light');
   UI.sheet = 'cancel';
@@ -1435,15 +1627,135 @@ A.confirmCancel = id => {
   freeSlotAndNotifyWaitlist(b.key);
   UI.sheet = null;
   UI.sheetData = null;
-  logAudit('бронь ' + b.id + ' отменена игроком, возврат 100 %', 'booking');
+  logAudit('бронь ' + b.id + ' отменена, оформлен полный возврат средств', 'booking');
   pushNote(b.user, 'бронь ' + b.id + ' отменена, средства возвращены');
   const v = venue(b.vid);
   if (v && v.owner) pushNote(v.owner, 'бронь ' + b.id + ' отменена игроком');
   saveState();
   haptic('success');
-  toast('ok', 'Бронь отменена, средства возвращены');
+  toast('ok', 'Бронирование отменено, средства возвращены.');
   render();
 };
+
+A.refundDelay = id => {
+  const b = (S.bookings || []).find(x => x.id === id);
+  if (!b) { UI.sheet = null; return render(); }
+  b.status = 'Возврат в обработке';
+  b.rr = (b.rr || 0) + 1;
+  UI.sheet = null;
+  UI.sheetData = null;
+  logAudit('задержка возврата по брони ' + b.id + ' (попытка ' + b.rr + ')', 'booking');
+  pushNote(b.user, 'возврат по брони ' + b.id + ' обрабатывается банком');
+  saveState();
+  haptic('warning');
+  render();
+};
+
+A.refundRetry = id => {
+  const b = (S.bookings || []).find(x => x.id === id);
+  if (!b) return;
+  if ((b.rr || 0) >= 3) {
+    toast('err', 'Автоматические попытки исчерпаны — заявка передана в службу поддержки.');
+    b.status = 'Возврат: проверка поддержкой';
+    saveState();
+    return render();
+  }
+  haptic('light');
+  UI.sheet = 'cancel';
+  UI.sheetData = id;
+  render();
+};
+
+A.reschedOpen = id => {
+  if (!guardOnline()) return;
+  const b = (S.bookings || []).find(x => x.id === id);
+  if (!b) return;
+  const today = ymd(now()), curD = b.key.split('|')[1];
+  haptic('light');
+  UI.sheet = 'resched';
+  UI.sheetData = { id, date: isValidYmd(curD) && curD >= today ? curD : today };
+  render();
+};
+
+A.reschedDate = d => {
+  if (!UI.sheetData || !isValidYmd(d)) return;
+  const today = ymd(now());
+  UI.sheetData.date = d < today ? today : d;
+  render();
+};
+
+A.reschedApply = (id, newKey) => {
+  const b = (S.bookings || []).find(x => x.id === id);
+  if (!b) return;
+  const oldKey = b.key;
+  const parts = newKey.split('|');
+  if (!isValidYmd(parts[1])) return toast('err', 'Выберите корректную дату.');
+  const newStart = new Date(parts[1] + 'T' + pad(parts[2]) + ':00').getTime();
+  if (isNaN(newStart) || newStart <= now()) return toast('err', 'Нельзя перенести бронь на прошедшее время.');
+  if (slotSt(newKey).status !== 'free') return toast('err', 'Выбранный слот уже занят.');
+  freeSlotAndNotifyWaitlist(oldKey);
+  b.key = newKey;
+  b.start = newStart;
+  S.slots[newKey] = { status: 'booked', by: b.user, bid: b.id };
+  UI.sheet = null;
+  UI.sheetData = null;
+  logAudit('бронь ' + b.id + ' перенесена: ' + keyLabel(oldKey) + ' → ' + keyLabel(newKey), 'booking');
+  pushNote(b.user, 'бронь ' + b.id + ' перенесена на ' + keyLabel(newKey));
+  saveState();
+  haptic('success');
+  toast('ok', 'Бронирование успешно перенесено!');
+  render();
+};
+
+// --- Games tab: open matches & standings (from the full index) ---
+A.gamesTab = tb => { haptic('light'); UI.gamesTab = tb; render(); };
+A.omFilter = (k, v) => { UI.omF[k] = v; render(); };
+A.omToggleForm = () => { haptic('light'); UI.omOpen = !UI.omOpen; render(); };
+A.omCreate = () => {
+  if (!guardOnline()) return;
+  if (!UI.user || !['player', 'captain'].includes(UI.user.role)) return toast('err', 'Создавать открытые матчи могут игроки и капитаны команд.');
+  const vid = +val('omv'), date = val('omd'), hour = +val('omh'), lvl = val('oml'), mx = +val('omm');
+  if (!isValidYmd(date) || date < ymd(now()) || !(mx >= 2)) { haptic('warning'); return toast('err', 'Укажите актуальную дату и корректное число участников.'); }
+  const v = venue(vid);
+  if (!v) return;
+  const m = { id: rid('OM'), vid, date, hour, sport: v.sport, level: lvl, max: mx, players: [UI.user.login], creator: UI.user.login };
+  S.openMatches = S.openMatches || [];
+  S.openMatches.unshift(m);
+  UI.omOpen = false;
+  logAudit('создан открытый матч ' + m.id + ' (' + v.name + ')', 'booking');
+  saveState();
+  haptic('success');
+  toast('ok', 'Открытый матч опубликован!');
+  render();
+};
+A.omToggle = id => {
+  if (!guardOnline()) return;
+  if (!UI.user) {
+    UI.authNotice = 'Войдите, чтобы записаться на открытый матч.';
+    UI.authTab = 'in';
+    UI.tab = 'profile';
+    saveSession();
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const m = (S.openMatches || []).find(x => x.id === id);
+  if (!m) return;
+  const i = m.players.indexOf(UI.user.login);
+  if (i >= 0) {
+    m.players.splice(i, 1);
+    toast('info', 'Вы вышли из состава открытого матча.');
+  } else {
+    if (m.players.length >= m.max) { haptic('warning'); return toast('warn', 'Все места в этом матче уже заняты.'); }
+    m.players.push(UI.user.login);
+    pushNote(m.creator, displayName(UI.user.login) + ' присоединился к матчу ' + m.id);
+    haptic('success');
+    toast('ok', 'Вы записаны на открытый матч!');
+  }
+  saveState();
+  render();
+};
+A.pickTourn = id => { haptic('light'); UI.curT = id; render(); };
 
 // --- Referee, Captain & Organizer Match Protocol (Tab 3) ---
 A.pickMatch = id => {
@@ -1451,7 +1763,8 @@ A.pickMatch = id => {
   UI.curMatchId = id;
   UI.scoreA = 0;
   UI.scoreB = 0;
-  UI.remark = 'Без замечаний';
+  UI.remark = '';
+  UI.touched = false;
   UI.comment = '';
   const m = (S.matches || []).find(x => x.id === id);
   UI.fixA = m && m.sa != null ? m.sa : 0;
@@ -1462,6 +1775,7 @@ A.pickMatch = id => {
 
 A.scoreDelta = (side, d) => {
   haptic('light');
+  UI.touched = true;
   if (side === 'a') UI.scoreA = Math.max(0, UI.scoreA + d);
   else UI.scoreB = Math.max(0, UI.scoreB + d);
   render();
@@ -1479,9 +1793,13 @@ A.submitScore = () => {
   const m = (S.matches || []).find(x => x.id === UI.curMatchId);
   if (!m) return;
   const tr = (S.tournaments || []).find(x => x.id === m.t);
-  if (tr && tr.format === 'playoff' && UI.scoreA === UI.scoreB) {
+  if (!UI.touched || !UI.remark) {
+    haptic('warning');
+    return toast('warn', 'Укажите счёт и выберите статус замечаний.');
+  }
+  if (((tr && tr.format === 'playoff') || m.fin) && UI.scoreA === UI.scoreB) {
     haptic('error');
-    return toast('err', 'В плей-офф ничья невозможна — укажите победителя.');
+    return toast('err', 'В матчах на выбывание и финале ничья невозможна — укажите победителя.');
   }
   const comment = (UI.comment || '').trim();
   const remTxt = (UI.remark || 'Без замечаний') + (comment ? ': ' + comment : '');
@@ -1495,9 +1813,10 @@ A.submitScore = () => {
   logAudit('судья внёс счёт ' + m.a + ' ' + m.sa + ':' + m.sb + ' ' + m.b, 'tournament');
   pushNote('капитан «' + m.a + '»', 'внесён счёт ' + m.sa + ':' + m.sb + ', подтвердите результат');
   pushNote('капитан «' + m.b + '»', 'внесён счёт ' + m.sa + ':' + m.sb + ', подтвердите результат');
+  UI.scoreA = 0; UI.scoreB = 0; UI.remark = ''; UI.comment = ''; UI.touched = false;
   saveState();
   haptic('success');
-  toast('ok', 'Протокол отправлен капитанам на подтверждение!');
+  toast('ok', 'Протокол матча отправлен капитанам на подтверждение.');
   render();
 };
 
@@ -1562,7 +1881,7 @@ A.fixScore = id => {
   if (isNaN(a) || isNaN(b) || a < 0 || b < 0) { haptic('error'); return toast('err', 'Введите корректный счёт.'); }
   if (!why) { haptic('warning'); return toast('err', 'Укажите причину корректировки.'); }
   const tr = (S.tournaments || []).find(x => x.id === m.t);
-  if (tr && tr.format === 'playoff' && a === b) { haptic('error'); return toast('err', 'В плей-офф ничья невозможна.'); }
+  if (((tr && tr.format === 'playoff') || m.fin) && a === b) { haptic('error'); return toast('err', 'В плей-офф и финале ничья невозможна.'); }
   m.hist = m.hist || [];
   m.hist.push({ t: now(), who: displayName(uLogin()), x: 'счёт исправлен ' + m.sa + ':' + m.sb + ' → ' + a + ':' + b + ' (причина: ' + why + ')' });
   logAudit('организатор исправил результат ' + m.id + ': ' + a + ':' + b, 'tournament');
@@ -1576,9 +1895,106 @@ A.fixScore = id => {
   render();
 };
 
+// --- Profile editing (as in the full index) ---
+A.unlock = () => {
+  haptic('light');
+  UI.lockUntil = 0;
+  UI.failed = 0;
+  UI.authErr = '';
+  render();
+};
+A.profToggle = () => { haptic('light'); UI.profEdit = !UI.profEdit; UI.profOtp = null; render(); };
+A.profAvatar = inp => {
+  if (!UI.user || !S.accounts[UI.user.login]) return;
+  const f = inp.files && inp.files[0];
+  if (!f) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return toast('err', 'Поддерживаются только изображения JPG, PNG и WEBP.');
+  if (f.size > 5 * 1024 * 1024) return toast('err', 'Размер файла не должен превышать 5 МБ.');
+  const r = new FileReader();
+  r.onload = () => {
+    S.accounts[UI.user.login].avatar = r.result;
+    saveState();
+    haptic('success');
+    toast('ok', 'Фотография профиля обновлена.');
+    render();
+  };
+  r.readAsDataURL(f);
+};
+A.profSave = () => {
+  if (!guardOnline() || !UI.user || !S.accounts[UI.user.login]) return;
+  const acc = S.accounts[UI.user.login];
+  const nm = val('pnm').trim(), ph = val('pph').trim(), lv = +val('plv'), em = val('pem').trim().toLowerCase(), npw = val('ppw');
+  if (!nm) return toast('err', 'Укажите имя.');
+  if (em && em !== UI.user.login) {
+    if (!/^(\S+@\S+\.\S+|\+?\d{9,15})$/.test(em)) return toast('err', 'Укажите корректный email или телефон.');
+    if (S.accounts[em]) return toast('err', 'Этот контакт уже используется другим аккаунтом.');
+  }
+  const sensitive = (em && em !== UI.user.login) || (npw && npw.length > 0);
+  if (sensitive) {
+    if (npw && npw.length < 6) return toast('err', 'Новый пароль должен содержать не менее 6 символов.');
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    UI.profOtp = { code, nm, ph, lv, em: em || UI.user.login, npw };
+    sendEmailCode(UI.user.login, 'Подтверждение изменения профиля', code);
+    saveState();
+    return render();
+  }
+  acc.name = nm;
+  acc.phone = ph;
+  acc.level = Math.max(1, Math.min(5, lv || 3));
+  UI.user.name = nm;
+  UI.profEdit = false;
+  saveSession();
+  logAudit('обновлены данные профиля ' + UI.user.login, 'auth');
+  saveState();
+  haptic('success');
+  toast('ok', 'Данные профиля сохранены.');
+  render();
+};
+A.profConfirmOtp = () => {
+  if (!UI.profOtp || !UI.user || !S.accounts[UI.user.login]) return;
+  if (val('potp').trim() !== UI.profOtp.code) { haptic('error'); return toast('err', 'Неверный код подтверждения.'); }
+  const o = UI.profOtp, oldL = UI.user.login, acc = S.accounts[oldL];
+  if (o.em !== oldL && S.accounts[o.em]) return toast('err', 'Этот контакт уже занят другим аккаунтом.');
+  acc.name = o.nm;
+  acc.phone = o.ph;
+  acc.level = Math.max(1, Math.min(5, o.lv || 3));
+  if (o.npw) acc.pw = hashPw(o.npw);
+  if (o.em !== oldL) {
+    S.accounts[o.em] = acc;
+    delete S.accounts[oldL];
+    (S.teams || []).forEach(tm => {
+      tm.members.forEach(m => { if (m.login === oldL) m.login = o.em; });
+      if (tm.poll && tm.poll[oldL]) { tm.poll[o.em] = tm.poll[oldL]; delete tm.poll[oldL]; }
+      (tm.chat || []).forEach(c => { if (c.u === oldL) c.u = o.em; });
+    });
+    (S.bookings || []).forEach(b => { if (b.user === oldL) b.user = o.em; });
+    Object.values(S.slots || {}).forEach(sl => { if (sl && sl.by === oldL) sl.by = o.em; });
+    (S.venues || []).forEach(v => { if (v.owner === oldL) v.owner = o.em; });
+    (S.openMatches || []).forEach(m => {
+      if (m.creator === oldL) m.creator = o.em;
+      m.players = m.players.map(p => p === oldL ? o.em : p);
+    });
+    Object.values(S.reviews || {}).forEach(arr => { if (Array.isArray(arr)) arr.forEach(r => { if (r.u === oldL) r.u = o.em; }); });
+    Object.keys(S.waitlist || {}).forEach(k => { if (Array.isArray(S.waitlist[k])) S.waitlist[k] = S.waitlist[k].map(u => u === oldL ? o.em : u); });
+    (S.notes || []).forEach(n => { if (n.to === oldL) n.to = o.em; });
+    (S.audit || []).forEach(a => { if (a.u === oldL) a.u = o.em; });
+    UI.user.login = o.em;
+  }
+  UI.user.name = o.nm;
+  UI.profOtp = null;
+  UI.profEdit = false;
+  saveSession();
+  logAudit('подтверждено изменение контактных данных или пароля', 'security');
+  saveState();
+  haptic('success');
+  toast('ok', 'Профиль и параметры безопасности обновлены.');
+  render();
+};
+
 // ======================== INLINE SVG ICONS ========================
 const ICONS = {
   bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
+  games: '<circle cx="12" cy="12" r="9"/><path d="M12 3c3.2 3.4 3.2 14.6 0 18M12 3c-3.2 3.4-3.2 14.6 0 18M3 12h18"/>',
   book: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   ticket: '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',
   judge: '<path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H4a2 2 0 0 0 0 4h2M18 6h2a2 2 0 0 1 0 4h-2M12 15v5M8 20h8"/>',
@@ -1594,21 +2010,35 @@ const ic = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${ICONS[n]
 
 // ======================== SCREEN 1: BOOKING ========================
 function renderBookTab() {
-  const baseDay = Date.now();
+  const f = UI.f;
+  const today = ymd(now());
+  if (!isValidYmd(UI.date) || UI.date < today) UI.date = today;
+  const baseDay = now();
   const quickDates = [
     { label: 'Сегодня', val: ymd(baseDay) },
     { label: 'Завтра', val: ymd(baseDay + D) },
     { label: 'Через 3 дня', val: ymd(baseDay + 3 * D) }
   ];
 
-  const list = (S.venues || []).filter(v => !UI.sport || v.sport === UI.sport).map(v => {
+  let list = (S.venues || []).map(v => {
+    const dist = UI.geo ? distKm(UI.geo, v) : null;
     const slots = [];
-    for (let h = v.from; h < v.to; h++) {
+    for (let h = Math.max(v.from, f.from || 0); h < v.to; h++) {
       const k = keyOf(v.id, UI.date, h);
       slots.push({ h, k, st: slotSt(k).status });
     }
-    return { v, slots, free: slots.filter(s => s.st === 'free').length };
-  });
+    return { v, slots, dist, free: slots.filter(s => s.st === 'free').length };
+  }).filter(({ v, free, dist }) =>
+    (!UI.sport || v.sport === UI.sport) &&
+    (!f.district || v.district === f.district) &&
+    (!f.max || v.price <= f.max) &&
+    (!f.q || (v.name + ' ' + v.addr).toLowerCase().includes(f.q.toLowerCase())) &&
+    (!UI.geo || dist <= f.radius) &&
+    free > 0
+  );
+  if (UI.geo) list.sort((a, b) => a.dist - b.dist);
+
+  const activeFilters = (f.district ? 1 : 0) + (f.from ? 1 : 0) + (f.max ? 1 : 0) + (f.q ? 1 : 0) + (UI.geo ? 1 : 0);
 
   const holdBar = UI.hold && S.slots[UI.hold.key] ? `
     <div class="hold-bar" onclick="A.reopenHold()">
@@ -1617,6 +2047,36 @@ function renderBookTab() {
         <div style="font-size:12px">${esc(keyLabel(UI.hold.key))}</div>
       </div>
       <span class="btn sm">Оплатить</span>
+    </div>` : '';
+
+  const filtersPanel = UI.filtersOpen ? `
+    <div class="card" style="padding:13px">
+      <label class="fld" style="margin-top:0">Поиск</label>
+      <input class="qinp" type="text" value="${esc(f.q)}" placeholder="Название или адрес" onchange="A.setFilter('q',this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+      <div class="fgrid" style="margin-top:2px">
+        <div>
+          <label class="fld">Район</label>
+          <select onchange="A.setFilter('district',this.value)"><option value="">Любой</option>${DISTR.map(d => `<option ${d === f.district ? 'selected' : ''}>${d}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label class="fld">Время от</label>
+          <select onchange="A.setFilter('from',this.value)">${[0, 9, 12, 15, 18, 20].map(h => `<option value="${h}" ${f.from === h ? 'selected' : ''}>${h ? pad(h) + ':00' : 'Любое'}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label class="fld">До, BYN</label>
+          <select onchange="A.setFilter('max',this.value)">${[0, 55, 60, 75, 90].map(h => `<option value="${h}" ${f.max === h ? 'selected' : ''}>${h || 'Любая'}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label class="fld">Радиус${UI.geo ? '' : ' (после «Рядом»)'}</label>
+          <select onchange="A.setFilter('radius',this.value)" ${UI.geo ? '' : 'disabled'}>${[1, 3, 5, 10, 20].map(r => `<option value="${r}" ${f.radius === r ? 'selected' : ''}>${r} км</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;gap:8px">
+        ${UI.geo
+          ? '<button class="btn g sm" style="flex:1" onclick="A.geoClear()">📍 Рядом (сброс)</button>'
+          : '<button class="btn l sm" style="flex:1" onclick="A.geo()">📍 Рядом со мной</button>'}
+        ${activeFilters ? '<button class="btn x sm" onclick="A.resetFilters()">Сбросить всё</button>' : ''}
+      </div>
     </div>` : '';
 
   return `
@@ -1629,16 +2089,22 @@ function renderBookTab() {
       <div class="scroll-x">
         ${quickDates.map(d => `<button class="dchip ${UI.date === d.val ? 'on' : ''}" onclick="A.setDate('${d.val}')">${d.label}</button>`).join('')}
       </div>
-      <input class="dpick" type="date" value="${esc(UI.date)}" onchange="A.setDate(this.value)">
+      <input class="dpick" type="date" min="${today}" value="${esc(UI.date)}" onchange="A.setDate(this.value)">
     </div>
-    ${list.length ? list.map(({ v, slots, free }) => `
+    <div class="row-sb" style="margin-bottom:10px">
+      <button class="fchip ${UI.filtersOpen || activeFilters ? 'on' : ''}" onclick="A.toggleFilters()">⚙︎ Фильтры${activeFilters ? ' · ' + activeFilters : ''}</button>
+      <span class="mut">${list.length} ${list.length === 1 ? 'площадка' : 'площадок'} со свободными слотами</span>
+    </div>
+    ${filtersPanel}
+    ${list.length ? list.map(({ v, slots, free, dist }) => `
       <div class="vcard">
         <div class="vhead">
           <div style="min-width:0">
             <div class="row" style="gap:6px">
               <span class="chip b">${EMO[v.sport] || '🏟'} ${esc(v.sport)}</span>
-              <span class="chip star">★ ${avgRating(v.id)}</span>
-              <span class="chip ${free ? 'ok' : 'e'}">${free ? free + ' своб.' : 'Занято'}</span>
+              <button class="chip star" onclick="A.openReviews(${v.id})">★ ${avgRating(v.id)} (${((S.reviews || {})[v.id] || []).length})</button>
+              <span class="chip ok">${free} своб.</span>
+              ${dist != null ? `<span class="chip">📍 ${dist} км</span>` : ''}
             </div>
             <div class="vname">${esc(v.name)}</div>
             <div class="vaddr">${esc(v.district)} р-н · ${esc(v.addr)}</div>
@@ -1647,14 +2113,15 @@ function renderBookTab() {
         </div>
         <div class="slots">
           ${slots.map(s => {
-            const lbl = { free: 'свободен', booked: 'занят', hold: 'удержан', block: 'закрыт' }[s.st] || s.st;
-            return `<button class="slot s-${s.st}" onclick="A.pickSlot('${s.k}')" ${s.st === 'booked' || s.st === 'block' ? 'disabled' : ''}>
+            const lbl = { free: 'свободен', booked: 'занят · 🔔', hold: 'удержан', block: 'закрыт' }[s.st] || s.st;
+            return `<button class="slot s-${s.st}" onclick="A.pickSlot('${s.k}')" ${s.st === 'block' ? 'disabled' : ''}>
               <b>${pad(s.h)}:00–${pad(s.h + 1)}:00</b>
               <small>${lbl}</small>
             </button>`;
           }).join('')}
         </div>
-      </div>`).join('') : '<div class="card"><div class="mut">По выбранному виду спорта площадок пока нет.</div></div>'}
+      </div>`).join('') : '<div class="msg warn">По выбранным фильтрам свободных слотов нет. Попробуйте изменить дату или параметры поиска.</div>'}
+    <div class="sync-note">Нажмите на занятый слот — сообщим, если он освободится.</div>
   `;
 }
 
@@ -1666,7 +2133,7 @@ function renderMyTab() {
       <div class="card" style="text-align:center;padding:28px 18px">
         <div style="font-size:34px;margin-bottom:8px">📅</div>
         <h3>Войдите в аккаунт</h3>
-        <p class="mut" style="margin:0 0 16px">После входа здесь появятся ваши предстоящие бронирования, маршруты и события для календаря.</p>
+        <p class="mut" style="margin:0 0 16px">После входа здесь появятся ваши предстоящие бронирования, перенос времени, маршруты и события для календаря.</p>
         <button class="btn full" onclick="A.tab('profile')">Перейти ко входу</button>
       </div>`;
   }
@@ -1692,7 +2159,9 @@ function renderMyTab() {
       const v = venue(b.vid);
       const hrs = (b.start - now()) / H;
       const isAct = /Подтверждена/.test(b.status);
+      const isRet = /Возврат в обработке/.test(b.status);
       const canCancel = isAct && hrs >= 12;
+      const chipCls = /Подтверждена/.test(b.status) ? 'ok' : 'w';
       const timeTxt = hrs > 0
         ? 'Через ' + (hrs >= 24 ? Math.floor(hrs / 24) + ' дн. ' + Math.round(hrs % 24) + ' ч' : hrs.toFixed(1) + ' ч')
         : 'Игра началась';
@@ -1703,20 +2172,140 @@ function renderMyTab() {
               <div style="font-size:16px;font-weight:700">${v ? EMO[v.sport] + ' ' : ''}${esc(v ? v.name : 'Площадка')}</div>
               <div class="mut">${esc(fmtDT(b.start))} · ${esc(b.id)}</div>
             </div>
-            <span class="chip ok">${esc(b.status)}</span>
+            <span class="chip ${chipCls}">${esc(b.status)}</span>
           </div>
           <div class="row-sb" style="margin:8px 0 11px;padding:9px 11px;background:#F8FAFC;border-radius:12px;font-size:13px">
-            <span>Оплачено: <b>${b.total.toFixed(2)} BYN</b>${b.split > 1 ? ` · ${b.split} чел.` : ''}</span>
+            <span>Оплачено: <b>${(b.total || 0).toFixed(2)} BYN</b> <span class="mut">(сбор ${(b.fee || 0).toFixed(2)})</span>${b.split > 1 ? ` · ${b.split} чел.` : ''}</span>
             <span class="mut">${timeTxt}</span>
           </div>
           <div class="row" style="gap:7px">
             ${v && v.lat ? `<a class="btn soft sm" style="flex:1" target="_blank" rel="noopener" href="https://yandex.by/maps/?rtext=~${v.lat},${v.lng}&rtt=auto">Маршрут ↗</a>` : ''}
-            <button class="btn l sm" style="flex:1" onclick="A.icsBooking('${b.id}')">В календарь</button>
-            ${canCancel ? `<button class="btn danger-soft sm" onclick="A.openCancel('${b.id}')">Отменить</button>` : ''}
+            ${isAct ? `<button class="btn l sm" style="flex:1" onclick="A.icsBooking('${b.id}')">В календарь</button>` : ''}
           </div>
-          ${isAct && !canCancel ? '<div class="mut" style="margin-top:8px;font-size:12px">Отмена с возвратом доступна не позднее чем за 12 ч до начала.</div>' : ''}
+          <div class="row" style="gap:7px;margin-top:7px">
+            ${canCancel ? `<button class="btn soft sm" style="flex:1" onclick="A.reschedOpen('${b.id}')">Перенести</button>` : ''}
+            ${isAct ? `<button class="btn danger-soft sm" style="flex:1" ${canCancel ? '' : 'disabled'} onclick="A.openCancel('${b.id}')">Отменить</button>` : ''}
+            ${isRet ? `<button class="btn o sm" style="flex:1" onclick="A.refundRetry('${b.id}')">Повторить возврат</button>` : ''}
+          </div>
+          ${isAct && !canCancel ? '<div class="msg warn" style="margin:9px 0 0;font-size:12.5px">До начала игры осталось меньше 12 часов — самостоятельная отмена и перенос уже недоступны.</div>' : ''}
+          ${isRet ? '<div class="msg info" style="margin:9px 0 0;font-size:12.5px">Банк обрабатывает возврат. Можно повторить запрос — доступно до 3 попыток.</div>' : ''}
         </div>`;
     }).join('')}
+  `;
+}
+
+// ======================== SCREEN: GAMES (OPEN MATCHES + STANDINGS) ========================
+function renderOpenMatches() {
+  const f = UI.omF;
+  const list = (S.openMatches || []).filter(m => (!f.sport || m.sport === f.sport) && (!f.level || m.level === f.level));
+  const canCreate = UI.user && ['player', 'captain'].includes(UI.user.role);
+
+  const createCard = canCreate ? (UI.omOpen ? `
+    <div class="card">
+      <div class="row-sb" style="margin-bottom:4px"><h3 style="margin:0">Новый открытый матч</h3><button class="btn x sm" onclick="A.omToggleForm()">Свернуть</button></div>
+      <label class="fld">Площадка</label>
+      <select id="omv" style="width:100%">${(S.venues || []).map(v => `<option value="${v.id}">${esc(v.name)} (${esc(v.sport)}, ${v.price} BYN)</option>`).join('')}</select>
+      <div class="fgrid">
+        <div><label class="fld">Дата</label><input type="date" id="omd" min="${ymd(now())}" value="${ymd(now() + 2 * D)}"></div>
+        <div><label class="fld">Время</label><select id="omh">${[10, 12, 15, 18, 19, 20, 21].map(h => `<option value="${h}" ${h === 19 ? 'selected' : ''}>${pad(h)}:00</option>`).join('')}</select></div>
+        <div><label class="fld">Уровень</label><select id="oml">${LEVELS.map(l => `<option ${l === 'Средний' ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div><label class="fld">Игроков</label><input type="number" id="omm" value="10" min="2" max="22"></div>
+      </div>
+      <button class="btn g full" style="margin-top:14px" onclick="A.omCreate()">Опубликовать матч</button>
+    </div>` : `<button class="btn l full" style="margin-bottom:12px" onclick="A.omToggleForm()">＋ Создать открытый матч</button>`) : '';
+
+  return `
+    ${createCard}
+    <div class="card" style="padding:12px">
+      <div class="fgrid">
+        <div><label class="fld" style="margin-top:0">Вид спорта</label><select onchange="A.omFilter('sport',this.value)"><option value="">Все</option>${SPORTS.map(s => `<option ${s === f.sport ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <div><label class="fld" style="margin-top:0">Уровень</label><select onchange="A.omFilter('level',this.value)"><option value="">Любой</option>${LEVELS.map(l => `<option ${l === f.level ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    ${list.length ? list.map(m => {
+      const v = venue(m.vid);
+      const joined = UI.user && m.players.includes(UI.user.login);
+      const per = v ? (v.price / m.max).toFixed(2) : '—';
+      const full = m.players.length >= m.max;
+      return `
+        <div class="card">
+          <div class="row-sb" style="align-items:flex-start">
+            <h3 style="margin:0">${EMO[m.sport] || '🏟'} ${esc(v ? v.name : 'Площадка')}</h3>
+            <span class="chip b">${esc(m.level)}</span>
+          </div>
+          <div class="mut" style="margin:6px 0 10px">${esc(m.date.split('-').reverse().join('.'))} · ${pad(m.hour)}:00${v ? ' · ' + esc(v.addr) : ''}</div>
+          <div class="pl-av" style="margin-bottom:10px">${m.players.slice(0, 7).map(p => avatarHtml(p, 28)).join('')}</div>
+          <div class="row-sb">
+            <div><b>${m.players.length} / ${m.max}</b> игроков<br><span class="chip ok" style="margin-top:4px">${per} BYN / чел</span></div>
+            <button class="btn ${joined ? 'x' : 'g'} sm" ${!joined && full ? 'disabled' : ''} onclick="A.omToggle('${m.id}')">${joined ? 'Выйти' : (full ? 'Мест нет' : 'Присоединиться')}</button>
+          </div>
+        </div>`;
+    }).join('') : '<div class="card"><div class="mut">Подходящих открытых матчей пока нет.</div></div>'}
+  `;
+}
+
+function renderTable() {
+  const built = (S.tournaments || []).filter(tr => tr.status === 'built');
+  if (!built.length) {
+    return `
+      <div class="card" style="text-align:center;padding:26px 18px">
+        <div style="font-size:34px;margin-bottom:8px">🏆</div>
+        <h3>Опубликованных сеток пока нет</h3>
+        <p class="mut" style="margin:0 0 16px">Организатор формирует турнирную сетку в полной версии — после этого здесь появятся таблица и расписание.</p>
+        <a class="btn full" href="./index.html">${ic('ext')} Открыть полную версию</a>
+      </div>`;
+  }
+  if (!built.find(tr => tr.id === UI.curT)) UI.curT = built[0].id;
+  const tr = built.find(x => x.id === UI.curT);
+  const M = (S.matches || []).filter(m => m.t === tr.id);
+  const rounds = [...new Set(M.map(m => m.round))];
+  const myTeam = UI.user ? (S.teams || []).find(tm => tm.members.some(mm => mm.login === UI.user.login && (mm.st === 'капитан' || mm.st === 'в составе'))) : null;
+  const stTxt = { wait: 'ожидается', pending: 'ждёт подтверждения', confirmed: 'подтверждён', disputed: 'оспорен' };
+
+  const tbl = g => `
+    ${g ? `<h4 style="margin:12px 0 6px;color:var(--pri);font-size:13px">Группа ${g === 'A' ? 'А' : 'Б'}</h4>` : ''}
+    <table class="tbl">
+      <tr><th>#</th><th>Команда</th><th>И</th><th>В-Н-П</th><th>Мячи</th><th>О</th></tr>
+      ${standings(tr.id, g || undefined).map((r, i) => `<tr class="${myTeam && r.n === myTeam.name ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.n)}</td><td>${r.g}</td><td>${r.w}-${r.d}-${r.l}</td><td>${r.gf}:${r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}
+    </table>`;
+
+  const mc = m => {
+    const cls = m.status === 'confirmed' ? 'done' : m.status === 'pending' ? 'pend' : m.status === 'disputed' ? 'disp' : '';
+    const win = m.sa != null && m.sb != null ? (m.sa > m.sb ? 'a' : m.sb > m.sa ? 'b' : '') : '';
+    const v = m.slot ? venue(m.slot.k.split('|')[0]) : null;
+    return `
+      <div class="mrow ${cls}">
+        <div class="tt ${win === 'a' ? 'win' : ''}"><span>${esc(m.a || 'Ожидается')}</span><b>${m.sa != null ? m.sa : '–'}</b></div>
+        <div class="tt ${win === 'b' ? 'win' : ''}"><span>${esc(m.b || 'Ожидается')}</span><b>${m.sb != null ? m.sb : '–'}</b></div>
+        <div class="mi">${m.slot ? fmtDT(m.slot.at) + (v ? ' · ' + esc(v.name) : '') : 'время уточняется'} · ${stTxt[m.status] || ''}</div>
+      </div>`;
+  };
+
+  return `
+    <div class="card" style="padding:12px">
+      <label class="fld" style="margin-top:0">Турнир</label>
+      <select style="width:100%" onchange="A.pickTourn(this.value)">${built.map(x => `<option value="${x.id}" ${x.id === tr.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    </div>
+    <div class="card">
+      <h3>Таблица</h3>
+      ${(tr.format === 'groups' ? ['A', 'B'] : [null]).map(g => tbl(g)).join('')}
+    </div>
+    <div class="card">
+      <h3>Календарь и сетка</h3>
+      ${rounds.map(r => `<div class="rnd"><h4>${esc(r)}</h4>${M.filter(m => m.round === r).map(mc).join('')}</div>`).join('')}
+    </div>
+  `;
+}
+
+function renderGamesTab() {
+  const sub = UI.gamesTab === 'table' ? 'table' : 'open';
+  return `
+    <div class="sec-h"><h1>Игры</h1><span>${sub === 'open' ? (S.openMatches || []).length + ' открытых' : 'Турнирная таблица'}</span></div>
+    <div class="seg">
+      <button class="${sub === 'open' ? 'on' : ''}" onclick="A.gamesTab('open')">Открытые матчи</button>
+      <button class="${sub === 'table' ? 'on' : ''}" onclick="A.gamesTab('table')">Таблица</button>
+    </div>
+    ${sub === 'open' ? renderOpenMatches() : renderTable()}
   `;
 }
 
@@ -1796,7 +2385,7 @@ function renderJudgeTab() {
         <div class="card">
           <div class="row-sb" style="margin-bottom:10px">
             <h3 style="margin:0"><span class="step-tag">1</span>Счёт матча</h3>
-            <span class="mut" style="font-size:12px">${tr && tr.format === 'playoff' ? 'Плей-офф' : 'Основное время'}</span>
+            <span class="mut" style="font-size:12px">${(tr && tr.format === 'playoff') || m.fin ? (m.fin ? 'Финал · ничья невозможна' : 'Плей-офф') : 'Основное время'}</span>
           </div>
           <div class="scoreboard">
             <div class="sb-side">
@@ -1824,7 +2413,8 @@ function renderJudgeTab() {
             <input type="text" value="${esc(UI.comment)}" oninput="A.field('comment',this.value)" placeholder="Комментарий к протоколу (необязательно)" style="width:100%">
           </div>
 
-          <button class="btn g full" style="min-height:50px" onclick="A.submitScore()">Сохранить и отправить капитанам</button>
+          <div class="mut" style="margin-bottom:10px;text-align:center">Шагов выполнено: ${(UI.touched ? 1 : 0) + (UI.remark ? 1 : 0)}/2</div>
+          <button class="btn g full" style="min-height:50px" onclick="A.submitScore()">3. Сохранить и отправить капитанам</button>
         </div>`;
     } else {
       actionBlock = `
@@ -1932,6 +2522,55 @@ function renderJudgeTab() {
 }
 
 // ======================== SCREEN 4: REDESIGNED LOGIN & PROFILE ========================
+function renderProfileExtras(u, acc) {
+  const notes = (S.notes || []).filter(n => n.to === u.login).slice(0, 5);
+  const myTm = (S.teams || []).find(tm => tm.members.some(m => m.login === u.login && (m.st === 'капитан' || m.st === 'в составе')));
+  const info = `
+    <div class="card">
+      <div class="row-sb" style="margin-bottom:8px">
+        <h3 style="margin:0">Данные аккаунта</h3>
+        <button class="btn l sm" onclick="A.profToggle()">${UI.profEdit ? 'Отмена' : 'Редактировать'}</button>
+      </div>
+      <div class="mut" style="line-height:1.7">
+        Телефон: <b style="color:var(--ink)">${esc(acc.phone || 'не указан')}</b><br>
+        Уровень игры: <b style="color:var(--ink)">${acc.level || 3}/5</b>${myTm ? `<br>Команда: <b style="color:var(--ink)">«${esc(myTm.name)}»</b>` : ''}
+      </div>
+    </div>`;
+
+  const edit = UI.profEdit ? (UI.profOtp ? `
+    <div class="card">
+      <h3>Подтверждение изменений</h3>
+      <div class="msg info">Для смены email или пароля введите 6-значный код, отправленный вам.</div>
+      <input type="text" id="potp" inputmode="numeric" maxlength="6" placeholder="Код подтверждения" style="width:100%;text-align:center;font-size:20px;font-weight:700;letter-spacing:6px;margin-bottom:12px">
+      <button class="btn g full" onclick="A.profConfirmOtp()">Подтвердить</button>
+    </div>` : `
+    <div class="card">
+      <h3>Редактирование профиля</h3>
+      <label class="fld" style="margin-top:0">Имя и фамилия</label>
+      <input type="text" id="pnm" value="${esc(acc.name)}" style="width:100%">
+      <div class="fgrid">
+        <div><label class="fld">Телефон</label><input type="text" id="pph" value="${esc(acc.phone || '')}"></div>
+        <div><label class="fld">Уровень (1–5)</label><input type="number" id="plv" min="1" max="5" value="${acc.level || 3}"></div>
+      </div>
+      <label class="fld">Email (подтверждается кодом)</label>
+      <input type="text" id="pem" value="${esc(u.login)}" style="width:100%">
+      <label class="fld">Новый пароль (необязательно)</label>
+      <input type="password" id="ppw" placeholder="Оставьте пустым, чтобы не менять" style="width:100%">
+      <label class="fld">Фото профиля (JPG, PNG, WEBP до 5 МБ)</label>
+      <input type="file" accept="image/jpeg,image/png,image/webp" onchange="A.profAvatar(this)" style="width:100%;font-size:13px">
+      <button class="btn g full" style="margin-top:14px" onclick="A.profSave()">Сохранить изменения</button>
+    </div>`) : '';
+
+  const nt = `
+    <div class="card">
+      <h3>Последние уведомления</h3>
+      ${notes.length ? notes.map(n => `
+        <div class="hist-row">${esc(n.text)}<small>${fmtFull(n.t)} · ${esc(n.ch)}</small></div>`).join('') : '<div class="mut">Уведомлений пока нет.</div>'}
+    </div>`;
+  return info + edit + nt;
+}
+
+
 function renderProfileTab() {
   // GUEST: Modern Native Mobile Auth Screen
   if (!UI.user) {
@@ -1952,7 +2591,7 @@ function renderProfileTab() {
           <input type="${pwType}" value="${esc(UI.loginPass)}" oninput="A.field('loginPass',this.value)" placeholder="Введите пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')A.loginSubmit()">
           <button type="button" class="eye-btn" onclick="A.togglePw()" aria-label="Показать пароль">${ic(UI.showPw ? 'eyeOff' : 'eye')}</button>
         </div>
-        ${locked ? `<div class="msg err" style="margin-top:4px">Вход приостановлен. Повторите через <b id="lockT">${fmtT(UI.lockUntil - now())}</b>.</div>` : ''}
+        ${locked ? `<div class="msg err" style="margin-top:4px">Вход приостановлен. Повторите через <b id="lockT">${fmtT(UI.lockUntil - now())}</b>.<br><button type="button" class="btn l sm" style="margin-top:8px" onclick="A.unlock()">Снять блокировку (демо)</button></div>` : ''}
         <button class="btn full" style="margin-top:6px" onclick="A.loginSubmit()" ${locked ? 'disabled' : ''}>Войти</button>
       `;
     } else if (!UI.reg) {
@@ -2056,6 +2695,8 @@ function renderProfileTab() {
       </div>
     </div>
 
+    ${renderProfileExtras(u, acc)}
+
     <div class="card">
       <h3>Переключить роль (демо)</h3>
       <div class="role-grid">
@@ -2129,9 +2770,10 @@ function renderSheet() {
 
           <div style="display:grid;gap:8px">
             <button class="btn g full" onclick="A.payOk()">Оплатить ${tot.toFixed(2)} BYN</button>
-            <div class="row" style="gap:8px">
-              <button class="btn danger-soft sm" style="flex:1" onclick="A.payDecline()">Отклонить</button>
-              <button class="btn x sm" style="flex:1" onclick="A.cancelHold()">Отказаться</button>
+            <div class="row" style="gap:6px;flex-wrap:nowrap">
+              <button class="btn danger-soft sm" style="flex:1;padding:8px 6px" onclick="A.payDecline()">Отклонить</button>
+              <button class="btn o sm" style="flex:1;padding:8px 6px" onclick="A.payNoAnswer()">Нет ответа${UI.hold.retries ? ' (' + UI.hold.retries + '/3)' : ''}</button>
+              <button class="btn x sm" style="flex:1;padding:8px 6px" onclick="A.cancelHold()">Отказаться</button>
             </div>
           </div>
         </div>
@@ -2149,6 +2791,7 @@ function renderSheet() {
           <p class="mut" style="margin:0 0 14px">Бронь <b>${esc(b.id)}</b> (${esc(keyLabel(b.key))}) будет отменена, сумма <b>${b.total.toFixed(2)} BYN</b> вернётся полностью, а слот снова станет свободным.</p>
           <div style="display:grid;gap:8px">
             <button class="btn r full" onclick="A.confirmCancel('${b.id}')">Подтвердить возврат 100 %</button>
+            <button class="btn o full sm" onclick="A.refundDelay('${b.id}')">Задержка банка (демо)</button>
             <button class="btn x full" onclick="A.closeSheet()">Оставить бронь</button>
           </div>
         </div>
@@ -2171,6 +2814,93 @@ function renderSheet() {
       </div>`;
   }
 
+  if (UI.sheet === 'waitlist') {
+    const key = UI.sheetData;
+    if (!key) return '';
+    const already = UI.user && ((S.waitlist || {})[key] || []).includes(UI.user.login);
+    return `
+      <div class="overlay" onclick="if(event.target===this)A.closeSheet()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3>Слот уже занят</h3>
+          <p class="mut" style="margin:0 0 14px">Время <b>${esc(keyLabel(key))}</b> забронировано другим игроком. Сообщить вам, если слот освободится?</p>
+          <div style="display:grid;gap:8px">
+            <button class="btn full" ${already ? 'disabled' : ''} onclick="A.joinWaitlist('${key}')">${already ? '✓ Вы уже подписаны' : '🔔 Сообщить об освобождении'}</button>
+            <button class="btn x full" onclick="A.closeSheet()">Закрыть</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (UI.sheet === 'reviews') {
+    const v = venue(UI.sheetData);
+    if (!v) return '';
+    const list = (S.reviews && S.reviews[v.id]) || [];
+    return `
+      <div class="overlay" onclick="if(event.target===this)A.closeSheet()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3>Отзывы · ★ ${avgRating(v.id)}</h3>
+          <div class="mut" style="margin-bottom:10px">${esc(v.name)}</div>
+          <div style="max-height:34vh;overflow:auto;margin-bottom:12px">
+            ${list.length ? list.map((r, i) => {
+              const canDel = UI.user && (UI.user.login === r.u || role() === 'admin');
+              return `<div class="rv">
+                <div class="row-sb" style="margin-bottom:5px">
+                  <div class="row" style="gap:8px">${avatarHtml(r.u, 28)}<div><b style="font-size:13.5px">${esc(displayName(r.u))}</b> <span class="stars">${'★'.repeat(r.r)}</span></div></div>
+                  ${canDel ? `<button class="btn danger-soft sm" style="min-height:30px;padding:4px 10px" onclick="A.delReview(${v.id},${i})">Удалить</button>` : ''}
+                </div>
+                <div style="font-size:13.5px">${esc(r.txt)}</div>
+                <div class="mut" style="font-size:11.5px;margin-top:3px">${fmtFull(r.t)}</div>
+              </div>`;
+            }).join('') : '<div class="mut">Отзывов пока нет — станьте первым.</div>'}
+          </div>
+          ${UI.user ? `
+            <label class="fld" style="margin-top:0">Ваша оценка</label>
+            <select id="rvr" style="width:100%"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+            <label class="fld">Комментарий</label>
+            <input type="text" id="rvt" placeholder="Поделитесь впечатлением…" style="width:100%;margin-bottom:12px">
+            <div style="display:grid;gap:8px">
+              <button class="btn g full" onclick="A.addReview(${v.id})">Опубликовать</button>
+              <button class="btn x full" onclick="A.closeSheet()">Закрыть</button>
+            </div>` : `
+            <div class="msg info">Войдите в аккаунт, чтобы оставить отзыв.</div>
+            <button class="btn x full" onclick="A.closeSheet()">Закрыть</button>`}
+        </div>
+      </div>`;
+  }
+
+  if (UI.sheet === 'resched') {
+    const d = UI.sheetData || {};
+    const b = (S.bookings || []).find(x => x.id === d.id);
+    if (!b) return '';
+    const v = venue(b.vid);
+    if (!v) return '';
+    const today = ymd(now());
+    const dt = isValidYmd(d.date) && d.date >= today ? d.date : today;
+    const sl = [];
+    for (let h = v.from; h < v.to; h++) {
+      const k = keyOf(v.id, dt, h);
+      const ts = new Date(dt + 'T' + pad(h) + ':00').getTime();
+      if (ts > now() && slotSt(k).status === 'free') sl.push({ h, k });
+    }
+    return `
+      <div class="overlay" onclick="if(event.target===this)A.closeSheet()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <h3>Перенос брони ${esc(b.id)}</h3>
+          <div class="mut" style="margin-bottom:6px">${esc(v.name)}</div>
+          <label class="fld">Новая дата</label>
+          <input type="date" min="${today}" value="${dt}" style="width:100%" onchange="A.reschedDate(this.value)">
+          <label class="fld">Свободные слоты</label>
+          <div class="slots" style="margin-bottom:14px">
+            ${sl.length ? sl.map(s => `<button class="slot s-free" onclick="A.reschedApply('${b.id}','${s.k}')"><b>${pad(s.h)}:00–${pad(s.h + 1)}:00</b><small>выбрать</small></button>`).join('') : '<div class="mut" style="grid-column:1/-1">На выбранную дату свободных слотов нет.</div>'}
+          </div>
+          <button class="btn x full" onclick="A.closeSheet()">Отмена</button>
+        </div>
+      </div>`;
+  }
+
   return '';
 }
 
@@ -2179,6 +2909,7 @@ function render() {
   const activeCount = UI.user ? (S.bookings || []).filter(b => b.user === UI.user.login && !/Отменена/.test(b.status)).length : 0;
   const pageHtml =
     UI.tab === 'book' ? renderBookTab() :
+    UI.tab === 'games' ? renderGamesTab() :
     UI.tab === 'my' ? renderMyTab() :
     UI.tab === 'judge' ? renderJudgeTab() :
     renderProfileTab();
@@ -2204,6 +2935,10 @@ function render() {
         <button class="tabbtn ${UI.tab === 'book' ? 'on' : ''}" onclick="A.tab('book')">
           ${ic('book')}
           <span>Бронь</span>
+        </button>
+        <button class="tabbtn ${UI.tab === 'games' ? 'on' : ''}" onclick="A.tab('games')">
+          ${ic('games')}
+          <span>Игры</span>
         </button>
         <button class="tabbtn ${UI.tab === 'my' ? 'on' : ''}" onclick="A.tab('my')">
           ${ic('ticket')}
