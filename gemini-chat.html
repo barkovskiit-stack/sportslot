@@ -112,11 +112,15 @@ dialog::backdrop{background:#0008}
     <div id="composer">
       <div id="thumbs"></div>
       <div class="row">
-        <button class="icon" id="attach" aria-label="Прикрепить">📎</button>
+        <button class="icon" id="attachGallery" aria-label="Галерея">🖼</button>
+        <button class="icon" id="attachCamera" aria-label="Камера">📷</button>
+        <button class="icon" id="attach" aria-label="Файл">📎</button>
         <textarea id="input" rows="1" placeholder="Сообщение…"></textarea>
         <button class="send" id="send" aria-label="Отправить">➤</button>
       </div>
-      <input type="file" id="file" accept="image/*,application/pdf,audio/*,video/*,text/plain" multiple hidden>
+      <input type="file" id="fileGallery" accept="image/*" multiple hidden>
+      <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="file" accept="application/pdf,audio/*,video/*,text/plain,*/*" multiple hidden>
     </div>
   </section>
 </div>
@@ -417,10 +421,14 @@ $("#send").onclick=send;
 $("#input").addEventListener("input",autosize);
 $("#input").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(hover:hover)").matches){e.preventDefault();send()} });
 $("#attach").onclick=()=>$("#file").click();
-$("#file").onchange=async e=>{
-  for(const f of e.target.files){ try{ pending.push(await fileToPart(f)) }catch(err){ alert(err.message) } }
-  e.target.value=""; renderThumbs();
-};
+$("#attachGallery").onclick=()=>$("#fileGallery").click();
+$("#attachCamera").onclick=()=>$("#fileCamera").click();
+for(const id of ["#file","#fileGallery","#fileCamera"]){
+  $(id).onchange=async e=>{
+    for(const f of e.target.files){ try{ pending.push(await fileToPart(f)) }catch(err){ alert(err.message) } }
+    e.target.value=""; renderThumbs();
+  };
+}
 document.addEventListener("paste",async e=>{
   const fs=[...(e.clipboardData?.files||[])]; if(!fs.length) return;
   for(const f of fs){ try{ pending.push(await fileToPart(f)) }catch{} } renderThumbs();
